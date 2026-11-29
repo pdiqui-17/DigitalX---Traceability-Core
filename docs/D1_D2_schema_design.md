@@ -140,7 +140,7 @@ GTIN / GS1 Digital Link; chứng nhận cho nhiều đối tượng (nhóm hộ,
 | Độ đầy đủ chu kỳ, kiểm nhất quán | **Bắt buộc** | Tiêu chí completeness của đề bài |
 | Vật tư và thời gian cách ly | Bắt buộc ở mức tối thiểu | Luật để `is_assumption = 1` cho tới khi đối chiếu nhãn thuốc thật |
 | Cảm biến | Thiết kế + vài dòng mock | Đề bài liệt kê `sensor`; IoT thật: ĐATN |
-| Chứng nhận | Thiết kế + 1 dòng mock | Không có trong danh sách entity của đề bài |
+| Chứng nhận | Thiết kế + 1 dòng mock | Không có trong danh sách entity của đề bài; R12 chỉ có căn cứ suy luận, cần trao đổi (mục 3A) |
 
 ## 2. Đối chiếu tên với đề bài
 
@@ -162,23 +162,38 @@ GTIN / GS1 Digital Link; chứng nhận cho nhiều đối tượng (nhóm hộ,
 
 ## 3. Yêu cầu đầu vào
 
-| Mã | Yêu cầu | Nguồn |
+Căn cứ ghi theo 3 loại: **(1)** đặc tả của đồ án (mô tả đề tài #6, ghi nhận họp với thầy, slide / yêu cầu F&S); **(2)** suy luận thiết kế của nhóm từ đặc tả (ghi rõ lập luận); **(3)** S1 — tài liệu về các giải pháp và chuẩn hiện có, không phải khảo sát người dùng. Người dùng của lõi là doanh nghiệp (F&S, Xanh Market). Các yêu cầu chỉ có căn cứ (2) được liệt kê ở mục 3A để mang đi trao đổi.
+
+| Mã | Yêu cầu | Căn cứ |
 |---|---|---|
-| R1 | Đổi cây không sửa schema | Họp với thầy; O1 |
-| R2 | Minh chứng và xác minh tách bạch, cho cả hoạt động và lô | Khảo sát 47/50 và 47/50; slide F&S; đánh giá vòng 2 |
-| R3 | Sửa dữ liệu giữ bản cũ và lý do | Khảo sát 31/50; slide F&S |
-| R4 | Truy ngược và truy xuôi qua gộp lô, có tỷ trọng; nguồn không rõ phải hiện ra | Khảo sát 34/49, 31/45; Bộ NN&MT; đề bài |
-| R5 | Phát hiện hoạt động bắt buộc chưa ghi | Đề bài (completeness); KPI F&S "tỷ lệ nhật ký đúng hạn" |
-| R6 | Thiếu thì hiện là thiếu; không đủ dữ liệu thì hiện "không xác định" | Đề bài |
-| R7 | Thu mua, vận chuyển chỉ ghi thời điểm | Họp với thầy |
-| R8 | Xuất được dữ liệu tối thiểu quốc gia | QĐ 25/QĐ-BNNMT |
-| R9 | Công khai vị trí đến cấp xã | Khảo sát 32/47 |
-| R10 | Cây lâu năm không làm vỡ mô hình | Phòng thủ trước hội đồng |
-| R11 | Thuốc BVTV có cấu trúc; thời gian cách ly theo cây trồng | Khảo sát 36/50, 20/50; nhãn thuốc |
-| R12 | Chứng nhận có thời hạn, có bên cấp | Khảo sát 38/50, 30/47 |
-| R13 | Có entity cảm biến | Đề bài |
-| R14 | Ai làm, ai ghi, ở đâu, xảy ra lúc nào, ghi lúc nào | W3C PROV, GS1 EPCIS; phát hiện ghi lùi ngày |
-| R15 | Dữ liệu chỉ ghi thêm, được DB đảm bảo | Đề bài: immutable; đánh giá vòng 2 |
+| R1 | Đổi cây không sửa schema | (1) họp với thầy; O1 |
+| R2 | Minh chứng và xác minh tách bạch, cho cả hoạt động và lô | (1) đề bài "evidence-aware", "thể hiện đúng trạng thái thiếu evidence"; slide F&S · (3) S1: Provenance chỉ phân biệt Evidenced/Verified ở cấp tuyên bố sản phẩm, không ở cấp hoạt động · đánh giá vòng 2 (ca R4) |
+| R3 | Sửa dữ liệu giữ bản cũ và lý do | (1) đề bài: "dữ liệu nào immutable"; slide F&S · (3) S1 tiêu chí T5 · (2) chống sửa ngầm: không giữ bản cũ thì không chứng minh được bản ghi chưa bị sửa sau khi xác minh |
+| R4 | Truy ngược và truy xuôi qua gộp lô, có tỷ trọng; nguồn không rõ phải hiện ra | (1) đề bài: truy ngược từ product batch về source evidence · (3) S1 nguồn [2]: cơ quan quản lý thừa nhận chia/ghép lô là chỗ đứt gãy |
+| R5 | Phát hiện hoạt động bắt buộc chưa ghi | (1) đề bài (completeness); KPI F&S "tỷ lệ nhật ký đúng hạn" |
+| R6 | Thiếu thì hiện là thiếu; không đủ dữ liệu thì hiện "không xác định" | (1) đề bài |
+| R7 | Thu mua, vận chuyển chỉ ghi thời điểm | (1) họp với thầy |
+| R8 | Xuất được dữ liệu tối thiểu quốc gia | (3) QĐ 25/QĐ-BNNMT (S1 nguồn [3]) |
+| R9 | Công khai vị trí đến cấp xã | (2) suy luận: cân bằng minh bạch (biết sản phẩm từ vùng nào) với riêng tư của hộ (không lộ địa chỉ chi tiết, toạ độ) · **cần trao đổi**: mức công khai |
+| R10 | Cây lâu năm không làm vỡ mô hình | (1) họp với thầy: "hôm sau là cây khác được không" · (2) phòng thủ trước hội đồng |
+| R11 | Thuốc BVTV có cấu trúc; thời gian cách ly theo cây trồng | (1) quy trình mè Bình Thuận mục 8–9 (thuốc cỏ, thuốc sâu bệnh là hoạt động của quy trình) · (2) an toàn thực phẩm; nhãn thuốc ghi cách ly theo từng cây nên luật đặt theo cặp (thuốc, cây) |
+| R12 | Chứng nhận có thời hạn, có bên cấp | (2) suy luận: chứng nhận chỉ có nghĩa khi còn hiệu lực tại thời điểm sản xuất và biết ai cấp · chưa thấy căn cứ (1), đề bài không liệt kê chứng nhận · **cần trao đổi**: có thuộc phạm vi ĐACN không |
+| R13 | Có entity cảm biến | (1) đề bài |
+| R14 | Ai làm, ai ghi, ở đâu, xảy ra lúc nào, ghi lúc nào | (3) W3C PROV, GS1 EPCIS · (2) phát hiện ghi lùi ngày |
+| R15 | Dữ liệu chỉ ghi thêm, được DB đảm bảo | (1) đề bài: immutable · đánh giá vòng 2 |
+
+### 3A. Các điểm chỉ có căn cứ suy luận — cần trao đổi
+
+Các điểm dưới đây suy ra từ đặc tả, đặc tả không nêu trực tiếp. Thiết kế giữ nguyên nhưng chưa coi là đã chốt.
+
+| Điểm thiết kế | Đặc tả nêu | Nhóm suy luận thêm | Cần trao đổi |
+|---|---|---|---|
+| R9 công khai vị trí đến cấp xã (QĐ14, API A2, 6C) | QR phải chứng minh sản phẩm "được tạo ra từ farm nào" | Cho biết sản phẩm từ vùng nào nhưng giữ riêng tư của hộ: công khai tỉnh/xã, giấu địa chỉ chi tiết và toạ độ | Mức công khai thông tin hộ trên QR |
+| R12 chứng nhận có thời hạn, có bên cấp (QĐ16, F14) | Không liệt kê chứng nhận; chỉ yêu cầu evidence cho record | Chứng nhận là một loại minh chứng, chỉ có nghĩa khi còn hiệu lực tại thời điểm sản xuất và biết ai cấp | Có thuộc phạm vi ĐACN không (hiện: thiết kế + 1 dòng mock) |
+| R11 cách ly theo cặp (thuốc, cây) | Quy trình mè mục 8–9 có phun thuốc cỏ, thuốc sâu bệnh | Nhãn thuốc ghi thời gian cách ly theo từng cây; vi phạm cách ly là vấn đề an toàn thực phẩm | — (giữ) |
+| 6D: màn đầu là tóm tắt, đọc trong ~30 giây, vị trí tỉnh/xã | "QR lookup experience"; QR bắt buộc (họp với thầy) | Giả định thiết kế UX: người quét cần thấy kết luận trước, chi tiết sau | Thứ tự hiển thị, thời gian đọc mục tiêu |
+
+**Mang đi trao đổi với thầy / F&S** (không tự coi là đã chốt): mức công khai thông tin hộ trên QR; chứng nhận có thuộc ĐACN không; thứ tự hiển thị trang QR; có cần khảo sát người dùng (doanh nghiệp, nông hộ, người tiêu dùng) không và làm ở ĐACN hay ĐATN.
 
 ## 4. Lý do thiết kế
 
@@ -229,13 +244,13 @@ Mốc tính lịch nằm trong bảng **`cycle_anchor` chỉ ghi thêm** (v0.4) 
 ### QĐ13. Cảm biến → R13
 `device` là một agent loại thiết bị; vị trí hiện tại có thể trống (chưa lắp). `observation` **ghi vị trí tại thời điểm đo** (F13). Minh chứng loại `sensor` trỏ một số đo.
 
-### QĐ14. Công khai / riêng tư → R9
-Công khai `province`, `commune` (từ 7/2025 không còn cấp huyện); riêng tư `address_detail`, `geo_point`; `activity_type.public_level`.
+### QĐ14. Công khai / riêng tư → R9 *(căn cứ: suy luận, cần trao đổi — mục 3A)*
+Công khai `province`, `commune` (từ 7/2025 không còn cấp huyện); riêng tư `address_detail`, `geo_point`; `activity_type.public_level`. Mức công khai đến cấp xã là giả định của nhóm, chờ trao đổi với thầy / F&S.
 
 ### QĐ15. Mã QR tách khỏi khóa nội bộ
 `lot.public_code` ≠ `lot_id`. GTIN để ĐATN.
 
-### QĐ16. Chứng nhận → R12
+### QĐ16. Chứng nhận → R12 *(căn cứ: suy luận, cần trao đổi — mục 3A)*
 `issued_by` là agent; một phạm vi; bản scan là `evidence`. `isValidOn(date)` so ngày (F14).
 
 ### QĐ17. Trạng thái lô có hai phía: canh tác và chuỗi sau thu hoạch → R2, R4 *(mới ở v0.4)*
@@ -425,6 +440,8 @@ sequenceDiagram
 Trang QR là **bắt buộc** cho ĐACN. Thứ tự làm, vì trang đọc từ các thành phần này: (1) `v_activity_display_state` (6A.2) → (2) `evidence_link_retraction` (6A.4) → (3) truy vấn tham số hóa một lô → (4) trang theo A1–A3 và 6C.
 
 **Đạt khi:** quét mã QR thật trên dữ liệu mock → màn tóm tắt (đọc trong ~30 giây, vị trí đến cấp tỉnh/xã) → bấm xem từng hộ, từng hoạt động và nhãn trạng thái; ba nhánh lỗi ở 6C hiện đúng thông báo.
+
+*Màn đầu là tóm tắt, thời gian đọc ~30 giây và vị trí đến cấp tỉnh/xã là **giả định thiết kế UX** của nhóm, suy ra từ đặc tả, không phải yêu cầu người dùng. Thứ tự hiển thị, thời gian đọc mục tiêu và mức công khai vị trí chờ trao đổi với thầy / F&S (mục 3A).*
 
 ## 7. Kết quả kiểm tra (103/103 hồi quy + K1–K6 6/6, trên SQLite và PostgreSQL)
 

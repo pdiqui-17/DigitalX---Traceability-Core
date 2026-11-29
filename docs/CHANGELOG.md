@@ -37,6 +37,7 @@ Kiểm tra: smoke_test **103/103** (87 + W1–W16) và K1–K6 6/6, trên SQLite
 - `run_scenarios.py` là bản chính cho K1–K6, chạy được SQLite và PostgreSQL (`--pg`). Kiểm tra "UPDATE bị chặn" ở K5 giờ đòi đúng thông báo của trigger chỉ-ghi-thêm.
 - `D1_D2_schema_design.md`: thêm 6A (độ đầy đủ 4 cấp — SD-07; nhãn hiển thị — SD-13; "bị từ chối" trên QR — SD-12; rút lại liên kết — SD-10; dịch vụ trung tâm — SD-06), 6B danh sách API A1–A7 + mã lỗi, 6C sơ đồ tuần tự quét QR (`docs/diagrams/qr_sequence.mmd`), 6D điều kiện nghiệm thu trang QR. Mục 6 bỏ "11 bước" khỏi tiêu chí O1 (SD-02).
 - SD-14 chốt: trang QR là điều kiện nghiệm thu (họp với thầy; mô tả đề tài #6).
+- **Căn cứ thiết kế (review PR v0.5.1, Duy Quý):** `D1_D2_schema_design.md` mục 3 ghi lại căn cứ của R1–R15 theo 3 loại: đặc tả đồ án / suy luận của nhóm từ đặc tả / S1. Thêm mục 3A liệt kê các điểm chỉ có căn cứ suy luận: R9 (công khai đến cấp xã), R12 (chứng nhận), R11 (cách ly theo cây), 6D (tóm tắt trước, ~30 giây, tỉnh/xã) — giữ thiết kế, ghi "cần trao đổi".
 ### Hoãn / giới hạn
 - `v_activity_display_state` (SD-13) và `evidence_link_retraction` (SD-10): mới thiết kế, cài đặt ngay sau 29/11, trước trang QR.
 - `docs/diagrams/qr_sequence.png` chưa xuất (máy chưa có `mmdc`); GitHub hiển thị khối Mermaid trong D1_D2 mục 6C.
@@ -45,6 +46,7 @@ Kiểm tra: smoke_test **103/103** (87 + W1–W16) và K1–K6 6/6, trên SQLite
 - Đính chính: README mục 2 và bảng file ở D1_D2 còn ghi "87 kiểm tra" → 103.
 ### Còn mở
 - Dung sai ngày `tolerance_days` (hỏi thầy / F&S).
+- Mang đi trao đổi với thầy / F&S (D1_D2 mục 3A): mức công khai thông tin hộ trên QR; chứng nhận có thuộc ĐACN không; thứ tự hiển thị trang QR; có cần khảo sát người dùng không, làm ở ĐACN hay ĐATN.
 
 ---
 
