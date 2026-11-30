@@ -1,8 +1,8 @@
 # Plan ĐACN — Lõi truy xuất có minh chứng cho chuỗi mè → dầu mè
 
 > Đề tài #6 — Agricultural Digital Thread & Evidence-aware Traceability
-> Cập nhật: 28/11/2026 (chiều) · Nhóm: **Duy Quý** (trưởng nhóm) · **Mạnh Dũng** (kỹ thuật) · **Duy Đan** (nội dung & minh chứng)
-> Mốc gần nhất: **29/11/2026 gửi thầy Fishbone & Evidence Board** (còn 1 ngày) · Bảo vệ ĐACN: cuối năm (chờ lịch)
+> Cập nhật: 30/11/2026 · Nhóm: **Duy Quý** (trưởng nhóm) · **Mạnh Dũng** (kỹ thuật) · **Duy Đan** (nội dung & minh chứng)
+> Mốc kế hoạch: gửi thầy Fishbone & Evidence Board ngày 29/11/2026 (đã  gửi) · Bảo vệ ĐACN: cuối năm (6/1/2027)
 > **Mọi quyết định phạm vi và thiết kế: `Project_Scope_Decision.txt` (SD-01 … SD-18).** File này chỉ giữ kế hoạch và phân công; nếu hai nơi nói khác nhau, theo sổ quyết định.
 > Repo code: https://github.com/pdiqui-17/DigitalX---Traceability-Core
 
@@ -18,7 +18,7 @@
 | Thu mua, vận chuyển | Chỉ ghi ngày | Họp với thầy |
 | Dữ liệu demo | Mock | Họp với thầy |
 | QR | **Trang QR là điều kiện nghiệm thu**, làm càng sớm càng tốt sau 29/11 (SD-14, chốt 28/11). Early proof vẫn là cốt lõi của mô hình | Họp với thầy (nhà đầu tư yêu cầu QR bắt buộc, làm trước); mô tả đề tài #6 ("QR lookup experience") |
-| Mở rộng | Lõi dùng chung + crop profile; cây thứ 2 để demo là **lạc (mock)**, và / hoặc lúa (chưa có); không hard-code "một vụ = một lần gieo" | Nhóm chốt 25/11; SD-04 |
+| Mở rộng | Lõi dùng chung + crop profile; cây thứ 2 để demo là **lạc (mock)**, và / hoặc lúa (chưa có); không hard-code "một vụ = một lần gieo". K6 chạy một chu kỳ lạc mô phỏng theo profile, không đại diện toàn bộ quy trình canh tác thực tế | Nhóm chốt 25/11; SD-04 |
 | Trạng thái minh chứng | Lõi giữ hai trục riêng: độ đầy đủ minh chứng × trạng thái xác minh; cần cơ chế tính/ánh xạ trong lõi. QR không cần phơi bày mọi tổ hợp (SD-13) | Nhóm chốt nguyên tắc 27/11 |
 | Lớp tiêu chí | Early proof chứng minh mô hình là cốt lõi; trang QR bắt buộc, là cách trình bày của C2 (SD-14, SD-17). Visibility, Predictability để ĐATN nhưng schema lưu sẵn dữ liệu | Họp với thầy; SD-14 |
 | Khung báo cáo | Hướng dẫn bảo vệ ĐACN v4 + mẫu Fishbone & Evidence Board **phiên bản 3** (slide 2–3, đề tài phần mềm) | Drive của thầy; bản chép ở `docs/_tham_khao/` (không đẩy lên GitHub) |
@@ -29,7 +29,7 @@
 - **S1 — Khảo sát:** Giải pháp hiện có làm từng mảnh; chưa thấy giải pháp nào kết hợp (1) quy trình theo cây làm khung kỳ vọng, (2) minh chứng và trạng thái xác minh theo từng hoạt động, (3) truy qua gộp lô và chuyển hóa, (4) trang QR thể hiện trung thực độ đầy đủ.
 - **Mục đích:** Lõi truy xuất nguồn gốc có minh chứng, cấu hình được theo loại nông sản; chuỗi mè đen → dầu mè là trường hợp chính để kiểm chứng.
 - **O1:** Khả năng xác định mức độ minh chứng của từng hoạt động canh tác so với quy trình của loại cây.
-  *Tiêu chí đã chốt:* (1) tự tính riêng độ đầy đủ và trạng thái xác minh; (2) phát hiện hoạt động bắt buộc bị thiếu hoặc lệch lịch; (3) sửa hoạt động có phiên bản cũ, lý do, minh chứng không tự chuyển; (4) thêm cây bằng cấu hình và chạy đủ một chu kỳ.
+  *Tiêu chí đã chốt:* (1) tự tính riêng độ đầy đủ và trạng thái xác minh; (2) phát hiện hoạt động bắt buộc bị thiếu hoặc lệch lịch; (3) sửa hoạt động có phiên bản cũ, lý do, minh chứng không tự chuyển; (4) thêm cây bằng cấu hình và chạy một chu kỳ mô phỏng theo profile. K6 chỉ kiểm một số hoạt động đại diện, không chứng minh đã bao phủ quy trình canh tác thực tế.
   *Đã bỏ khỏi O1 (SD-02):* “đủ 11 bước mè” → tiêu chí của bộ mock (Việc 1); “xuất dữ liệu tối thiểu quốc gia” → OUT/ĐATN.
 - **O2:** Khả năng truy ngược từ lô thành phẩm, qua gộp và chế biến, về nguồn và minh chứng.
   *Tiêu chí đã chốt:* trên bộ mock (3 hộ → 1 lô ép → 2 lô chai), truy đúng hộ nguồn và tỷ lệ; bắt buộc hiện phần không truy được và tính đúng tỷ lệ nguồn từ chu kỳ đủ minh chứng.
@@ -42,11 +42,11 @@
 | Mã | Nội dung | Trạng thái | Ở đâu |
 |---|---|---|---|
 | E1 · P1 | Khảo sát người tiêu dùng n=50 + số liệu hệ thống quốc gia | Có bản phân tích, mức **P** | Chat 22/11; file CSV khảo sát |
-| E2 · S1 | Khảo sát giải pháp, 8 giải pháp, 7 tiêu chí | Bản 4, mức **P**, **chưa kiểm thử trực tiếp** | Project: `claude/S1_khao_sat_giai_phap.md` |
+| E2 · S1 | Khảo sát giải pháp, 8 giải pháp, 7 tiêu chí | Bản 4, mức **P**, **chưa kiểm thử trực tiếp** | [`docs/S1_khao_sat_giai_phap.md`](S1_khao_sat_giai_phap.md) |
 | D1/D2 | Thiết kế lõi, crop profile, luồng lô | **Schema v0.5, 4 vòng đánh giá.** 28/11: thêm định nghĩa độ đầy đủ, nhãn hiển thị, rút lại liên kết, dịch vụ trung tâm, **danh sách API (6B)**, **sơ đồ tuần tự QR (6C)**. Phân quyền: OUT (SD-09) | `docs/D1_D2_schema_design.md` mục 6A–6D; `docs/diagrams/qr_sequence.mmd` |
 | E3 · C1 | Kiểm thử đánh giá minh chứng: K3, K4, K5, K6 | **K3–K6 đạt trên SQLite và PostgreSQL 18** (28/11); mức P | `db/run_scenarios.py`; log `db/logs/k1_k6_sqlite.txt`, `k1_k6_postgres.txt` |
 | E4 · C2 | Kiểm thử truy xuất: K1, K2 + R1, N1, N2, F7 | **K1, K2 đạt; R1, N1, N2, F7 đạt** (103/103 hồi quy) trên SQLite và PostgreSQL 18; mức P | K1–K2: log như trên; R1, N1, N2, F7: `db/logs/smoke_sqlite.txt`, `smoke_postgres.txt` |
-| Trang QR | Điều kiện nghiệm thu (SD-14) | **Thiết kế xong** (API + sơ đồ tuần tự); trang **chưa có** | `docs/D1_D2_schema_design.md` mục 6B–6D |
+| Trang QR | Điều kiện nghiệm thu (SD-14) | **Thiết kế xong** (API + sơ đồ tuần tự); chưa có phần mềm/trang QR trong repo tại 30/11 | `docs/D1_D2_schema_design.md` mục 6B–6D |
 | Outline báo cáo | | **Chưa có** | — |
 | 2 slide DefenseBoard | | **Chưa có** | — |
 
@@ -147,11 +147,11 @@ Nguyên tắc: người không trực tiếp thiết kế là người đặt c�
   | K3 | Hộ có hoạt động thiếu minh chứng | Chỉ số đầy đủ giảm đúng, mục thiếu được liệt kê |
   | K4 | Hoạt động bị từ chối | Tính là chưa đạt, không bị xếp vào "tự khai" |
   | K5 | Bản ghi bị sửa | Còn bản cũ + lý do, bản mới được dùng |
-  | K6 | Thêm crop profile lạc | Không đổi cấu trúc bảng; **phải chạy đầy đủ một chu kỳ lạc (gieo → thu hoạch → lô → truy xuất)**, không chỉ chèn cấu hình |
+  | K6 | Thêm crop profile lạc | Không đổi cấu trúc bảng; chạy chu kỳ mô phỏng đầu-cuối theo profile, không chỉ chèn cấu hình. Phạm vi hoạt động canh tác: 2 loại bắt buộc (bón lót, thu hoạch) và 1 loại có điều kiện (phun thuốc); không phải quy trình lạc thực tế đầy đủ |
 
-> ✅ 28/11: K6 thật nằm ở `db/run_scenarios.py` (hộ D lạc, chạy đủ chu kỳ và chuỗi sau thu hoạch). `F15` trong `smoke_test.py` đã thay hằng đúng bằng kiểm tra thật, nhưng chỉ là hồi quy cấu hình.
+> ✅ K6 nằm ở `db/run_scenarios.py` (hộ D lạc): chạy từ cấu hình và mốc gieo qua các hoạt động được mô phỏng, thu hoạch, chuỗi sau thu hoạch đến truy xuất. `F15` trong `smoke_test.py` chỉ là hồi quy cấu hình, không phải bằng chứng K6.
 
-- **Đầu ra:** script + kết quả chạy (log/bảng) → hai dòng Evidence Board (SD-18): **E3 · C1** = K3, K4, K5, K6 → "4/4 kịch bản đạt trên bộ mock 3 hộ mè + 1 chu kỳ lạc; SQLite + PostgreSQL 18"; **E4 · C2** = K1, K2 + R1, N1, N2, F7 → "2/2 kịch bản truy ngược + 4/4 kiểm tra phần không truy được và tỷ lệ; SQLite + PostgreSQL 18". Dẫn link thẳng tới file trong `db/logs/`.
+- **Đầu ra:** script + kết quả chạy (log/bảng) → hai dòng Evidence Board (SD-18): **E3 · C1** = K3, K4, K5, K6 → "4/4 kịch bản đạt trên mock mè và một chu kỳ lạc mô phỏng (2 hoạt động bắt buộc, 1 hoạt động có điều kiện); SQLite + PostgreSQL 18"; **E4 · C2** = K1, K2 + R1, N1, N2, F7 → "2/2 kịch bản truy ngược + 4/4 kiểm tra phần không truy được và tỷ lệ; SQLite + PostgreSQL 18". Dẫn link thẳng tới file trong `db/logs/`.
 - **Giới hạn cần ghi:** dữ liệu mock, 1 vụ, 3 hộ; chưa thử với dữ liệu thật.
 
 ### Việc 3 — Trang QR (C2) · **bắt buộc (SD-14)** · ngay sau 29/11 · Mạnh Dũng, Claude dựng bản demo, Duy Đan duyệt
@@ -181,7 +181,7 @@ Nguyên tắc: người không trực tiếp thiết kế là người đặt c�
 ### Việc 6 — Outline báo cáo · 26–27/11 · C viết, Claude hỗ trợ
 Khung đề xuất (đi theo mạch P → S → O → D → C):
 1. Giới thiệu: bối cảnh, vấn đề (P1), mục đích, mục tiêu O1/O2, phạm vi IN/OUT, ranh giới ĐACN – ĐATN
-2. Khảo sát: nhu cầu người tiêu dùng (E1), giải pháp hiện có (E2), chuẩn liên quan (EPCIS, PROV, dữ liệu tối thiểu quốc gia), khoảng trống
+2. Khảo sát: nhu cầu người tiêu dùng (E1), giải pháp hiện có (E2), chuẩn liên quan (EPCIS, PROV), dữ liệu tối thiểu quốc gia như bối cảnh tham khảo (không cam kết xuất dữ liệu), khoảng trống
 3. Phân tích yêu cầu: actor, use case, yêu cầu chức năng/phi chức năng, nghiệp vụ canh tác mè
 4. Thiết kế: D1 (lõi + crop profile + trạng thái minh chứng), D2 (sự kiện lô, truy ngược, API, trang QR), lý do chọn phương án
 5. Hiện thực và kiểm chứng: bộ mock, kịch bản K1–K6, kết quả (E3, E4)
@@ -227,7 +227,7 @@ Chỉ gồm câu hỏi cần GVHD trả lời. Các quyết định nhóm tự c
 
 **Câu hỏi hội đồng cần chuẩn bị sẵn:**
 - Đồ án này để làm gì? (P1 + gap)
-- Nhà nước đã có hệ thống truy xuất rồi, làm thêm để làm gì? (bổ sung lớp minh chứng, tương thích dữ liệu tối thiểu)
+- Nhà nước đã có hệ thống truy xuất rồi, làm thêm để làm gì? (bổ sung lớp minh chứng; ánh xạ/xuất dữ liệu tối thiểu quốc gia chưa triển khai hoặc kiểm chứng và nằm ngoài phạm vi ĐACN)
 - Hôm nay là mè, mai là cây khác được không? (crop profile, demo lạc, không hard-code vụ)
 - Cây khác hẳn như cây lâu năm thì sao? (chu kỳ canh tác không cố định một lần gieo; để ĐATN)
 - Minh chứng do nông dân tự khai thì tin được không? (tách độ đầy đủ khỏi xác minh; nêu giới hạn của kiểm tra số lượng/loại và ý nghĩa xác minh)
@@ -247,7 +247,7 @@ Chỉ gồm câu hỏi cần GVHD trả lời. Các quyết định nhóm tự c
 
 ## 7. Tài liệu liên quan
 - Mô tả đề tài #6, quy trình mè Bình Thuận, tổng hợp giống mè, slide OpenSesame: Project "Đồ Án Chuyên Ngành"
-- Khảo sát giải pháp: Project `claude/S1_khao_sat_giai_phap.md`
+- Khảo sát giải pháp: [`docs/S1_khao_sat_giai_phap.md`](S1_khao_sat_giai_phap.md)
 - Thiết kế D1/D2: **bản chính là `docs/D1_D2_schema_design.md` trong repo** (link artifact cũ https://claude.ai/artifact/AKcGZ5Pnius4VpDeTPL9yL có thể đã lệch)
 - Hướng dẫn bảo vệ ĐACN v4 và mẫu Fishbone & Evidence Board phiên bản 3: Google Drive của thầy; bản chép text ở `docs/_tham_khao/` (không đẩy lên GitHub)
 - Log kết quả kiểm thử: `db/logs/`

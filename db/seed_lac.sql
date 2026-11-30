@@ -12,7 +12,8 @@
 -- ════════════════════════════════════════════════════════════════════
 -- ★ MỤC ĐÍCH CHÍNH: chứng minh "đổi sang cây mới = chỉ thêm dữ liệu"
 --   Toàn bộ file chỉ dùng INSERT, 0 lệnh DDL (CREATE/ALTER/DROP).
---   Điều này tái hiện ca F15 trong smoke_test.py.
+--   Dữ liệu hộ D được dùng cho K6 trong run_scenarios.py.
+--   F15 trong smoke_test.py chỉ là hồi quy cấu hình lạc.
 -- ════════════════════════════════════════════════════════════════════
 --
 -- Tình huống được tái hiện:

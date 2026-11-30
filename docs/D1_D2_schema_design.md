@@ -2,8 +2,8 @@
 
 > Đề tài #6 · ĐACN · chuỗi mè → dầu mè · 25/11/2026
 > Trạng thái: bản để nhóm và bên đánh giá phản biện.
-> Cập nhật 28/11/2026: thêm mục 6A–6D (định nghĩa độ đầy đủ, nhãn hiển thị, rút lại liên kết, dạng của lõi, danh sách API, sơ đồ tuần tự QR) theo sổ quyết định `Project_Scope_Decision.txt` (SD-06, SD-07, SD-10, SD-12, SD-13, SD-14).
-> **Đã kiểm (28/11):** 103 kiểm tra hồi quy (`smoke_test.py`) **103/103 đạt** và 6 kịch bản K1–K6 (`run_scenarios.py`) **6/6 đạt**, trên cả **SQLite** và **PostgreSQL 18** — log ở `db/logs/`. (v0.5 trước đó đã chạy 87/87 trên SQLite 3.53 và PostgreSQL 16; v0.5.1 thêm W1–W16 cho các phát hiện RV, mục 0a.) Ngoài ra một agent đánh giá độc lập (không viết schema) chạy bộ ca thử phá riêng — xem mục 0. Mỗi ca "bị chặn" phải khớp đúng loại lỗi mong đợi (CHECK / UNIQUE / khóa ngoại / thông báo của trigger) — tránh đạt giả do sai số cột hay sai cú pháp.
+> Cập nhật 30/11/2026: rà soát giới hạn K6 và cách diễn đạt phạm vi dữ liệu quốc gia; không đổi schema hay quyết định thiết kế.
+> **Đã kiểm:** log ngày 28/11 ghi nhận 103 kiểm tra hồi quy (`smoke_test.py`) **103/103 đạt** và 6 kịch bản K1–K6 (`run_scenarios.py`) **6/6 đạt** trên SQLite và PostgreSQL 18. Chạy lại SQLite ngày 30/11: hồi quy **103/103**, K1–K6 **6/6**. (v0.5 trước đó đạt 87/87 trên SQLite 3.53 và PostgreSQL 16; v0.5.1 thêm W1–W16 cho các phát hiện RV, mục 0a.) Ngoài ra một agent đánh giá độc lập (không viết schema) chạy bộ ca thử phá riêng — xem mục 0. Mỗi ca "bị chặn" phải khớp đúng loại lỗi mong đợi (CHECK / UNIQUE / khóa ngoại / thông báo của trigger) — tránh đạt giả do sai số cột hay sai cú pháp.
 
 ## Các file
 
@@ -300,7 +300,7 @@ Theo sổ quyết định SD-02 (4 tiêu chí O1) và SD-03 (O2). "Biểu diễn
 | O1-1 · Hai trục trạng thái độc lập mỗi hoạt động (độ đầy đủ × xác minh), tự tính | `v_activity_status` | F1, F2, R4, N17 |
 | O1-2 · Hoạt động bắt buộc chưa ghi hoặc lệch lịch bị phát hiện | `v_cycle_expected`, `v_cycle_completeness` | F3–F5, V9, V10, N9 · K3 |
 | O1-3 · Sửa hoạt động giữ bản cũ, bắt buộc lý do, minh chứng không tự chuyển | `activity_revision`, `v_activity_status` | C1, C6, F2 · K5 |
-| O1-4 · Thêm cây chỉ bằng dữ liệu cấu hình, chạy đủ một chu kỳ | mọi view, không DDL | **K6** (`run_scenarios.py`, hộ D lạc) |
+| O1-4 · Thêm cây chỉ bằng dữ liệu cấu hình, chạy chu kỳ mô phỏng đầu-cuối theo profile | mọi view, không DDL | **K6** (`run_scenarios.py`, hộ D lạc): 2 hoạt động bắt buộc và 1 hoạt động có điều kiện; không phải toàn bộ quy trình canh tác thực tế |
 | O1 · Bị từ chối tính là chưa đạt | `v_activity_status`, `v_lot_event_status` | V4, R5 · K4 |
 | O2 · Chai truy đúng hộ nguồn + tỷ trọng | `v_lot_sources` | F6, R1 · K1, K2 |
 | O2 · Phần không truy được phải hiện ra | `v_lot_status` | R1, N1, N2 |
@@ -451,7 +451,7 @@ Trang QR là **bắt buộc** cho ĐACN. Thứ tự làm, vì trang đọc từ 
 | Hồi quy schema | `python smoke_test.py sqlite\|postgres` | 103/103 | 103/103 | `db/logs/smoke_sqlite.txt`, `smoke_postgres.txt` |
 | Ca phản biện độc lập (phát hiện / đứng vững) | `python ../review/review_tests.py [pg]` | 6 / 48 | 6 / 57 | `db/logs/review_sqlite.txt`, `review_postgres.txt` — 0 chưa xử lý; 6 phát hiện còn lại (G2, G4, RV5, RV8, RV14, RV15) là giới hạn đã ghi ở mục 8 |
 
-**K6 duy nhất** là hộ D trong `run_scenarios.py` / `seed_lac.sql` (gieo → bón lót → phun → thu hoạch → rang → vận chuyển → đóng gói → truy ngược QR-LAC-200). `F15` (hộ E) trong `smoke_test.py` chỉ là hồi quy cấu hình lạc, không dùng làm bằng chứng K6.
+**K6 duy nhất** là hộ D trong `run_scenarios.py` / `seed_lac.sql` (mốc gieo → bón lót, phun thuốc → thu hoạch → rang → vận chuyển → đóng gói → truy ngược QR-LAC-200). Phần canh tác mô phỏng hai hoạt động bắt buộc (bón lót, thu hoạch) và một hoạt động có điều kiện (phun thuốc), không bao phủ đủ quy trình lạc thực tế. `F15` (hộ E) trong `smoke_test.py` chỉ là hồi quy cấu hình lạc, không dùng làm bằng chứng K6.
 
 v0.5 thêm nhóm **N1–N30** (hồi quy cho các phát hiện của đánh giá độc lập, mục 0). v0.4 thêm nhóm **V1–V11** (chuỗi sau thu hoạch, timeline, vụ, kênh nguồn, đúng hạn, lịch sử mốc gieo) và **C14–C20**. Phần dưới mô tả 39 kiểm tra từ v0.3, vẫn giữ nguyên.
 
@@ -462,7 +462,7 @@ Dữ liệu: 3 hộ ở Tây Ninh (400/350/250 kg) + một chu kỳ chưa có ng
 - **R0–R5, D1–D3 hồi quy:** đủ các ca bên đánh giá tái hiện, đều đạt.
 - **C1–C13 ràng buộc và trigger:** chỉ ghi thêm, mốc có đầu vào, tự xác minh, thay thế sai đối tượng, đơn vị, liên kết 2 đích, chứng nhận 2 phạm vi, số đo thiếu vị trí, luật thiếu nguồn, trùng mã loại hoạt động.
 
-*Đây là kiểm tra schema. Minh chứng E3, E4 đến từ kịch bản K1–K6 (`run_scenarios.py`) cộng các kiểm tra hồi quy được trích dẫn ở mục 6 (SD-15, SD-18). Bộ mock mè đủ 11 bước là việc sau 29/11.*
+*Đây là kiểm tra schema. Minh chứng E3, E4 đến từ kịch bản K1–K6 (`run_scenarios.py`) cộng các kiểm tra hồi quy được trích dẫn ở mục 6 (SD-15, SD-18). `seed_me.sql` hiện có 3 loại hoạt động; bộ mock mè đủ 11 bước chưa có trong dữ liệu hiện tại và vẫn là việc tiếp theo.*
 
 ## 8. Giới hạn đã biết
 

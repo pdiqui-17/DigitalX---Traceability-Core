@@ -2,8 +2,8 @@
 run_scenarios.py — Demo K1–K6 cho câu hỏi đề bài và câu hỏi đổi cây trồng
 Traceability Core v0.5 · Đề tài #6
 
-Đây là bản CHÍNH cho kịch bản K1–K6 (minh chứng E3, E4). Bộ hồi quy 87 kiểm tra
-nằm ở smoke_test.py.
+Đây là bản CHÍNH cho kịch bản K1–K6 (minh chứng E3, E4). Bộ hồi quy 103 kiểm tra
+(87 kiểm tra ban đầu + W1–W16) nằm ở smoke_test.py.
 
 Cách chạy:
     cd db

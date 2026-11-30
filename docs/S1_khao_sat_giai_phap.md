@@ -1,5 +1,7 @@
 # S1 — Khảo sát giải pháp truy xuất nguồn gốc & quản lý canh tác (bản 4, 25/11/2026)
 
+Hiệu chỉnh 30/11/2026: làm rõ rằng khả năng ánh xạ/xuất dữ liệu quốc gia chưa được xác minh và nằm ngoài phạm vi ĐACN.
+
 Trạng thái: **P** (khảo sát tài liệu công bố; chưa kiểm thử trực tiếp)
 Phụ trách: [điền] · Hạn hoàn thiện: 27/11
 Bản 4: bỏ các nguồn trên tên miền cũ của tỉnh đã sáp nhập (không còn truy cập được) và nguồn bị chuyển hướng/paywall; nhận định nào mất nguồn đã bị xóa. **Nhóm cần tự bấm thử từng link trước khi đưa vào Evidence Board.**
@@ -45,10 +47,10 @@ Ký hiệu: Có = tài liệu nêu rõ · ? = tài liệu không đề cập (kh
 5. Không tài liệu nào khảo sát mô tả **hiển thị phần còn thiếu minh chứng (T3)** cho người tiêu dùng.
 
 ## 4. Khoảng trống (giả thuyết, chưa xác nhận)
-Chưa thấy giải pháp nào kết hợp: (1) quy trình theo cây làm "khung kỳ vọng" → (2) minh chứng và trạng thái xác minh **theo từng hoạt động** → (3) giữ provenance qua **gộp lô và chuyển hóa** → (4) trang QR thể hiện trung thực độ đầy đủ so với quy trình — cho chuỗi khép kín quy mô vừa như mè → dầu mè, và **tương thích dữ liệu tối thiểu của hệ thống quốc gia**.
+Chưa thấy giải pháp nào kết hợp: (1) quy trình theo cây làm "khung kỳ vọng" → (2) minh chứng và trạng thái xác minh **theo từng hoạt động** → (3) giữ provenance qua **gộp lô và chuyển hóa** → (4) trang QR thể hiện trung thực độ đầy đủ so với quy trình — cho chuỗi khép kín quy mô vừa như mè → dầu mè. Khả năng ánh xạ sang dữ liệu tối thiểu của hệ thống quốc gia là hướng cần khảo sát thêm, chưa được xác minh trong khảo sát này.
 
 ## 5. Hệ quả cho thiết kế
-- Schema xuất được bộ dữ liệu tối thiểu của Hệ thống TXNG nông sản quốc gia → bổ sung lớp minh chứng, không cạnh tranh.
+- Thiết kế có bảng đối chiếu ở mức ý tưởng với bộ dữ liệu tối thiểu của Hệ thống TXNG nông sản quốc gia; chưa xác minh bảng này theo đặc tả chính thức, chưa triển khai xuất dữ liệu và phần xuất nằm ngoài phạm vi ĐACN (SD-02, SD-05). Định hướng là bổ sung lớp minh chứng, không cạnh tranh.
 - Mô hình sự kiện tham chiếu EPCIS (Object/Aggregation/Transformation) và provenance tham chiếu PROV (Entity/Activity/Agent).
 - Trạng thái theo từng hoạt động: thiếu / tự khai / đã xác minh / bị từ chối.
 

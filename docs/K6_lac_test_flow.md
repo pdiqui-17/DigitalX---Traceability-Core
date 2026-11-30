@@ -1,6 +1,6 @@
 # K6 — Luồng kiểm tra "đổi cây mè sang cây lạc"
 
-> Đề tài #6 · Traceability Core v0.5 · 26/11/2026 · cập nhật 28/11/2026
+> Đề tài #6 · Traceability Core v0.5 · 26/11/2026 · cập nhật 30/11/2026
 >
 > **Bằng chứng K6 duy nhất:** hộ D trong `db/seed_lac.sql`, chạy bởi `db/run_scenarios.py` (SD-15). Kết quả 28/11: **đạt trên SQLite và PostgreSQL 18** — log `db/logs/k1_k6_sqlite.txt`, `db/logs/k1_k6_postgres.txt`. Đoạn `F15` (hộ E) trong `smoke_test.py` chỉ là hồi quy cấu hình lạc, không dùng làm K6.
 
@@ -19,7 +19,7 @@ python run_scenarios.py lac --raw           # kèm câu SQL và dữ liệu thô
 
 > *"Test chứng minh 'thêm cây lạc không cần sửa gì' — nó có chạy thử một vụ lạc từ đầu đến cuối không, hay chỉ thêm vài dòng thông tin rồi báo xong?"*
 
-**Trả lời thẳng:** Có, K6 chạy một vụ lạc đầy đủ từ đầu đến cuối. Không phải chỉ thêm cấu hình rồi trả `True`.
+**Trả lời chính xác:** K6 không dừng ở việc thêm cấu hình: test tạo chu kỳ lạc, ghi các hoạt động được chọn, thu hoạch, tạo chuỗi lô sau thu hoạch rồi truy ngược QR. Tuy nhiên, đây là luồng mô phỏng đầu-cuối theo profile kiểm thử, **không phải** một vụ lạc với đầy đủ quy trình canh tác thực tế.
 
 ---
 
@@ -31,7 +31,7 @@ Khi nói "đổi cây", có hai lớp hoàn toàn khác nhau:
 
 **Lớp 2 — Thực tế canh tác:** Một nông hộ cụ thể trồng lạc, ghi nhật ký, thu hoạch, ra lô, rồi hệ thống tính toán trạng thái và truy ngược. Lớp này mới chứng minh schema "hiểu" được lạc, không chỉ "biết tên" lạc.
 
-K6 làm **cả hai lớp**, và quan trọng hơn, nó **hỏi kết quả thật** ở cuối thay vì tự trả lời `True`.
+K6 làm **cả hai lớp**, trong phạm vi mô phỏng nêu rõ bên dưới, và quan trọng hơn, nó **hỏi kết quả thật** ở cuối thay vì tự trả lời `True`.
 
 ---
 
@@ -98,7 +98,7 @@ Tất cả ba câu này đều dùng cùng view và cùng logic tính toán mà 
 
 ## Điều test này KHÔNG chứng minh
 
-Để trả lời trung thực, K6 không phải là một vụ lạc "thật" theo đủ quy trình canh tác lạc. Nhóm chỉ mô phỏng hai hoạt động bắt buộc (bón lót và thu hoạch) và một hoạt động có điều kiện (phun thuốc) để đủ minh chứng cho mục đích kiểm tra schema. (Bên mè hiện cũng mới có 3 loại hoạt động trong `seed_me.sql`; bộ mock mè đủ 11 bước theo quy trình Bình Thuận là việc sau 29/11.) Quy trình canh tác lạc thật có thể phức tạp hơn — nhưng điều đó là vấn đề của dữ liệu cấu hình, không phải của schema.
+Để trả lời trung thực, K6 không phải là một vụ lạc "thật" theo đủ quy trình canh tác lạc. `seed_lac.sql` khai báo bốn loại hoạt động, trong đó hai loại bắt buộc (bón lót, thu hoạch) và một loại có điều kiện được ghi trong vụ (phun thuốc); loại làm cỏ có điều kiện không phát sinh trong dữ liệu test. Sau đó test mô phỏng rang, vận chuyển, đóng gói và truy xuất. `seed_me.sql` hiện có ba loại hoạt động; bộ mock mè đủ 11 bước theo quy trình Bình Thuận chưa nằm trong dữ liệu hiện tại. Quy trình canh tác lạc thật có thể phức tạp hơn — nhưng đó là vấn đề của dữ liệu cấu hình, không phải của schema.
 
 Nói cách khác: schema đã sẵn sàng cho lạc (và bất kỳ cây nào khác), còn việc điền đúng quy trình canh tác lạc đầy đủ vào là công việc ngoài phạm vi ĐACN.
 
@@ -106,4 +106,4 @@ Nói cách khác: schema đã sẵn sàng cho lạc (và bất kỳ cây nào kh
 
 ## Tóm tắt cho câu trả lời hội đồng
 
-> K6 chạy một vụ lạc từ khai báo cây → đăng ký vụ → ghi nhật ký canh tác → thu hoạch → ra lô → rang → đóng gói → truy ngược, trên cả SQLite và PostgreSQL. Cuối cùng hệ thống được hỏi sáu câu độc lập và phải trả lời đúng mới tính là đạt. Không có dòng nào trong sáu câu hỏi đó được viết cứng kết quả. Toàn bộ quá trình này chạy trong cùng schema mà bên mè dùng, không có bảng mới hay cột mới nào được tạo ra.
+> K6 chạy luồng mô phỏng lạc từ khai báo cây → tạo chu kỳ và mốc gieo → ghi bón lót, phun thuốc và thu hoạch → tạo lô → rang, vận chuyển, đóng gói → truy ngược. Phần canh tác gồm hai hoạt động bắt buộc và một hoạt động có điều kiện, không bao phủ đầy đủ quy trình lạc thực tế. Kịch bản đạt 6/6 trên SQLite và PostgreSQL 18 theo log ngày 28/11; lần chạy SQLite ngày 30/11 cũng đạt 6/6. Mọi bước dùng schema chung, không tạo bảng hay cột mới.
