@@ -18,7 +18,7 @@
 | `dbtools.py` | Kết nối dùng chung SQLite / PostgreSQL (qua `psql`, cấu hình `db/.env`, mẫu `db/.env.example`) và ghi log UTF-8 |
 | `logs/` | Log kết quả chạy thật — Evidence Board dẫn thẳng tới đây |
 | `gen_diagram.py` | **Sinh class diagram tự động từ `schema.sql`** → sơ đồ không lệch SQL |
-| `class_diagram.png` + `cd_1_canh_tac.png`, `cd_2_lo.png`, `cd_3_minh_chung_xac_minh.png` | Sơ đồ đầy đủ (phụ lục) + 3 sơ đồ con (chương thiết kế) |
+| `class_diagram.svg` + `cd_1_canh_tac.png`, `cd_2_lo.png`, `cd_3_minh_chung_xac_minh.png` | Sơ đồ đầy đủ (phụ lục) + 3 sơ đồ con (chương thiết kế) |
 
 **Thứ tự nạp:** `schema.sql` → `triggers_<hệ>.sql` → `views_<hệ>.sql`. SQLite: mỗi kết nối chạy `PRAGMA foreign_keys = ON`.
 
