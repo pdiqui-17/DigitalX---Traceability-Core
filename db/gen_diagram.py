@@ -1,8 +1,9 @@
-"""Sinh UML class diagram (Mermaid) TỰ ĐỘNG từ schema.sql để sơ đồ không lệch với SQL.
+"""Sinh UML class diagram (Mermaid) TỰ ĐỘNG từ schema.sql, làm bản đối chiếu với SQL.
+Sơ đồ chính là docs/diagrams/class_diagram.svg, cập nhật tay theo file .mmd sinh ra.
 - Thuộc tính = cột không phải khóa ngoại; cột riêng tư đánh dấu '-'
 - Quan hệ = khóa ngoại; bản số suy từ NOT NULL / UNIQUE
 - Phương thức = các view tính toán (ánh xạ ở METHODS)
-Chạy: python3 gen_diagram.py   → class_diagram.mmd + cd_1/2/3_*.mmd (render PNG bằng mmdc)
+Chạy: python3 gen_diagram.py   → docs/diagrams/class_diagram.mmd
 """
 import re, pathlib
 
@@ -20,15 +21,6 @@ METHODS = {
     "Verification": ["isEffective() bool"],
     "Certification": ["isValidOn(date) bool"],
 }
-GROUPS = {
-    "cd_1_canh_tac": ["crop_profile", "stage", "activity_type", "evidence_requirement", "variety", "input_material",
-                      "material_crop_rule", "farm", "plot", "season", "cultivation_cycle", "cycle_anchor", "activity",
-                      "activity_revision", "activity_input", "agent"],
-    "cd_2_lo": ["activity", "lot", "lot_revision", "lot_event", "lot_input", "facility", "agent"],
-    "cd_3_minh_chung_xac_minh": ["evidence", "evidence_link", "verification", "activity_revision", "lot_revision",
-                                 "lot_event", "plot", "certification", "device", "observation"],
-}
-
 def pascal(t): return "".join(w.capitalize() for w in t.split("_"))
 def camel(c):
     w = c.split("_"); return w[0] + "".join(x.capitalize() for x in w[1:])
@@ -67,6 +59,4 @@ def diagram(names):
     return "\n".join(out) + "\n"
 
 (HERE.parent / "docs" / "diagrams" / "class_diagram.mmd").write_text(diagram(list(tables)), encoding="utf-8")
-for f, names in GROUPS.items():
-    (HERE.parent / "docs" / "diagrams" / f"{f}.mmd").write_text(diagram(names), encoding="utf-8")
 print(f"{len(tables)} lớp, {sum(len(v[1]) for v in tables.values())} quan hệ")
