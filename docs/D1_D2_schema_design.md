@@ -17,8 +17,8 @@
 | `smoke_test.py` | 103 kiểm tra hồi quy: `python smoke_test.py sqlite` hoặc `postgres` |
 | `dbtools.py` | Kết nối dùng chung SQLite / PostgreSQL (qua `psql`, cấu hình `db/.env`, mẫu `db/.env.example`) và ghi log UTF-8 |
 | `logs/` | Log kết quả chạy thật — Evidence Board dẫn thẳng tới đây |
-| `gen_diagram.py` | **Sinh class diagram tự động từ `schema.sql`** → sơ đồ không lệch SQL |
-| `class_diagram.svg` + `cd_1_canh_tac.png`, `cd_2_lo.png`, `cd_3_minh_chung_xac_minh.png` | Sơ đồ đầy đủ (phụ lục) + 3 sơ đồ con (chương thiết kế) |
+| `gen_diagram.py` | Sinh `class_diagram.mmd` tự động từ `schema.sql`. Đây là **bản đối chiếu**, dùng để kiểm sơ đồ có lệch SQL không |
+| `class_diagram.svg` | **Sơ đồ lớp chính** (phụ lục). Cập nhật tay theo `class_diagram.mmd` sau mỗi lần sửa schema, vì bản làm tay dễ đọc hơn. Từ v0.5.2 không còn bản `.png` và 3 sơ đồ con `cd_*` |
 
 **Thứ tự nạp:** `schema.sql` → `triggers_<hệ>.sql` → `views_<hệ>.sql`. SQLite: mỗi kết nối chạy `PRAGMA foreign_keys = ON`.
 
@@ -122,7 +122,7 @@ Bên đánh giá đã chạy thử các view và tái hiện được lỗi. Nh�
 | Chưa có index | Đúng | Index cho truy xuôi, chu kỳ, các đích liên kết và xác minh |
 | `activity_type` chưa UNIQUE | Đúng | `UNIQUE (stage_id, code)` |
 | Quy ước thời gian | Đúng | UTC, ISO-8601; một bên độ chính xác "ngày" thì so ở mức ngày (các view lịch và cách ly đã làm vậy) |
-| Class diagram lệch SQL | Đúng | Sinh tự động từ SQL bằng `gen_diagram.py` |
+| Class diagram lệch SQL | Đúng | Sinh tự động từ SQL bằng `gen_diagram.py`. Từ v0.5.2: `gen_diagram.py` chỉ sinh `class_diagram.mmd` để đối chiếu, sơ đồ chính `class_diagram.svg` cập nhật tay. **Rủi ro lệch còn lại:** quên cập nhật svg khi sửa schema; mỗi lần sửa schema phải so svg với `.mmd` vừa sinh |
 | PURCHASE / TRANSPORT mơ hồ | Đúng một phần | **Giữ** vì thầy yêu cầu ghi ngày thu mua, vận chuyển — nhưng định nghĩa rõ là **mốc thời gian trên một lô**, không chuyển sở hữu; trigger chặn mốc có đầu vào. Bên bán/mua, nơi đi/đến: ĐATN |
 | Ý kiến "đề xuất trạng thái mâu thuẫn" | Không theo | Thay bằng chuỗi thay thế (QĐ6) |
 

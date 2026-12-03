@@ -1,6 +1,6 @@
 # Kế hoạch v0.5.2: chuẩn bị lõi CSDL cho trang QR
 
-> Chốt 01/12/2026, sau khi đối chiếu với code v0.5.1 (`db/`, `review/`). **Rà soát lại 02/12/2026** (Phụ lục D).
+> Chốt 01/12/2026, sau khi đối chiếu với code v0.5.1 (`db/`, `review/`). **Rà soát lại 02/12/2026** (Phụ lục D). **Sửa theo review PR #2 ngày 03/12/2026** (Phụ lục F).
 > Người làm: Mạnh Dũng. Người duyệt: Duy Quý, Duy Đan.
 > Căn cứ: `Project_Scope_Decision.txt` (SD-10, SD-12, SD-13, SD-14) và `D1_D2_schema_design.md` (mục 6A–6D, mục 8).
 > Nếu file này và sổ quyết định nói khác nhau thì theo sổ quyết định.
@@ -18,7 +18,7 @@ Trang QR là điều kiện nghiệm thu (SD-14). Người mua quét mã trên c
 | Việc | Vấn đề hiện nay (nói đơn giản) | Sau khi làm |
 |---|---|---|
 | **1. Nhãn hiển thị** | Lõi chỉ có hai thông tin rời: "đủ ảnh chưa" và "đã xác minh chưa". Mỗi nơi tự ghép thành nhãn thì mỗi nơi hiện một kiểu. Ví dụ: hoạt động đã xác minh nhưng 0 ảnh, nơi này hiện "Đã xác minh", nơi kia hiện "Thiếu minh chứng". | Lõi trả sẵn đúng 1 trong 4 nhãn: *Bị từ chối*, *Thiếu minh chứng*, *Đã xác minh*, *Tự khai, chưa xác minh*. Mọi nơi dùng chung. |
-| **2. Gỡ ảnh gắn nhầm** | Gắn nhầm ảnh vào sự kiện lô, lô đất hay chứng nhận thì không gỡ được. Ảnh sai vẫn được tính là minh chứng. | Có thể "rút" ảnh nhầm, ghi rõ ai rút, khi nào, vì sao. Không xóa gì. Ảnh đã rút không được tính nữa. |
+| **2. Gỡ ảnh gắn nhầm** | Gắn nhầm ảnh vào sự kiện lô thì không gỡ được, và ảnh sai vẫn được tính là minh chứng. (Ảnh gắn vào lô đất, chứng nhận hay bản ghi lô cũng không gỡ được, nhưng hiện không view nào đếm các ảnh này.) | Có thể "rút" ảnh nhầm, ghi rõ ai rút, khi nào, vì sao. Không xóa gì. Ảnh đã rút không được tính nữa. |
 | **3. Cấu hình minh chứng đổi về sau** | Thêm yêu cầu "đóng gói phải có ảnh" hôm nay thì chai đã in QR từ hôm qua tự chuyển sang "thiếu minh chứng", dù chai không đổi gì. | Yêu cầu mới có **ngày bắt đầu hiệu lực**, chỉ áp cho sự kiện ghi từ ngày đó. Chai cũ giữ nguyên kết luận. |
 | **4. Cấu hình thuốc đổi về sau** | Thêm luật cách ly sau thu hoạch thì không biết luật có trước hay sau. Đổi loại vật tư từ "thuốc BVTV" sang "phân bón" thì vi phạm cách ly đã có **biến mất không dấu vết**. | Luật ghi lại ai thêm, thêm khi nào; luật thêm sau thu hoạch thì có cảnh báo nội bộ. Không đổi được loại vật tư đã dùng. Trang QR hiện kết luận cách ly. |
 | **5. Truy vấn một chai cho nhanh** | Hiện mở 1 chai phải tính cho mọi lô trong hệ thống (1,5 giây ở 2.000 lô). | Truy vấn chỉ tính đúng lô được quét, mục tiêu dưới 100 ms. |
@@ -52,23 +52,23 @@ Câu này dùng để trả lời khi hội đồng hỏi: "Sao Việc 3 chặn 
   - `smoke_test` đạt 139/139 ca (103 ca cũ và 36 ca mới) trên cả SQLite và PostgreSQL;
   - `review_tests` không còn phát hiện chưa xử lý;
   - mỗi truy vấn của trang QR chạy dưới 100 ms (p95) ở 2.000 lô, đo trên PostgreSQL (SQLite đo để đối chiếu);
-  - kiểm thử API của trang QR đạt 6/6 ca, chạy trên PostgreSQL;
+  - kiểm thử API của trang QR đạt 7/7 ca, chạy trên PostgreSQL;
   - quét được mã QR in ra bằng điện thoại thật.
 
 ## Quyết định cần người duyệt biết
 
-1. **Trang QR hiện kết luận cách ly thuốc**, ở mức một câu cho cả chai và cho từng nguồn:
+1. **Đề xuất (chờ SD-19): trang QR hiện kết luận cách ly thuốc**, ở mức một câu cho cả chai và cho từng nguồn:
    - *Không phát hiện vi phạm thời gian cách ly*;
    - *Có lần phun thuốc chưa đủ thời gian cách ly trước thu hoạch*;
    - *Chưa đủ thông tin về thời gian cách ly*.
 
    Khi luật cách ly dùng để đánh giá là giả định của nhóm (`is_assumption = 1`, hiện là **mọi** luật trong mock), trang ghi thêm một dòng: *Thời gian cách ly dùng để đánh giá là giả định, chưa đối chiếu nhãn thuốc.* Không có dòng này thì câu "Không phát hiện vi phạm" nói mạnh hơn dữ liệu cho phép (6A.1, mục 8 dòng 8).
 
-   Trang không hiện tên thuốc và không hiện hộ nào vi phạm. Đây là thông tin an toàn mà người mua quan tâm nhất, và dữ liệu đã có sẵn sau Việc 4. Cần thêm quyết định **SD-19** vào sổ, do Duy Quý ký.
-2. **CSDL của trang QR là PostgreSQL.** SQLite chỉ còn dùng để chạy kiểm thử nhanh: SD-15 chốt mọi kiểm thử chạy cả hai hệ, và mỗi lần chạy trên SQLite chỉ mất vài giây. **Backend: tạm đề xuất TypeScript** (Node.js, driver `pg`, kiểm dữ liệu trả ra bằng `zod`), **chưa chốt**.
+   Trang không hiện tên thuốc và không hiện hộ nào vi phạm. Đây là thông tin an toàn mà người mua quan tâm nhất, và dữ liệu đã có sẵn sau Việc 4. Vì đây mới là plan, đề xuất này **chưa** ghi vào sổ quyết định. Khi được duyệt thì thêm **SD-19** vào sổ, do Duy Quý ký. Phần lõi của Việc 4 (ghi người thêm và thời điểm thêm luật, cảnh báo nội bộ, khóa loại vật tư) không phụ thuộc SD-19. Chỉ phần "Hiện trên trang QR" của Việc 4 chờ SD-19.
+2. **CSDL của trang QR là PostgreSQL.** SQLite chỉ còn dùng để chạy kiểm thử nhanh: SD-15 chốt mọi kiểm thử chạy cả hai hệ, và mỗi lần chạy trên SQLite chỉ mất vài giây. **Backend: mới ở mức đề xuất** (TypeScript: Node.js, driver `pg`, kiểm dữ liệu trả ra bằng `zod`), **chưa chốt**. Plan chỉ chốt các ràng buộc mà backend nào cũng phải theo (Việc 6).
 3. **Gỡ ảnh nhầm là thao tác một chiều.** Lỡ gỡ nhầm thì tải lại đúng file đó và gắn lại.
 
-**Việc còn mở:** (1) Duy Quý ký SD-19; (2) nhóm chốt công nghệ backend (đang tạm đề xuất TypeScript). Cả hai phải xong trước khi bắt đầu Việc 6.
+**Việc còn mở** (Phụ lục B2): (1) duyệt đề xuất SD-19 rồi Duy Quý ký vào sổ; (2) nhóm chốt công nghệ backend (đang đề xuất TypeScript). Cả hai phải xong trước khi bắt đầu Việc 6.
 
 ---
 
@@ -151,7 +151,8 @@ View không chứa tên người, `agent_id` hay `note`.
 
 **Vấn đề.** Bảng `evidence_link` chỉ cho ghi thêm.
 - Với hoạt động, có thể gỡ ảnh bằng cách tạo bản sửa mới rồi gắn lại ảnh đúng. Nhưng kết luận xác minh gắn với bản cũ nên mất hiệu lực, dù nội dung hoạt động không đổi.
-- Với sự kiện lô, lô đất, chứng nhận: không có bản sửa nên **không gỡ được**.
+- Với sự kiện lô: không có bản sửa nên **không gỡ được**, và ảnh sai vẫn được `v_lot_event_status` đếm.
+- Với lô đất, chứng nhận, bản ghi lô: cũng không gỡ được, nhưng **hiện không view nào đếm** các liên kết này (chỉ `v_activity_status` và `v_lot_event_status` đếm minh chứng). Rút ảnh ở ba chỗ này chỉ để ghi lại là ảnh gắn nhầm, không đổi kết luận nào trên trang.
 
 **Cách làm.** Thêm bảng ghi các lần "rút" liên kết. Liên kết đã rút không được đếm nữa. Không xóa và không sửa dòng nào.
 
@@ -257,7 +258,7 @@ Viết lại ca **RV14** trong `review_tests.py`. Ca chỉ đạt khi cả hai �
 - **Seed:** dòng `m_x` (mè) và `m_y` (lạc) thêm `'u_fns', '2026-10-01T00:00:00'`, trước mọi ngày thu hoạch mock, để ca F10 giữ nguyên.
 - **Để đợt đối chiếu nhãn thuốc thật:** cho phép nhiều phiên bản luật cho một cặp. Việc này đổi khóa chính và cách mọi view chọn luật.
 
-**Hiện trên trang QR.**
+**Hiện trên trang QR** (đề xuất P1, chờ SD-19).
 
 **Kết luận cách ly tính tại ngày thu hoạch của từng đợt, không tính chung cho cả chu kỳ.** Thời gian cách ly là số ngày tối thiểu từ lần phun thuốc tới lúc hái. Hạt thu ở đợt nào thì chỉ chịu ảnh hưởng của các lần phun **trước** đợt đó. Lõi đã cho một chu kỳ thu nhiều đợt (fixture nhóm G: phun `ph_late` sau đợt 1, rồi thu đợt 2), và mỗi đợt sinh đúng một lô thu hoạch (`lot.harvest_activity_id` UNIQUE). Nếu tính theo chu kỳ, lần phun sát đợt 2 sẽ làm lô của đợt 1 bị ghi "vi phạm", dù hạt đợt 1 đã hái trước khi phun.
 
@@ -277,7 +278,9 @@ Viết lại ca **RV14** trong `review_tests.py`. Ca chỉ đạt khi cả hai �
 - **A2**: mỗi nguồn đã có `harvest_activity_id` (`v_lot_sources`), nên thêm `phi_state`, `phi_label_text` bằng cách nối với `v_harvest_phi_state`. **A1**: lấy mức nặng nhất trong các nguồn truy được (`violation` > `unknown` > `ok`); `phi_rule_assumed` lấy lớn nhất. Lô **không có nguồn thu hoạch nào truy được** thì `phi_state` là NULL, trang hiện "Không đánh giá được (không truy được nguồn)", không hiện "Không phát hiện vi phạm". Cột này tính trong `lot_status_sql` của Việc 5, nên view và truy vấn cho cùng kết quả.
 - **Không công khai** tên thuốc, số ngày, hay dòng nào của `v_phi_violations`. Phần không truy được của chai thì không đánh giá; trang ghi rõ "trong phần truy được".
 
-**Giới hạn còn lại.** `recorded_at` của luật cũng do client gửi lên.
+**Giới hạn còn lại.**
+- `recorded_at` của luật cũng do client gửi lên.
+- **Đợt thu hoạch có luật thêm sau sẽ ở `unknown` vĩnh viễn.** Luật không sửa được và mỗi cặp (thuốc, cây) chỉ có một luật, nên không có cách nào đưa đợt đó về `ok` hay `violation`, kể cả khi luật thêm sau là đúng. Chấp nhận ở đợt này vì xếp `unknown` an toàn hơn xếp `ok`. Ghi vào bảng giới hạn (dòng 9).
 
 **Kiểm thử.** Mỗi ca dùng một cặp (thuốc, cây) riêng đang chưa có luật, khai ở phần cấu hình của fixture.
 
@@ -358,8 +361,14 @@ Làm theo mục 6B (A1–A3), 6C (sơ đồ tuần tự, các lỗi) và 6D (đi
 - CSDL demo tên `traceability_qr`. Tên này cố ý không có hậu tố `_test`, để kiểm thử (vốn xóa rồi tạo lại CSDL `*_test`) không xóa nhầm CSDL demo.
 - `qr/build_db.py` xóa và tạo lại `traceability_qr`, rồi nạp `schema.sql` → `triggers_postgres.sql` → `views_postgres.sql` → `seed_me.sql` → `seed_lac.sql` qua `dbtools`. `dbtools` cần thêm một tham số để nhận tên CSDL không có `_test`; chỉ `build_db.py` dùng tham số này.
 - API kết nối bằng role riêng `qr_reader`, chỉ có quyền `SELECT`. Dù API có lỗi, cũng không ghi hay xóa được dữ liệu qua trang công khai.
+- **Quyền của `qr_reader`.** A1–A3 là câu `WITH RECURSIVE` sinh từ mẫu (Việc 5), đọc thẳng **bảng gốc** (`lot`, `lot_input`, `lot_event`, `lot_revision`, `activity`, `activity_revision`…) chứ không chỉ đọc view. Vì vậy chỉ GRANT trên view là không đủ. Cách làm:
+  - `gen_views.py` ghi kèm danh sách bảng và view mà A1–A3 thực sự đọc (lấy từ chính câu SQL sinh ra), vào đầu `queries_postgres.sql` dạng `-- reads: …`;
+  - `qr/build_db.py` tạo role, chạy `REVOKE ALL ON ALL TABLES IN SCHEMA public FROM qr_reader`, rồi `GRANT SELECT` đúng danh sách đó. Không dùng `GRANT SELECT ON ALL TABLES`;
+  - view trong PostgreSQL chạy theo quyền của người tạo view, nên bảng chỉ được đọc qua view thì không cần GRANT riêng;
+  - kiểm bằng W-QR7.
+- **Cần trao đổi:** GRANT theo bảng nên `qr_reader` vẫn đọc được mọi cột của bảng được cấp. Ví dụ A2 cần `farm` để lấy tỉnh/xã, nên đọc được cả tên hộ và `address_detail`. Lớp chặn chính vẫn là danh sách cột cho phép ở tầng API. Nếu muốn chặn thêm ở CSDL thì GRANT theo cột (`GRANT SELECT (province, commune) ON farm`). Cách này chặt hơn nhưng phải sửa lại mỗi lần A2 đổi cột.
 
-**Backend: tạm đề xuất TypeScript, chưa chốt.**
+**Backend: đề xuất TypeScript (P2), chưa chốt.**
 - **Gợi ý cấu trúc:** `qr/server/` gồm `src/db.ts` (pool `pg`, đọc `db/queries_postgres.sql` và tách theo `-- name:`), `src/schemas.ts` (schema `zod` cho từng đường dẫn, chính là danh sách cột cho phép ở dưới), `src/routes.ts` (handler, mã lỗi). Cấu hình lấy từ biến môi trường (`QR_DATABASE_URL`).
 - **Dùng `zod` làm danh sách cột cho phép:** mỗi phản hồi đi qua schema `zod` trước khi trả. Cột không có trong schema bị bỏ, nên dù truy vấn trả thừa cột nội bộ thì API cũng không lộ ra.
 - **Không dùng ORM quản lý schema** (Prisma, TypeORM): `schema.sql` có trigger và view, ORM tự sinh migration sẽ đè lên. `schema.sql` vẫn là nguồn duy nhất.
@@ -398,6 +407,21 @@ Backend nào cũng phải theo các ràng buộc sau:
 - **Số thứ tự nguồn phải ổn định:** sắp theo `share` giảm dần, hòa thì theo `source_lot_id` (chỉ dùng để sắp, không trả ra). Nếu không, "Nguồn 1" có thể đổi hộ giữa hai lần quét.
 - Hoạt động `private`: chỉ trả số lượng theo nhãn, không trả từng dòng.
 - Không trả các dòng xác minh (`kind = 'verification'`) trong nhật ký. Kết luận đang hiệu lực đã nằm trong nhãn; lịch sử các kết luận bị thay là thông tin nội bộ.
+- **Đủ 6 loại dòng của `v_lot_timeline`.** View có 6 giá trị `kind`; `v_record_display_state` chỉ có nhãn cho 2 loại (`activity`, `lot_event`). Luật cho từng loại:
+
+  | `kind` | Trả ra? | `detail` | Nhãn |
+  |---|---|---|---|
+  | `cycle_anchor` | Có | NULL (vì là `cycle_id`) | Không có (NULL) |
+  | `activity` | Có; loại `private` chỉ trả số đếm | Mã loại hoạt động | Có |
+  | `lot_event` | Có | Loại sự kiện | Có |
+  | `verification` | **Không** (xem trên) | | |
+  | `observation` | Có | Loại cảm biến (`sensor_type`); không trả giá trị đo, không trả thiết bị | Không có (NULL) |
+  | `lot_revision` | Có | `lot_created` / `lot_corrected` | Không có (NULL) |
+
+  **Cần trao đổi:**
+  - `observation`: số đo cảm biến có thể rất nhiều dòng, làm nhật ký dài. Có thể gộp theo ngày ("N lần đo độ ẩm") hoặc bỏ khỏi trang ở đợt này.
+  - `lot_revision`: bản ghi lô có trạng thái xác minh (`v_lot_revision_status`) nhưng không có nhãn trong `v_record_display_state`. Nếu muốn hiện "đã xác minh" cho dòng tạo/đính chính lô thì phải mở rộng view nhãn thêm loại thứ ba. Đợt này đề xuất **không** hiện, để `label_code` NULL.
+  - Trang phải hiển thị được dòng không có nhãn, không được ngầm hiểu NULL là "Tự khai".
 
 **Kiểm thử** (`qr/test_api.py`):
 
@@ -408,7 +432,8 @@ Backend nào cũng phải theo các ràng buộc sau:
 | W-QR3 | `QR-KHONGCO` | `404` |
 | W-QR4 | Dừng dịch vụ PostgreSQL, hoặc cấu hình sai mật khẩu | `503` |
 | W-QR5 | Quét mọi phản hồi JSON của QR-80, QR-250, QR-LAC-200 | mọi khóa nằm trong danh sách cho phép; không khóa nào kết thúc bằng `_id`; không giá trị nào trùng một `lot_id`, `cycle_id`, `agent_id` có trong CSDL |
-| W-QR6 | Hoạt động `private` | chỉ có số đếm |
+| W-QR6 | Hoạt động `private`; các loại dòng trong `/timeline` | chỉ có số đếm; `kind` chỉ thuộc 5 loại được trả ở bảng trên, không có `verification`; dòng `observation`, `lot_revision`, `cycle_anchor` có `label_code` NULL |
+| W-QR7 | Kết nối bằng `qr_reader`: (a) chạy A1–A3; (b) `SELECT` từng bảng **không** có trong danh sách `-- reads:` (lấy từ danh sách bảng của CSDL trừ danh sách đó); (c) `INSERT`, `UPDATE`, `DELETE` một bảng được cấp | (a) chạy được; (b), (c) bị từ chối quyền |
 
 **Nghiệm thu bằng tay:** điện thoại cùng mạng LAN quét mã in ra → màn tóm tắt → xem nguồn → xem nhật ký. Tắt máy chủ rồi bấm "Xem nhật ký" để thấy thông báo mất kết nối. Quay màn hình làm minh chứng. Kiểm tra đọc hết màn tóm tắt trong khoảng 30 giây (giả định UX, 6D).
 
@@ -446,6 +471,8 @@ Ghi vào mục 8 của `D1_D2_schema_design.md`.
 | 6 | Kết luận cách ly chỉ đúng khi nông hộ khai đủ các lần phun thuốc; lần phun không khai thì hệ thống không biết | Đối chiếu với nhật ký mua thuốc hoặc kết quả xét nghiệm dư lượng (ĐATN) |
 | 7 | `certification` không có trigger: sửa được ngày hiệu lực, bên cấp | Khóa khi chứng nhận được dùng làm minh chứng hoặc khi lên trang (sau khi chốt R12) |
 | 8 | Agent đổi vị trí công việc phải tạo agent mới | Lịch sử vai trò có thời hạn (ĐATN, cùng SD-09) |
+| 9 | Luật cách ly thêm sau thu hoạch làm đợt thu hoạch đó ở "Chưa đủ thông tin" vĩnh viễn, kể cả khi luật đúng | Nhiều phiên bản luật kèm người duyệt luật; làm cùng đợt đối chiếu nhãn thuốc thật |
+| 10 | `qr_reader` được GRANT theo bảng nên đọc được mọi cột của bảng được cấp (vd tên hộ trong `farm`); lớp chặn chính là danh sách cột cho phép ở API | GRANT theo cột nếu nhóm thấy cần (đang chờ trao đổi, Việc 6) |
 
 ---
 
@@ -494,7 +521,7 @@ Ghi vào mục 8 của `D1_D2_schema_design.md`.
 - `docs/diagrams/qr_sequence.mmd`: đổi tên view.
 - `Project_Scope_Decision.txt`: thêm ghi chú có ngày dưới SD-13 (tên view, phủ cả sự kiện lô, `not_required` xếp như `complete`) và dưới SD-14 (tên view). Không sửa nội dung quyết định. Thêm **SD-19**: trang QR hiện kết luận cách ly (3 mức như ở Việc 4), không hiện tên thuốc hay hộ vi phạm. Duy Quý ký.
 - `plan.md` dòng 82: đổi tên view.
-- Chạy lại `gen_diagram.py`; thêm bảng mới vào sơ đồ `cd_3_minh_chung_xac_minh`.
+- Sơ đồ lớp: chạy lại `gen_diagram.py` để sinh `class_diagram.mmd` (bản đối chiếu với `schema.sql`), rồi **cập nhật tay** `class_diagram.svg` theo bản đó: thêm bảng `evidence_link_retraction`, cột `valid_from` của `evidence_requirement`, cột `recorded_by`, `recorded_at` của `material_crop_rule`. Rà lại để svg khớp với `.mmd`.
 - `README.md`: giới thiệu `queries_<hệ>.sql`, thư mục `qr/` và lệnh chạy trang.
 
 ## B. Quyết định đã chốt
@@ -508,11 +535,20 @@ Nhóm duyệt bằng cách ký vào file.
 | Q3 | Rút minh chứng bằng bảng chỉ ghi thêm và view liên kết còn hiệu lực; giữ `replacement_link_id` (tùy chọn, chỉ ghi lại) | Việc 2; SD-10 |
 | Q4 | Không rút lại được lần rút; hoàn tác bằng tải lại file | Việc 2 |
 | Q5 | Ngày hiệu lực chỉ dùng cho yêu cầu theo sự kiện lô; chặn đặt ngày hồi tố; không sửa `f_config_in_use` | Việc 3 |
-| Q6 | Luật cách ly: thêm người thêm, thời điểm thêm, cờ và cảnh báo; chưa đổi khóa chính. Không đổi loại vật tư đã dùng. Trang QR hiện kết luận cách ly 3 mức (SD-19) | Việc 4 |
+| Q6 | Luật cách ly: thêm người thêm, thời điểm thêm, cờ và cảnh báo; chưa đổi khóa chính. Không đổi loại vật tư đã dùng. (Phần hiện kết luận cách ly trên trang QR: xem P1, chưa chốt) | Việc 4 |
 | Q7 | View và truy vấn một lô sinh từ cùng một logic; ngưỡng p95 ≤ 100 ms trên PostgreSQL | Việc 5 |
 | Q8 | Thứ tự 1 → 2 → 3 → 4 → 5 → 6, đúng SD-14 | Phần 1 |
-| Q9 | Trang QR dùng PostgreSQL, role chỉ đọc; SQLite chỉ để kiểm thử. Backend tạm đề xuất TypeScript, chưa chốt; backend nào cũng phải theo ràng buộc ở Việc 6; lọc thông tin công khai theo danh sách cột cho phép | Việc 6 |
-| Q10 | Khóa `agent.role` khi agent đã xác minh; luật cách ly giả định phải được nói ra trên trang | Việc 1, Việc 4 |
+| Q9 | Trang QR dùng PostgreSQL, role chỉ đọc; SQLite chỉ để kiểm thử. Backend nào cũng phải theo ràng buộc ở Việc 6 (công nghệ backend: xem P2, chưa chốt); lọc thông tin công khai theo danh sách cột cho phép | Việc 6 |
+| Q10 | Khóa `agent.role` khi agent đã xác minh; luật cách ly giả định phải được nói ra trên trang (khi P1 được duyệt) | Việc 1, Việc 4 |
+
+## B2. Đề xuất chưa chốt
+
+Chưa ghi vào sổ quyết định vì đây mới là plan. Cả hai phải được duyệt trước khi bắt đầu Việc 6.
+
+| # | Đề xuất | Khi được duyệt | Ở đâu |
+|---|---|---|---|
+| P1 | Trang QR hiện kết luận cách ly 3 mức, không hiện tên thuốc hay hộ vi phạm; ghi rõ khi luật là giả định | Thêm **SD-19** vào sổ, Duy Quý ký | Phần 1, Việc 4 |
+| P2 | Backend TypeScript (Node.js, `pg`, `zod`) | Nhóm chốt công nghệ; nếu chọn khác thì vẫn theo ràng buộc ở Việc 6 | Việc 6 |
 
 ## C. Thay đổi so với bản nháp 30/11
 
@@ -528,7 +564,7 @@ Nhóm duyệt bằng cách ký vào file.
 | 8 | Sửa nhánh `missing_phi_rule` | Thêm nhánh `phi_rule_added_after_harvest` | Nhánh cũ chỉ có dòng khi **chưa** có luật |
 | 9 | Truy vấn một lô viết tay | Sinh view và truy vấn từ cùng một logic | Tránh hai bản logic lệch nhau |
 | 10 | Cờ cách ly hiện trên QR | Hiện kết luận 3 mức qua `v_harvest_phi_state`, tính theo từng đợt thu hoạch; luật thêm sau thu hoạch xếp "chưa đủ thông tin" | Thông tin an toàn quan trọng nhất với người mua; dữ liệu đã sẵn |
-| 11 | Mục 6 là câu hỏi mở | Đã chốt; chỉ còn chờ SD-19 và chốt công nghệ backend | Đủ căn cứ để chốt |
+| 11 | Mục 6 là câu hỏi mở | Đã chốt phần còn lại; kết luận cách ly trên trang (P1) và công nghệ backend (P2) vẫn là đề xuất | Đủ căn cứ để chốt phần còn lại |
 | 12 | Chỉ xử lý RV14, RV15 | Rà mọi bảng cấu hình; thêm chặn đổi loại vật tư đã dùng (Z5) | Cùng loại lỗi với RV14, RV15; tìm ra khi tổng quát hóa ngày 01/12 |
 | 13 | Trang demo chạy Python + SQLite | Trang chạy PostgreSQL; backend tạm đề xuất TypeScript | Sản phẩm dùng PostgreSQL; các file Python chỉ là công cụ sinh code và kiểm thử, không phải backend; ba người cùng code |
 
@@ -546,7 +582,7 @@ Nhóm duyệt bằng cách ký vào file.
 | 8 | Nhỏ: X7 thiếu ca "thay thế chính nó"; L10 tìm cả trong chú thích; V3 có thể làm đổi ca chạy sau; bộ sinh `perf` cần cột mới; nghĩa của `summary`/`detail` | Đã ghi vào từng chỗ | Việc 1, 2, Phụ lục A |
 | 9 | A2 ghi nối trong (⋈) nên mất dòng nguồn `untraceable` (`cycle_id` NULL) | Đổi sang nối trái | Việc 5 |
 | 10 | Danh sách cột cho phép của A1 có `quantity`, `unit` nhưng bảng nội dung A1 không có | Thêm vào A1 (đã kiểm: `v_lot_current` có hai cột này) | Việc 5 |
-| 11 | Tiêu đề vẫn ghi Duy Đan là người duyệt | Chỉ Duy Quý duyệt | Đầu file |
+| 11 | ~~Tiêu đề vẫn ghi Duy Đan là người duyệt~~ | ~~Chỉ Duy Quý duyệt~~. Đã bỏ: người duyệt là Duy Quý, Duy Đan (F1) | Đầu file |
 | 12 | Backend để trống | Tạm đề xuất TypeScript (`pg`, `zod`), chưa chốt | Phần 1, Việc 6 |
 
 ## E. Hướng mở rộng ĐATN (không làm đợt này)
@@ -565,3 +601,16 @@ Ghi lại để thiết kế đợt này không chặn đường về sau.
 - Kết luận của AI có tính là "Đã xác minh" không? Đề xuất: **không**, dùng nhãn riêng. Cần ghi thành quyết định mới trong sổ khi làm.
 
 **Nếu sau này bỏ SQLite** (cần sửa SD-15): logic một lô có thể chuyển thành hàm SQL trong PostgreSQL, view và API cùng gọi hàm đó. Khi đó bỏ được `gen_views.py`, `gen_triggers.py` mà vẫn giữ một bản logic.
+
+## F. Sửa theo review PR #2 (03/12)
+
+| # | Góp ý | Cách xử lý | Ở đâu |
+|---|---|---|---|
+| F1 | Người duyệt ghi khác nhau ở các chỗ | Người duyệt là Duy Quý, Duy Đan; D11 không còn hiệu lực. SD-19 vẫn do Duy Quý ký | Đầu file, Phụ lục D |
+| F2 | Phụ lục B xếp SD-19 vào "đã chốt" khi SD-19 chưa có trong sổ | Đây mới là plan nên chưa ghi vào sổ. Tách phần hiện kết luận cách ly ra khỏi Q6 thành đề xuất P1 | Phần 1, Phụ lục B, B2, C11 |
+| F3 | TypeScript chưa được chốt | Chuyển thành đề xuất P2; Q9 chỉ giữ các ràng buộc chung cho mọi backend | Phần 1, Phụ lục B, B2 |
+| F4 | Hai bản class diagram sẽ lệch nhau | Chốt `class_diagram.svg` là bản chính, cập nhật tay vì dễ đọc hơn sau mỗi lần sửa schema. `gen_diagram.py` chỉ sinh `class_diagram.mmd` để đối chiếu. Đã xóa `class_diagram.png` và các sơ đồ con `cd_*` | Phụ lục A, `D1_D2_schema_design.md`, `README.md`, `gen_diagram.py` |
+| F5 | Việc 2 nói quá phạm vi | Ghi rõ: chỉ ảnh của hoạt động và sự kiện lô được đếm; rút ảnh ở lô đất, chứng nhận, bản ghi lô chỉ để ghi lại | Phần 1, Việc 2 |
+| F6 | Nhật ký có 6 loại dòng, plan chỉ quy định 3 | Thêm bảng luật cho đủ 6 loại; `observation`, `lot_revision` ghi "cần trao đổi"; mở rộng W-QR6 | Việc 6 |
+| F7 | Luật thêm sau thu hoạch làm lô kẹt ở "Chưa đủ thông tin" | Ghi giới hạn ở Việc 4 và dòng 9 bảng giới hạn | Việc 4, Giới hạn |
+| F8 | Chưa rõ `qr_reader` được GRANT trên gì | GRANT đúng danh sách bảng/view mà A1–A3 đọc, sinh cùng truy vấn; thêm W-QR7; GRANT theo cột ghi "cần trao đổi" | Việc 6, Giới hạn dòng 10 |
