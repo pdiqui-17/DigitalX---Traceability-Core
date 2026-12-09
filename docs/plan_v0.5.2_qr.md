@@ -1,6 +1,6 @@
 # Kế hoạch v0.5.2: chuẩn bị lõi CSDL cho trang QR
 
-> Chốt 01/12/2026, sau khi đối chiếu với code v0.5.1 (`db/`, `review/`). **Rà soát lại 02/12/2026** (Phụ lục D). **Sửa theo review PR #2 ngày 03/12/2026** (Phụ lục F).
+> Chốt 01/12/2026, sau khi đối chiếu với code v0.5.1 (`db/`, `review/`). **Rà soát lại 02/12/2026** (Phụ lục D). **Sửa theo review PR #2 ngày 03/12/2026** (Phụ lục F). **Bổ sung 09/12/2026 theo nhận xét của GVHD về outline báo cáo** (Phụ lục G); cùng ngày nhóm chốt P1–P6 (Phụ lục B2).
 > Người làm: Mạnh Dũng. Người duyệt: Duy Quý, Duy Đan.
 > Căn cứ: `Project_Scope_Decision.txt` (SD-10, SD-12, SD-13, SD-14) và `D1_D2_schema_design.md` (mục 6A–6D, mục 8).
 > Nếu file này và sổ quyết định nói khác nhau thì theo sổ quyết định.
@@ -21,7 +21,7 @@ Trang QR là điều kiện nghiệm thu (SD-14). Người mua quét mã trên c
 | **2. Gỡ ảnh gắn nhầm** | Gắn nhầm ảnh vào sự kiện lô thì không gỡ được, và ảnh sai vẫn được tính là minh chứng. (Ảnh gắn vào lô đất, chứng nhận hay bản ghi lô cũng không gỡ được, nhưng hiện không view nào đếm các ảnh này.) | Có thể "rút" ảnh nhầm, ghi rõ ai rút, khi nào, vì sao. Không xóa gì. Ảnh đã rút không được tính nữa. |
 | **3. Cấu hình minh chứng đổi về sau** | Thêm yêu cầu "đóng gói phải có ảnh" hôm nay thì chai đã in QR từ hôm qua tự chuyển sang "thiếu minh chứng", dù chai không đổi gì. | Yêu cầu mới có **ngày bắt đầu hiệu lực**, chỉ áp cho sự kiện ghi từ ngày đó. Chai cũ giữ nguyên kết luận. |
 | **4. Cấu hình thuốc đổi về sau** | Thêm luật cách ly sau thu hoạch thì không biết luật có trước hay sau. Đổi loại vật tư từ "thuốc BVTV" sang "phân bón" thì vi phạm cách ly đã có **biến mất không dấu vết**. | Luật ghi lại ai thêm, thêm khi nào; luật thêm sau thu hoạch thì có cảnh báo nội bộ. Không đổi được loại vật tư đã dùng. Trang QR hiện kết luận cách ly. |
-| **5. Truy vấn một chai cho nhanh** | Hiện mở 1 chai phải tính cho mọi lô trong hệ thống (1,5 giây ở 2.000 lô). | Truy vấn chỉ tính đúng lô được quét, mục tiêu dưới 100 ms. |
+| **5. Truy vấn một chai cho nhanh** | Hiện mở 1 chai phải tính cho mọi lô trong hệ thống (1,5 giây ở 2.000 lô). | Truy vấn chỉ tính đúng lô được quét, mục tiêu dưới 100 ms (xem đề xuất P3). |
 | **6. Trang QR** | Chưa có. | Quét mã → màn tóm tắt → xem nguồn → xem nhật ký. |
 
 Việc 3 và 4 thực chất là **cùng một loại lỗi**: cấu hình dùng chung được thêm hoặc sửa sau khi dữ liệu đã ghi, làm kết luận cũ đổi theo. Đợt này rà **mọi** bảng cấu hình chứ không chỉ hai trường hợp đã biết:
@@ -49,15 +49,15 @@ Câu này dùng để trả lời khi hội đồng hỏi: "Sao Việc 3 chặn 
 
 - **Thứ tự: 1 → 2 → 3 → 4 → 5 → 6**, đúng SD-14. Xong mỗi việc thì chạy lại toàn bộ kiểm thử trên cả SQLite và PostgreSQL rồi mới sang việc sau.
 - **Đạt khi:**
-  - `smoke_test` đạt 139/139 ca (103 ca cũ và 36 ca mới) trên cả SQLite và PostgreSQL;
+  - `smoke_test` đạt 139/139 ca (103 ca cũ và 36 ca mới) trên cả SQLite và PostgreSQL. Vì P1 hoãn, bỏ Z6, Z7 nên còn **137/137**;
   - `review_tests` không còn phát hiện chưa xử lý;
-  - mỗi truy vấn của trang QR chạy dưới 100 ms (p95) ở 2.000 lô, đo trên PostgreSQL (SQLite đo để đối chiếu);
+  - mỗi truy vấn của trang QR chạy dưới 100 ms (p95) ở 2.000 lô, đo trên PostgreSQL (SQLite đo để đối chiếu). Theo P3 (duyệt 09/12), đây là mục tiêu nội bộ; báo cáo chỉ ghi số đo;
   - kiểm thử API của trang QR đạt 7/7 ca, chạy trên PostgreSQL;
   - quét được mã QR in ra bằng điện thoại thật.
 
 ## Quyết định cần người duyệt biết
 
-1. **Đề xuất (chờ SD-19): trang QR hiện kết luận cách ly thuốc**, ở mức một câu cho cả chai và cho từng nguồn:
+1. **Đề xuất P1, hoãn sang ĐATN (nhóm quyết định 09/12): không làm ở ĐACN, đưa vào câu hỏi cho GVHD (Phụ lục G4).** Nội dung đề xuất giữ nguyên dưới đây để hỏi thầy. Trang QR hiện kết luận cách ly thuốc, ở mức một câu cho cả chai và cho từng nguồn:
    - *Không phát hiện vi phạm thời gian cách ly*;
    - *Có lần phun thuốc chưa đủ thời gian cách ly trước thu hoạch*;
    - *Chưa đủ thông tin về thời gian cách ly*.
@@ -65,10 +65,25 @@ Câu này dùng để trả lời khi hội đồng hỏi: "Sao Việc 3 chặn 
    Khi luật cách ly dùng để đánh giá là giả định của nhóm (`is_assumption = 1`, hiện là **mọi** luật trong mock), trang ghi thêm một dòng: *Thời gian cách ly dùng để đánh giá là giả định, chưa đối chiếu nhãn thuốc.* Không có dòng này thì câu "Không phát hiện vi phạm" nói mạnh hơn dữ liệu cho phép (6A.1, mục 8 dòng 8).
 
    Trang không hiện tên thuốc và không hiện hộ nào vi phạm. Đây là thông tin an toàn mà người mua quan tâm nhất, và dữ liệu đã có sẵn sau Việc 4. Vì đây mới là plan, đề xuất này **chưa** ghi vào sổ quyết định. Khi được duyệt thì thêm **SD-19** vào sổ, do Duy Quý ký. Phần lõi của Việc 4 (ghi người thêm và thời điểm thêm luật, cảnh báo nội bộ, khóa loại vật tư) không phụ thuộc SD-19. Chỉ phần "Hiện trên trang QR" của Việc 4 chờ SD-19.
-2. **CSDL của trang QR là PostgreSQL.** SQLite chỉ còn dùng để chạy kiểm thử nhanh: SD-15 chốt mọi kiểm thử chạy cả hai hệ, và mỗi lần chạy trên SQLite chỉ mất vài giây. **Backend: mới ở mức đề xuất** (TypeScript: Node.js, driver `pg`, kiểm dữ liệu trả ra bằng `zod`), **chưa chốt**. Plan chỉ chốt các ràng buộc mà backend nào cũng phải theo (Việc 6).
+
+   **Ở ĐACN không làm** (vì P1 hoãn): view `v_harvest_phi_state`; các cột `phi_state`, `phi_label_text`, `phi_rule_assumed` trong A1, A2 và trong danh sách cột cho phép của API; ca Z6, Z7. Chưa thêm SD-19 vào sổ. Phần lõi của Việc 4 vẫn làm đủ.
+2. **CSDL của trang QR là PostgreSQL.** SQLite chỉ còn dùng để chạy kiểm thử nhanh: SD-15 chốt mọi kiểm thử chạy cả hai hệ, và mỗi lần chạy trên SQLite chỉ mất vài giây. **Backend: tạm chốt NestJS (TypeScript) ngày 09/12** (P2), dùng driver `pg` và `zod` để kiểm dữ liệu trả ra; có thể đổi sau. Các ràng buộc ở Việc 6 vẫn áp dụng dù đổi công nghệ.
 3. **Gỡ ảnh nhầm là thao tác một chiều.** Lỡ gỡ nhầm thì tải lại đúng file đó và gắn lại.
 
-**Việc còn mở** (Phụ lục B2): (1) duyệt đề xuất SD-19 rồi Duy Quý ký vào sổ; (2) nhóm chốt công nghệ backend (đang đề xuất TypeScript). Cả hai phải xong trước khi bắt đầu Việc 6.
+**Việc còn mở** (Phụ lục B2): ~~(1) duyệt đề xuất SD-19 rồi Duy Quý ký vào sổ~~ (P1 hoãn sang ĐATN, 09/12); ~~(2) nhóm chốt công nghệ backend~~ (tạm chốt NestJS, 09/12).
+
+## Bổ sung 09/12: số liệu cho báo cáo ĐACN
+
+GVHD nhận xét outline báo cáo. Bốn ý chạm tới plan này:
+
+1. **Con số do nhóm tự đặt phải có căn cứ, nếu không thì chỉ báo cáo số đo.** Ngưỡng 100 ms chưa có căn cứ bên ngoài → đề xuất **P3**.
+2. **Chương đánh giá phải kiểm được cả trạng thái xác minh (4 nhãn), không chỉ việc phát hiện thiếu bằng chứng**, và phải có số liệu kèm mẫu số. Kiểm thử hiện chỉ cho đạt / không đạt từng ca → đề xuất **Việc 7 (P4)**: gom số liệu cho chương đánh giá, không thêm logic mới.
+3. **Quy trình canh tác mô phỏng quá ngắn so với quy trình gốc.** Seed mè có 3 loại hoạt động, quy trình Bình Thuận có 11 bước → đề xuất **P5**: làm bộ mock đủ 11 bước trong ĐACN, hoặc ghi thành giới hạn.
+4. **Báo cáo phải tách rõ phần đã làm và phần dự kiến.** Trang QR, truy vấn một lô và nhãn hiển thị đều nằm trong plan này, chưa có trong code. Việc nào xong trước hạn nộp thì báo cáo ghi là đã làm, việc nào chưa xong thì ghi dự kiến → **P6**: chốt hạn nộp và mốc của từng việc.
+
+Việc 1–6 **không đổi nội dung**. Phụ lục G đối chiếu từng việc với mục của outline báo cáo.
+
+**Tình trạng 09/12:** P1 hoãn sang ĐATN; P2 tạm chốt NestJS; P3, P4 duyệt; P6 có hạn nộp 21/12/2026, báo cáo 06/01/2027. P5 chọn (b): không làm bộ mock 11 bước ở ĐACN. **Mục tiêu: cố xong Việc 1–7 trước hạn nộp 21/12/2026**; việc nào chưa xong thì báo cáo ghi là dự kiến, làm tiếp để kịp demo ngày 06/01/2027.
 
 ---
 
@@ -258,7 +273,7 @@ Viết lại ca **RV14** trong `review_tests.py`. Ca chỉ đạt khi cả hai �
 - **Seed:** dòng `m_x` (mè) và `m_y` (lạc) thêm `'u_fns', '2026-10-01T00:00:00'`, trước mọi ngày thu hoạch mock, để ca F10 giữ nguyên.
 - **Để đợt đối chiếu nhãn thuốc thật:** cho phép nhiều phiên bản luật cho một cặp. Việc này đổi khóa chính và cách mọi view chọn luật.
 
-**Hiện trên trang QR** (đề xuất P1, chờ SD-19).
+**Hiện trên trang QR** (đề xuất P1). **Hoãn sang ĐATN (09/12): không làm ở ĐACN.** Giữ thiết kế dưới đây để hỏi GVHD và làm ở ĐATN nếu được duyệt.
 
 **Kết luận cách ly tính tại ngày thu hoạch của từng đợt, không tính chung cho cả chu kỳ.** Thời gian cách ly là số ngày tối thiểu từ lần phun thuốc tới lúc hái. Hạt thu ở đợt nào thì chỉ chịu ảnh hưởng của các lần phun **trước** đợt đó. Lõi đã cho một chu kỳ thu nhiều đợt (fixture nhóm G: phun `ph_late` sau đợt 1, rồi thu đợt 2), và mỗi đợt sinh đúng một lô thu hoạch (`lot.harvest_activity_id` UNIQUE). Nếu tính theo chu kỳ, lần phun sát đợt 2 sẽ làm lô của đợt 1 bị ghi "vi phạm", dù hạt đợt 1 đã hái trước khi phun.
 
@@ -366,10 +381,12 @@ Làm theo mục 6B (A1–A3), 6C (sơ đồ tuần tự, các lỗi) và 6D (đi
   - `qr/build_db.py` tạo role, chạy `REVOKE ALL ON ALL TABLES IN SCHEMA public FROM qr_reader`, rồi `GRANT SELECT` đúng danh sách đó. Không dùng `GRANT SELECT ON ALL TABLES`;
   - view trong PostgreSQL chạy theo quyền của người tạo view, nên bảng chỉ được đọc qua view thì không cần GRANT riêng;
   - kiểm bằng W-QR7.
-- **Cần trao đổi:** GRANT theo bảng nên `qr_reader` vẫn đọc được mọi cột của bảng được cấp. Ví dụ A2 cần `farm` để lấy tỉnh/xã, nên đọc được cả tên hộ và `address_detail`. Lớp chặn chính vẫn là danh sách cột cho phép ở tầng API. Nếu muốn chặn thêm ở CSDL thì GRANT theo cột (`GRANT SELECT (province, commune) ON farm`). Cách này chặt hơn nhưng phải sửa lại mỗi lần A2 đổi cột.
+- **GRANT theo cột cho bảng chứa thông tin cá nhân (chốt mặc định 09/12).** GRANT theo bảng thì `qr_reader` đọc được mọi cột của bảng được cấp. Ví dụ A2 cần `farm` để lấy tỉnh/xã, nên đọc được cả tên hộ và `address_detail`. Vì vậy với `farm`, và với `agent` nếu bảng này có trong danh sách `-- reads:`, chỉ GRANT các cột mà A1–A3 thực sự dùng: khóa để nối, `province`, `commune` (`GRANT SELECT (farm_id, …, province, commune) ON farm`). Các bảng khác vẫn GRANT theo bảng. Danh sách cột cho phép ở tầng API vẫn là lớp chặn chính; GRANT theo cột là lớp thứ hai. Cái giá: mỗi lần A2 đổi cột của `farm` thì phải sửa danh sách GRANT; W-QR7 (d) sẽ báo nếu quên.
 
-**Backend: đề xuất TypeScript (P2), chưa chốt.**
-- **Gợi ý cấu trúc:** `qr/server/` gồm `src/db.ts` (pool `pg`, đọc `db/queries_postgres.sql` và tách theo `-- name:`), `src/schemas.ts` (schema `zod` cho từng đường dẫn, chính là danh sách cột cho phép ở dưới), `src/routes.ts` (handler, mã lỗi). Cấu hình lấy từ biến môi trường (`QR_DATABASE_URL`).
+**Backend: tạm chốt NestJS (P2, 09/12), có thể đổi sau.**
+- **Gợi ý cấu trúc:** `qr/server/` là một ứng dụng NestJS gồm `DbModule` (provider giữ pool `pg`, đọc `db/queries_postgres.sql` lúc khởi động và tách theo `-- name:`), `LotsModule` (controller cho ba đường dẫn JSON, service gọi truy vấn theo tên), `src/schemas.ts` (schema `zod` cho từng đường dẫn, chính là danh sách cột cho phép ở dưới). Trang tĩnh phục vụ bằng `@nestjs/serve-static`. Cấu hình lấy từ biến môi trường (`QR_DATABASE_URL`).
+- **Mã lỗi:** dùng một exception filter chung để trả đúng `400 INVALID_CODE`, `404 LOT_NOT_FOUND`, `503 UNAVAILABLE` ở dạng JSON thống nhất; không để NestJS trả dạng lỗi mặc định.
+- **Lưu ý khi nhờ AI sinh code:** tài liệu và ví dụ NestJS hay kèm `@nestjs/typeorm` hoặc Prisma. Prompt phải ghi rõ "không dùng ORM, chỉ dùng `pg`", và khi đọc lại phải kiểm `package.json` không có các gói này.
 - **Dùng `zod` làm danh sách cột cho phép:** mỗi phản hồi đi qua schema `zod` trước khi trả. Cột không có trong schema bị bỏ, nên dù truy vấn trả thừa cột nội bộ thì API cũng không lộ ra.
 - **Không dùng ORM quản lý schema** (Prisma, TypeORM): `schema.sql` có trigger và view, ORM tự sinh migration sẽ đè lên. `schema.sql` vẫn là nguồn duy nhất.
 - Nếu nhóm chọn công nghệ khác, các ràng buộc dưới đây vẫn áp dụng.
@@ -384,7 +401,7 @@ Backend nào cũng phải theo các ràng buộc sau:
 | File | Làm gì |
 |---|---|
 | `qr/build_db.py` | Tạo CSDL demo trên PostgreSQL (Python, dùng `dbtools`, không phụ thuộc backend) |
-| `qr/server/` | Backend (tạm đề xuất TypeScript, `pg`, `zod`), cổng 8000. Phục vụ cả trang tĩnh và API |
+| `qr/server/` | Backend NestJS (tạm chốt 09/12; `pg`, `zod`), cổng 8000. Phục vụ cả trang tĩnh và API |
 | `qr/static/index.html` | Trang tĩnh, JavaScript thuần |
 | `qr/make_codes.py` | Sinh ảnh QR cho QR-80, QR-250, QR-LAC-200, trỏ tới `http://<IP-LAN>:8000/q/<mã>`. Cần gói `qrcode` |
 | `qr/test_api.py` | Kiểm thử API qua HTTP, dùng thư viện chuẩn Python (`urllib`); so số liệu với view trên cùng CSDL qua `dbtools` |
@@ -402,7 +419,7 @@ Backend nào cũng phải theo các ràng buộc sau:
   |---|---|
   | `/v1/lots/{mã}` | `product_name`, `quantity`, `unit`, `packaging_spec`, `traced_share`, `untraceable_share`, `complete_share`, `verified_share`, `undetermined_share`, `trace_state`, `chain_evidence_state`, `phi_state`, `phi_label_text`, `phi_rule_assumed` |
   | `/sources` | `source_no` (API đánh số), `province`, `commune`, `share`, `source_status`, `cycle_state`, `completeness_ratio`, `phi_state`, `phi_label_text`, `phi_rule_assumed` |
-  | `/timeline` | `at`, `time_precision`, `kind`, `detail` (NULL với `cycle_anchor`), `label_code`, `label_text`, `verifier_role`, `verified_at`; với `private`: `label_code`, `count` |
+  | `/timeline` | `at`, `time_precision`, `kind`, `detail` (NULL với `cycle_anchor`), `label_code`, `label_text`, `verifier_role`, `verified_at`; với `private`: `label_code`, `count`; với `observation` (gộp theo ngày): `at`, `kind`, `detail`, `count` |
 
 - **Số thứ tự nguồn phải ổn định:** sắp theo `share` giảm dần, hòa thì theo `source_lot_id` (chỉ dùng để sắp, không trả ra). Nếu không, "Nguồn 1" có thể đổi hộ giữa hai lần quét.
 - Hoạt động `private`: chỉ trả số lượng theo nhãn, không trả từng dòng.
@@ -418,9 +435,9 @@ Backend nào cũng phải theo các ràng buộc sau:
   | `observation` | Có | Loại cảm biến (`sensor_type`); không trả giá trị đo, không trả thiết bị | Không có (NULL) |
   | `lot_revision` | Có | `lot_created` / `lot_corrected` | Không có (NULL) |
 
-  **Cần trao đổi:**
-  - `observation`: số đo cảm biến có thể rất nhiều dòng, làm nhật ký dài. Có thể gộp theo ngày ("N lần đo độ ẩm") hoặc bỏ khỏi trang ở đợt này.
-  - `lot_revision`: bản ghi lô có trạng thái xác minh (`v_lot_revision_status`) nhưng không có nhãn trong `v_record_display_state`. Nếu muốn hiện "đã xác minh" cho dòng tạo/đính chính lô thì phải mở rộng view nhãn thêm loại thứ ba. Đợt này đề xuất **không** hiện, để `label_code` NULL.
+  **Chốt mặc định 09/12** (trước đây ghi "cần trao đổi"):
+  - `observation`: số đo cảm biến có thể rất nhiều dòng, làm nhật ký dài. **Gộp theo ngày và loại cảm biến**: mỗi ngày, mỗi `sensor_type` một dòng, gồm `at` (ngày), `kind = 'observation'`, `detail` (`sensor_type`), `count` (số lần đo). Gộp ở tầng API, không sửa A3. Vẫn không trả giá trị đo, không trả thiết bị.
+  - `lot_revision`: bản ghi lô có trạng thái xác minh (`v_lot_revision_status`) nhưng không có nhãn trong `v_record_display_state`. Nếu muốn hiện "đã xác minh" cho dòng tạo/đính chính lô thì phải mở rộng view nhãn thêm loại thứ ba. **Không hiện** nhãn ở ĐACN, để `label_code` NULL.
   - Trang phải hiển thị được dòng không có nhãn, không được ngầm hiểu NULL là "Tự khai".
 
 **Kiểm thử** (`qr/test_api.py`):
@@ -433,9 +450,33 @@ Backend nào cũng phải theo các ràng buộc sau:
 | W-QR4 | Dừng dịch vụ PostgreSQL, hoặc cấu hình sai mật khẩu | `503` |
 | W-QR5 | Quét mọi phản hồi JSON của QR-80, QR-250, QR-LAC-200 | mọi khóa nằm trong danh sách cho phép; không khóa nào kết thúc bằng `_id`; không giá trị nào trùng một `lot_id`, `cycle_id`, `agent_id` có trong CSDL |
 | W-QR6 | Hoạt động `private`; các loại dòng trong `/timeline` | chỉ có số đếm; `kind` chỉ thuộc 5 loại được trả ở bảng trên, không có `verification`; dòng `observation`, `lot_revision`, `cycle_anchor` có `label_code` NULL |
-| W-QR7 | Kết nối bằng `qr_reader`: (a) chạy A1–A3; (b) `SELECT` từng bảng **không** có trong danh sách `-- reads:` (lấy từ danh sách bảng của CSDL trừ danh sách đó); (c) `INSERT`, `UPDATE`, `DELETE` một bảng được cấp | (a) chạy được; (b), (c) bị từ chối quyền |
+| W-QR7 | Kết nối bằng `qr_reader`: (a) chạy A1–A3; (b) `SELECT` từng bảng **không** có trong danh sách `-- reads:` (lấy từ danh sách bảng của CSDL trừ danh sách đó); (c) `INSERT`, `UPDATE`, `DELETE` một bảng được cấp; (d) `SELECT name, address_detail FROM farm` | (a) chạy được; (b), (c), (d) bị từ chối quyền |
 
 **Nghiệm thu bằng tay:** điện thoại cùng mạng LAN quét mã in ra → màn tóm tắt → xem nguồn → xem nhật ký. Tắt máy chủ rồi bấm "Xem nhật ký" để thấy thông báo mất kết nối. Quay màn hình làm minh chứng. Kiểm tra đọc hết màn tóm tắt trong khoảng 30 giây (giả định UX, 6D).
+
+---
+
+## Việc 7 · Số liệu cho chương đánh giá (P4, duyệt 09/12)
+
+**Vấn đề.** Bảng đánh giá của outline (mục 6.1) cần mỗi nội dung có số tình huống cài, số đúng, số báo nhầm. `smoke_test` và `run_scenarios` chỉ in đạt / không đạt từng ca. Muốn có số liệu thì hiện phải đếm tay từ log.
+
+**Cách làm.** Thêm `db/eval_report.py`. Script chạy trên CSDL đã nạp seed và K1–K6, đọc view và truy vấn có sẵn, so với **đáp án ghi sẵn trong script**, rồi xuất `db/logs/eval_<hệ>.md`. Script không thêm view hay trigger nào. Làm sau Việc 6, vì cần nhãn (Việc 1), truy vấn một lô (Việc 5) và API (Việc 6).
+
+| Nội dung đánh giá (outline 6.1) | Đáp án lấy từ | Kết quả đọc từ | Ca đã có |
+|---|---|---|---|
+| Truy xuất nguồn chính xác | Seed mè: hộ A, B, C góp 400 / 350 / 250 kg → 40 / 35 / 25% | A2 của QR-80, QR-250 | K1, K2 |
+| Phát hiện bằng chứng còn thiếu | Các tình huống cài trong seed: hộ B sửa bản ghi mà chưa gắn lại ảnh, hộ C không ghi bón thúc | `v_cycle_completeness`, `v_activity_status` | K3 |
+| Phân loại 4 nhãn | Mỗi bản ghi trong kịch bản có nhãn mong đợi, ghi trong script; ca bị từ chối lấy từ K4 | `v_record_display_state` | L1–L6, K4 |
+| Lịch sử dữ liệu | Sửa bản ghi và thêm cấu hình về sau | Bản cũ còn đủ; kết luận của chai đã in không đổi | K5, Y1, V2, Z1–Z3 |
+| Thông tin qua gộp lô | Số nguồn và trạng thái bằng chứng trước gộp | So sánh sau gộp, ép, đóng chai; phần không truy được phải hiện ra | K1, K3 |
+| Khả năng cấu hình | Thêm cây lạc chỉ bằng INSERT | Số lệnh DDL = 0; truy vấn cho kết quả đúng | K6 |
+| Nhất quán giữa các bên đọc (V5) | Kết quả lọc từ view | A1–A3 và API cho cùng kết quả | Q1–Q3, W-QR1 |
+| Thời gian truy vấn | Không có đáp án; chỉ ghi số đo | Trung vị, p95 của A1–A3 ở 2.000 lô; **tách riêng** thời gian tính cả view cho mọi lô | perf |
+
+- Mỗi dòng xuất ra gồm số tình huống, số đúng, số báo nhầm. Riêng thời gian truy vấn xuất số đo kèm quy mô dữ liệu.
+- Điều kiện "100%, sai lệch 0" chỉ có nghĩa trên dữ liệu đã biết đáp án. Script ghi rõ câu này ở đầu file xuất.
+- Thời gian 1,5 giây là thời gian tính view cho **mọi** lô, không phải thời gian truy vấn một lô. Bảng phải tách hai số này.
+- **Kiểm thử:** chạy script trên cả SQLite và PostgreSQL; hai bản xuất phải trùng ở mọi cột trừ thời gian.
 
 ---
 
@@ -455,7 +496,7 @@ Backend nào cũng phải theo các ràng buộc sau:
 | Khóa `certification` (ngày hiệu lực sửa được) | Chứng nhận không lên trang QR; R12 còn chờ trao đổi (mục 3A) |
 | Rút lại một lần rút | Hoàn tác bằng tải lại file |
 | Trang QR chạy trên SQLite | Sản phẩm dùng PostgreSQL; SQLite chỉ dùng cho kiểm thử |
-| Bộ mock mè đủ 11 bước | Làm ngay sau trang QR |
+| Bộ mock mè đủ 11 bước | Theo P5 (chọn b, 09/12): không làm ở ĐACN, ghi giới hạn trong báo cáo; chuyển sang ĐATN, làm cùng dữ liệu thật |
 
 ## Giới hạn sau v0.5.2
 
@@ -472,7 +513,7 @@ Ghi vào mục 8 của `D1_D2_schema_design.md`.
 | 7 | `certification` không có trigger: sửa được ngày hiệu lực, bên cấp | Khóa khi chứng nhận được dùng làm minh chứng hoặc khi lên trang (sau khi chốt R12) |
 | 8 | Agent đổi vị trí công việc phải tạo agent mới | Lịch sử vai trò có thời hạn (ĐATN, cùng SD-09) |
 | 9 | Luật cách ly thêm sau thu hoạch làm đợt thu hoạch đó ở "Chưa đủ thông tin" vĩnh viễn, kể cả khi luật đúng | Nhiều phiên bản luật kèm người duyệt luật; làm cùng đợt đối chiếu nhãn thuốc thật |
-| 10 | `qr_reader` được GRANT theo bảng nên đọc được mọi cột của bảng được cấp (vd tên hộ trong `farm`); lớp chặn chính là danh sách cột cho phép ở API | GRANT theo cột nếu nhóm thấy cần (đang chờ trao đổi, Việc 6) |
+| 10 | `qr_reader` được GRANT theo bảng nên đọc được mọi cột của bảng được cấp (vd tên hộ trong `farm`); lớp chặn chính là danh sách cột cho phép ở API | Đã xử lý (09/12): GRANT theo cột cho `farm` (và `agent` nếu A1–A3 đọc thẳng); các bảng khác vẫn GRANT theo bảng (Việc 6) |
 
 ---
 
@@ -503,7 +544,7 @@ Ghi vào mục 8 của `D1_D2_schema_design.md`.
   - bỏ RV14, RV15 khỏi `KNOWN_LIMITS`. Sau đợt này còn 4 giới hạn đã ghi: G2, G4, RV5, RV8;
   - **bộ sinh dữ liệu `perf`** (200 hộ / 2.000 lô) cũng INSERT vào `evidence_requirement`, `material_crop_rule`: sửa cùng lúc, nếu không Việc 5 không đo được.
 
-**Số ca `smoke_test`:** 103 ca cũ (V2, V3 viết lại, không tăng số ca) + L1–L11 + X1–X11 + Y1–Y3 + Z1–Z7 + Q1–Q4 = **139**. K1–K6 vẫn 6/6. Log ở `db/logs/`.
+**Số ca `smoke_test`:** 103 ca cũ (V2, V3 viết lại, không tăng số ca) + L1–L11 + X1–X11 + Y1–Y3 + Z1–Z7 + Q1–Q4 = **139**. P1 hoãn nên bỏ Z6, Z7: còn **137**. K1–K6 vẫn 6/6. Log ở `db/logs/`.
 
 **Tài liệu phải cập nhật.**
 - `CHANGELOG.md`: thêm mục `[v0.5.2]`.
@@ -538,7 +579,7 @@ Nhóm duyệt bằng cách ký vào file.
 | Q6 | Luật cách ly: thêm người thêm, thời điểm thêm, cờ và cảnh báo; chưa đổi khóa chính. Không đổi loại vật tư đã dùng. (Phần hiện kết luận cách ly trên trang QR: xem P1, chưa chốt) | Việc 4 |
 | Q7 | View và truy vấn một lô sinh từ cùng một logic; ngưỡng p95 ≤ 100 ms trên PostgreSQL | Việc 5 |
 | Q8 | Thứ tự 1 → 2 → 3 → 4 → 5 → 6, đúng SD-14 | Phần 1 |
-| Q9 | Trang QR dùng PostgreSQL, role chỉ đọc; SQLite chỉ để kiểm thử. Backend nào cũng phải theo ràng buộc ở Việc 6 (công nghệ backend: xem P2, chưa chốt); lọc thông tin công khai theo danh sách cột cho phép | Việc 6 |
+| Q9 | Trang QR dùng PostgreSQL, role chỉ đọc; SQLite chỉ để kiểm thử. Backend nào cũng phải theo ràng buộc ở Việc 6 (công nghệ backend: P2, tạm chốt NestJS 09/12); lọc thông tin công khai theo danh sách cột cho phép | Việc 6 |
 | Q10 | Khóa `agent.role` khi agent đã xác minh; luật cách ly giả định phải được nói ra trên trang (khi P1 được duyệt) | Việc 1, Việc 4 |
 
 ## B2. Đề xuất chưa chốt
@@ -547,8 +588,12 @@ Chưa ghi vào sổ quyết định vì đây mới là plan. Cả hai phải đ
 
 | # | Đề xuất | Khi được duyệt | Ở đâu |
 |---|---|---|---|
-| P1 | Trang QR hiện kết luận cách ly 3 mức, không hiện tên thuốc hay hộ vi phạm; ghi rõ khi luật là giả định | Thêm **SD-19** vào sổ, Duy Quý ký | Phần 1, Việc 4 |
-| P2 | Backend TypeScript (Node.js, `pg`, `zod`) | Nhóm chốt công nghệ; nếu chọn khác thì vẫn theo ràng buộc ở Việc 6 | Việc 6 |
+| P1 | **Hoãn sang ĐATN (nhóm quyết định 09/12), đưa vào câu hỏi cho GVHD (G4).** Trang QR hiện kết luận cách ly 3 mức, không hiện tên thuốc hay hộ vi phạm; ghi rõ khi luật là giả định | Thêm **SD-19** vào sổ, Duy Quý ký | Phần 1, Việc 4 |
+| P2 | **Tạm chốt 09/12: NestJS** (TypeScript, `pg`, `zod`, không ORM). Có thể đổi sau | Nếu đổi thì vẫn theo ràng buộc ở Việc 6 | Việc 6 |
+| P3 | **Duyệt 09/12.** Ngưỡng 100 ms giữ làm **mục tiêu kỹ thuật nội bộ**, dùng để phát hiện truy vấn chậm. Báo cáo chỉ ghi số đo (trung vị, p95, quy mô dữ liệu), không ghi "đạt ngưỡng 100 ms" khi chưa có căn cứ bên ngoài | Sửa Q7: ngưỡng chỉ là điều kiện nội bộ. Nếu không duyệt thì Q7 giữ nguyên và báo cáo phải nêu căn cứ của con số | Phần 1, Việc 5, Phụ lục G |
+| P4 | **Duyệt 09/12.** Việc 7: script gom số liệu cho chương đánh giá | Làm sau Việc 6 | Việc 7 |
+| P5 | **Chọn (b) ngày 09/12.** Không làm bộ mock 11 bước ở ĐACN. Báo cáo: mục 4.2 phân tích đủ 11 bước từ tài liệu quy trình; mục 5.3 trình bày cách biểu diễn quy trình ở mức tổng quát, cấu hình mè rút gọn đưa vào phụ lục; mục 6.5 ghi giới hạn "quy trình mô phỏng rút gọn (3 loại hoạt động)"; chương 7 đưa bộ mock đủ 11 bước vào kế hoạch ĐATN. Bộ mock mè đủ 11 bước: (a) làm trong ĐACN, trước khi viết outline 4.2 và 5.3; hoặc (b) ghi giới hạn "quy trình mô phỏng rút gọn", bỏ phần trình bày chi tiết cấu hình quy trình mè khỏi nội dung chính | Nhóm chọn (a) hoặc (b) | Không làm, Phụ lục G |
+| P6 | **Đã có hạn (09/12): nộp báo cáo 21/12/2026, báo cáo trước hội đồng 06/01/2027.** Mốc từng việc: xem G2. Hạn nộp báo cáo ĐACN và mốc của từng việc 1–7; việc nào chưa xong trước hạn thì báo cáo ghi là dự kiến | Nhóm ghi ngày vào bảng mốc | Phụ lục G |
 
 ## C. Thay đổi so với bản nháp 30/11
 
@@ -614,3 +659,38 @@ Ghi lại để thiết kế đợt này không chặn đường về sau.
 | F6 | Nhật ký có 6 loại dòng, plan chỉ quy định 3 | Thêm bảng luật cho đủ 6 loại; `observation`, `lot_revision` ghi "cần trao đổi"; mở rộng W-QR6 | Việc 6 |
 | F7 | Luật thêm sau thu hoạch làm lô kẹt ở "Chưa đủ thông tin" | Ghi giới hạn ở Việc 4 và dòng 9 bảng giới hạn | Việc 4, Giới hạn |
 | F8 | Chưa rõ `qr_reader` được GRANT trên gì | GRANT đúng danh sách bảng/view mà A1–A3 đọc, sinh cùng truy vấn; thêm W-QR7; GRANT theo cột ghi "cần trao đổi" | Việc 6, Giới hạn dòng 10 |
+
+## G. Bổ sung theo nhận xét GVHD về outline báo cáo (09/12)
+
+**G1. Việc trong plan ↔ mục của outline báo cáo.** Dùng để biết mục nào của báo cáo đang chờ việc nào. Trong báo cáo, mã ca kiểm thử, tên view và số phiên bản chỉ xuất hiện ở mục hiện thực (5.7) và phụ lục.
+
+| Việc | Mục outline dùng kết quả | Minh chứng |
+|---|---|---|
+| 1 · Nhãn hiển thị | 5.4 (quy tắc ra 4 nhãn), 5.6, 6.3 (phân loại nhãn) | L1–L11, K4, Việc 7 |
+| 2 · Gỡ ảnh gắn nhầm | 5.4 (rút bằng chứng gắn nhầm) | X1–X11 |
+| 3 · Ngày hiệu lực | 5.4, 6.3 (cấu hình đổi về sau không đổi kết luận đã công bố) | Y1–Y3, V2, V3 |
+| 4 · Cấu hình thuốc | 5.3 (luật cách ly), 5.6 (nếu P1 được duyệt) | Z1–Z7 |
+| 5 · Truy vấn một chai | 5.6, 6.3 (nhất quán giữa các bên đọc), 6.4 (thời gian) | Q1–Q4, perf |
+| 6 · Trang QR | 5.6, 6.4 (chạy trên điện thoại) | W-QR1–W-QR7, video quay màn hình |
+| 7 · Số liệu đánh giá | 6.3, 6.4 | `db/logs/eval_<hệ>.md` |
+| K1–K6 (đã có) | 6.3, 6.4 (khả năng cấu hình) | `run_scenarios.py` |
+
+**G2. Mốc thời gian** (P6). Mốc từng việc là đề xuất ngày 09/12; nhóm sửa nếu không hợp. Báo cáo viết song song với code. Ưu tiên Việc 1, 5, 7, vì chương 6 cần số liệu từ ba việc này.
+
+| Mốc | Ngày |
+|---|---|
+| Hạn nộp báo cáo ĐACN | 21/12/2026 |
+| Báo cáo trước hội đồng | 06/01/2027 |
+| Xong Việc 1–2 | 12/12/2026 |
+| Xong Việc 3–4 | 14/12/2026 |
+| Xong Việc 5 | 16/12/2026 |
+| Xong Việc 6 | 18/12/2026 |
+| Xong Việc 7, chèn số liệu vào chương 6 | 19/12/2026 |
+| Rà soát và hoàn thiện báo cáo | 20–21/12/2026 |
+| Làm nốt việc chưa xong, chuẩn bị demo | 22/12/2026 – 05/01/2027 |
+| Bộ mock 11 bước | Không làm ở ĐACN (P5 chọn b) |
+
+**G3. Đính chính.** Nhận xét ngày 09/12 có câu "dữ liệu kịch bản chưa có ca bị từ chối". Câu này chưa đúng: K4 (`run_scenarios.py`) thêm một kết luận "bị từ chối" cho lần phun thuốc của hộ A khi chạy kịch bản. Seed thì chưa có ca này, nhưng kịch bản đã có, nên không cần sửa seed.
+
+**G4. Câu hỏi cho GVHD.**
+- Ở ĐATN, trang QR có nên hiện kết luận về thời gian cách ly thuốc (đề xuất P1, Việc 4) không? Nếu hiện, có cần doanh nghiệp đồng ý trước không? Ở ĐACN nhóm chưa làm phần này; lõi vẫn tính kết luận cách ly và báo trong cảnh báo nội bộ.
