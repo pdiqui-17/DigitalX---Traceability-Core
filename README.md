@@ -10,7 +10,7 @@ Lõi dữ liệu truy xuất **có minh chứng** cho chuỗi mè → dầu mè:
 |---|---|
 | `db/` | Schema SQL (SQLite + PostgreSQL), trigger, view, bộ kiểm tra, sinh sơ đồ |
 | `docs/` | Thiết kế schema (`D1_D2_schema_design.md`), nhật ký thay đổi (`CHANGELOG.md`), khảo sát giải pháp (`S1_khao_sat_giai_phap.md`), kế hoạch (`plan.md`), luồng test K6 (`K6_lac_test_flow.md`) |
-| `docs/diagrams/` | UML class diagram (sinh tự động từ `db/schema.sql`) |
+| `docs/diagrams/` | UML class diagram: `class_diagram.svg` (bản chính, cập nhật tay) và `class_diagram.mmd` (sinh tự động từ `db/schema.sql` để đối chiếu) |
 
 ## Chạy kiểm tra
 
@@ -93,8 +93,8 @@ Trigger và view theo hệ được **sinh**, không sửa tay:
 cd db
 python3 gen_triggers.py              # → triggers_sqlite.sql, triggers_postgres.sql
 python3 gen_views.py                 # → views_sqlite.sql, views_postgres.sql
-python3 gen_diagram.py               # ghi .mmd vào docs/diagrams/
-mmdc -i ../docs/diagrams/class_diagram.mmd -o ../docs/diagrams/class_diagram.png
+python3 gen_diagram.py               # → docs/diagrams/class_diagram.mmd (bản đối chiếu)
+# Sau đó cập nhật tay docs/diagrams/class_diagram.svg cho khớp với .mmd vừa sinh
 ```
 
 ## Trạng thái
