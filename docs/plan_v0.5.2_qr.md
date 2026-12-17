@@ -206,7 +206,7 @@ View không chứa tên người, `agent_id` hay `note`.
 | L7 | Hoạt động loại `private` | `public_level = 'private'` |
 | L8 | Kết luận xác minh bị thay bằng kết luận mới | `verifier_role` là vai trò của người ra kết luận mới |
 | L9 | Mọi dòng hoạt động và sự kiện lô trong `v_lot_timeline` | đều có nhãn |
-| L10 | Tìm 4 chữ nhãn **trong chuỗi SQL/JS/TS** (`'…'`, `"…"`, `` `…` ``), không tính chú thích, ở `gen_views.py`, `schema.sql`, `qr/`; bỏ qua `qr/web/src/mocks/` (dữ liệu sinh từ view, không phải code) và thư mục build | mỗi chữ chỉ xuất hiện trong định nghĩa view này |
+| L10 | Tìm 4 chữ nhãn **trong chuỗi SQL/JS/TS** (`'…'`, `"…"`, `` `…` ``), không tính chú thích, ở `gen_views.py`, `schema.sql`, `apps/`, `packages/`, `tools/`; bỏ qua mọi thư mục `mocks/` (dữ liệu sinh từ view, không phải code), `node_modules/` và thư mục build | mỗi chữ chỉ xuất hiện trong định nghĩa view này |
 | L11 | Đổi `role` của agent đã xác minh; đổi `role` của agent chưa xác minh lần nào | lần đầu bị chặn đúng lý do; lần sau thành công |
 
 ---
@@ -673,17 +673,17 @@ Kết luận cách ly không hiện ở đợt này (P1 hoãn sang ĐATN). Outli
 
 **CSDL: PostgreSQL 18.**
 - CSDL demo tên `traceability_qr`. Tên này cố ý không có hậu tố `_test`, để kiểm thử (vốn xóa rồi tạo lại CSDL `*_test`) không xóa nhầm CSDL demo.
-- `qr/build_db.py` xóa và tạo lại `traceability_qr`, rồi nạp `schema.sql` → `triggers_postgres.sql` → `views_postgres.sql` → `seed_me.sql` → `seed_lac.sql` qua `dbtools`. `dbtools` cần thêm một tham số để nhận tên CSDL không có `_test`; chỉ `build_db.py` dùng tham số này.
+- `tools/build_db.py` xóa và tạo lại `traceability_qr`, rồi nạp `schema.sql` → `triggers_postgres.sql` → `views_postgres.sql` → `seed_me.sql` → `seed_lac.sql` qua `dbtools`. `dbtools` cần thêm một tham số để nhận tên CSDL không có `_test`; chỉ `build_db.py` dùng tham số này.
 - API kết nối bằng role riêng `qr_reader`, chỉ có quyền `SELECT`. Dù API có lỗi, cũng không ghi hay xóa được dữ liệu qua trang công khai.
 - **Quyền của `qr_reader`.** A1–A3 là câu `WITH RECURSIVE` sinh từ mẫu (Việc 5), đọc thẳng **bảng gốc** (`lot`, `lot_input`, `lot_event`, `lot_revision`, `activity`, `activity_revision`…) chứ không chỉ đọc view. Vì vậy chỉ GRANT trên view là không đủ. Cách làm:
   - `gen_views.py` ghi kèm danh sách bảng và view mà A1–A3 thực sự đọc (lấy từ chính câu SQL sinh ra), vào đầu `queries_postgres.sql` dạng `-- reads: …`;
-  - `qr/build_db.py` tạo role, chạy `REVOKE ALL ON ALL TABLES IN SCHEMA public FROM qr_reader`, rồi `GRANT SELECT` đúng danh sách đó. Không dùng `GRANT SELECT ON ALL TABLES`;
+  - `tools/build_db.py` tạo role, chạy `REVOKE ALL ON ALL TABLES IN SCHEMA public FROM qr_reader`, rồi `GRANT SELECT` đúng danh sách đó. Không dùng `GRANT SELECT ON ALL TABLES`;
   - view trong PostgreSQL chạy theo quyền của người tạo view, nên bảng chỉ được đọc qua view thì không cần GRANT riêng;
   - kiểm bằng W-QR7.
 - **GRANT theo cột cho bảng chứa thông tin cá nhân (chốt mặc định 09/12).** GRANT theo bảng thì `qr_reader` đọc được mọi cột của bảng được cấp. Ví dụ A2 cần `farm` để lấy tỉnh/xã, nên đọc được cả tên hộ và `address_detail`. Vì vậy với `farm`, và với `agent` nếu bảng này có trong danh sách `-- reads:`, chỉ GRANT các cột mà A1–A3 thực sự dùng: khóa để nối, `province`, `commune` (`GRANT SELECT (farm_id, …, province, commune) ON farm`). Các bảng khác vẫn GRANT theo bảng. Danh sách cột cho phép ở tầng API vẫn là lớp chặn chính; GRANT theo cột là lớp thứ hai. Cái giá: mỗi lần A2 đổi cột của `farm` thì phải sửa danh sách GRANT; W-QR7 (d) sẽ báo nếu quên.
 
 **Backend: tạm chốt NestJS (P2, 09/12), có thể đổi sau.**
-- **Gợi ý cấu trúc:** `qr/server/` là một ứng dụng NestJS gồm `DbModule` (provider giữ pool `pg`, đọc `db/queries_postgres.sql` lúc khởi động và tách theo `-- name:`), `LotsModule` (controller cho ba đường dẫn JSON, service gọi truy vấn theo tên), schema `zod` cho từng đường dẫn đặt ở `qr/shared/schemas.ts` (chính là danh sách cột cho phép ở dưới; giao diện dùng chung file này để lấy kiểu dữ liệu, xem phần Giao diện). Trang tĩnh phục vụ bằng `@nestjs/serve-static`. Cấu hình lấy từ biến môi trường (`QR_DATABASE_URL`).
+- **Gợi ý cấu trúc:** `apps/server/` là một ứng dụng NestJS gồm `DbModule` (provider giữ pool `pg`, đọc `db/queries_postgres.sql` lúc khởi động và tách theo `-- name:`), `LotsModule` (controller cho ba đường dẫn JSON, service gọi truy vấn theo tên), schema `zod` cho từng đường dẫn đặt ở `packages/contracts/src/schemas.ts` (chính là danh sách cột cho phép ở dưới; giao diện dùng chung file này để lấy kiểu dữ liệu, xem phần Giao diện). Trang tĩnh phục vụ bằng `@nestjs/serve-static`. Cấu hình lấy từ biến môi trường (`QR_DATABASE_URL`).
 - **Mã lỗi:** dùng một exception filter chung để trả đúng `400 INVALID_CODE`, `404 LOT_NOT_FOUND`, `503 UNAVAILABLE` ở dạng JSON thống nhất; không để NestJS trả dạng lỗi mặc định.
 - **Lưu ý khi nhờ AI sinh code:** tài liệu và ví dụ NestJS hay kèm `@nestjs/typeorm` hoặc Prisma. Prompt phải ghi rõ "không dùng ORM, chỉ dùng `pg`", và khi đọc lại phải kiểm `package.json` không có các gói này.
 - **Dùng `zod` làm danh sách cột cho phép:** mỗi phản hồi đi qua schema `zod` trước khi trả. Cột không có trong schema bị bỏ, nên dù truy vấn trả thừa cột nội bộ thì API cũng không lộ ra.
@@ -693,19 +693,40 @@ Kết luận cách ly không hiện ở đợt này (P1 hoãn sang ĐATN). Outli
 Backend nào cũng phải theo các ràng buộc sau:
 - đọc A1–A3 từ `db/queries_postgres.sql` theo tên, không chép truy vấn sang code;
 - truyền mã QR bằng tham số `$1`, không ghép chuỗi SQL;
-- theo đúng đường dẫn, mã lỗi và danh sách cột cho phép ở dưới. `qr/test_api.py` kiểm qua HTTP nên dùng được cho mọi backend.
+- theo đúng đường dẫn, mã lỗi và danh sách cột cho phép ở dưới. `tests/api/test_api.py` kiểm qua HTTP nên dùng được cho mọi backend.
+
+**Bố cục repo** (chốt 17/12: monorepo dùng npm workspaces; lý do ở `huong_mo_rong_DATN.md`, mục "Đề xuất kiến trúc"):
+
+```
+db/                lõi SQL (giữ nguyên), cả queries_<hệ>.sql và dbtools.py
+review/            kiểm thử phản biện lõi (giữ nguyên)
+apps/
+  qr-web/          trang QR công khai                         (mốc 2)
+  server/          backend: main.api.ts, main.worker.ts       (ĐATN)
+  admin-web/       trang quản trị                             (ĐATN)
+packages/
+  contracts/       hợp đồng API dùng chung: schemas.ts        (mốc 2: kiểu; ĐATN: zod)
+  ui/              hệ thống thiết kế: tokens.css, font, component tầng 1   (mốc 2)
+tools/             script Python: build_db, make_mocks, make_codes
+tests/api/         kiểm API qua HTTP, không phụ thuộc backend (ĐATN)
+package.json       gốc workspaces: "apps/*", "packages/*"
+```
+
+- Gói nội bộ đặt tên `@trace/contracts`, `@trace/ui`: không gắn với tên trang (TerraTrace là tên tạm), đổi tên trang không phải đổi import.
+- Hướng phụ thuộc một chiều: `apps/*` → `packages/*`; `packages/ui` không biết `contracts`; không gói nào phụ thuộc `apps/`. SQL chỉ nằm trong `db/`; backend đọc `db/queries_postgres.sql`.
+- Script Python để ở `tools/` vì chúng nối `db/` với `apps/`, không thuộc riêng app nào. Kiểm thử API để ở `tests/api/` vì phải chạy được với mọi backend.
 
 **Các file.**
 
 | File | Làm gì |
 |---|---|
-| `qr/build_db.py` | Tạo CSDL demo trên PostgreSQL (Python, dùng `dbtools`, không phụ thuộc backend) |
-| `qr/server/` | Backend NestJS (tạm chốt 09/12; `pg`, `zod`), cổng 8000. Phục vụ cả trang (bản build của `qr/web/`) và API |
-| `qr/shared/schemas.ts` | Schema `zod` của ba phản hồi JSON. Backend dùng để lọc cột; giao diện dùng để lấy kiểu (`z.infer`) |
-| `qr/web/` | Giao diện trang QR, viết tay, chia component (xem phần Giao diện). Build ra file tĩnh |
-| `qr/make_mocks.py` | Chạy A1–A3 trên CSDL demo, lọc theo danh sách cột cho phép, ghi `qr/web/src/mocks/<mã>.json`. Chạy lại mỗi khi seed hoặc truy vấn đổi. Trước khi có backend, script tự làm các bước của tầng API (đánh số nguồn, gộp `observation`, đếm `private`). Đây là bản sao tạm của logic API: khi backend chạy được thì script chuyển sang gọi thẳng API, và W-QR1 bắt mọi chỗ lệch giữa hai bản |
-| `qr/make_codes.py` | Sinh ảnh QR cho QR-80, QR-250, QR-LAC-200, trỏ tới `http://<IP-LAN>:8000/q/<mã>`. Cần gói `qrcode` |
-| `qr/test_api.py` | Kiểm thử API qua HTTP, dùng thư viện chuẩn Python (`urllib`); so số liệu với view trên cùng CSDL qua `dbtools` |
+| `tools/build_db.py` | Tạo CSDL demo trên PostgreSQL (Python, dùng `dbtools`, không phụ thuộc backend) |
+| `apps/server/` | Backend NestJS (tạm chốt 09/12; `pg`, `zod`), cổng 8000. Phục vụ cả trang (bản build của `apps/qr-web/`) và API |
+| `packages/contracts/src/schemas.ts` | Schema `zod` của ba phản hồi JSON. Backend dùng để lọc cột; giao diện dùng để lấy kiểu (`z.infer`) |
+| `apps/qr-web/` | Giao diện trang QR, viết tay, chia component (xem phần Giao diện). Build ra file tĩnh |
+| `tools/make_mocks.py` | Chạy A1–A3 trên CSDL demo, lọc theo danh sách cột cho phép, ghi `apps/qr-web/src/mocks/<mã>.json`. Chạy lại mỗi khi seed hoặc truy vấn đổi. Trước khi có backend, script tự làm các bước của tầng API (đánh số nguồn, gộp `observation`, đếm `private`). Đây là bản sao tạm của logic API: khi backend chạy được thì script chuyển sang gọi thẳng API, và W-QR1 bắt mọi chỗ lệch giữa hai bản |
+| `tools/make_codes.py` | Sinh ảnh QR cho QR-80, QR-250, QR-LAC-200, trỏ tới `http://<IP-LAN>:8000/q/<mã>`. Cần gói `qrcode` |
+| `tests/api/test_api.py` | Kiểm thử API qua HTTP, dùng thư viện chuẩn Python (`urllib`); so số liệu với view trên cùng CSDL qua `dbtools` |
 
 **Đường dẫn.** `GET /q/{mã}` trả trang. `GET /v1/lots/{mã}`, `/v1/lots/{mã}/sources`, `/v1/lots/{mã}/timeline` trả JSON.
 
@@ -758,30 +779,33 @@ Backend nào cũng phải theo các ràng buộc sau:
 | "Chuỗi nguồn gốc 5 bước", mỗi công đoạn gắn một nhãn (Ruộng · Thiếu bằng chứng, Thu hoạch · Đã xác minh…) | Bỏ nhãn theo công đoạn. Muốn giữ dải công đoạn thì chỉ hiện tên công đoạn, bấm vào thì nhảy tới nhóm dòng tương ứng trong nhật ký | Lõi không có nhãn ở mức công đoạn: A1 chỉ có tỷ lệ và `chain_evidence_state`, nhãn chỉ có ở từng dòng nhật ký. Ghép nhãn công đoạn ở giao diện là suy diễn, trái outline 5.5 và SD-13 |
 | "Ngày đóng chai" | Bỏ | Không có trong A1 và danh sách cột cho phép |
 | "Số nguồn: 3 hộ" | Giữ, đếm số dòng của `/sources` trừ dòng không truy được | Tính từ dữ liệu đã trả, không cần cột mới |
-| Bảng giải thích "Các nhãn này nghĩa là gì?" | Giữ, nhưng tên nhãn lấy từ `label_text` của API; phần giải thích viết theo `label_code` | Chữ nhãn chỉ được nằm trong view (L10 tìm 4 chữ nhãn trong cả `qr/`) |
+| Bảng giải thích "Các nhãn này nghĩa là gì?" | Giữ, nhưng tên nhãn lấy từ `label_text` của API; phần giải thích viết theo `label_code` | Chữ nhãn chỉ được nằm trong view (L10 tìm 4 chữ nhãn trong cả `apps/`, `packages/`, `tools/`) |
 | Dữ liệu mẫu | Thay bằng dữ liệu theo seed | Giao diện phải khớp lõi |
 
-*Công nghệ (tạm đề xuất, chưa chốt):* Vite + TypeScript, có thể thêm một thư viện component nhẹ (vd Preact) nếu nhóm muốn viết JSX. CSS và font đóng gói trong `qr/web/`, không dùng CDN. Ràng buộc về cấu trúc dưới đây áp dụng cho mọi lựa chọn.
+*Công nghệ (chốt 17/12, xem `plan_fe_qr.md`):* Vite + TypeScript + Preact. CSS và font đóng gói trong repo (`packages/ui/`), không dùng CDN. Ràng buộc về cấu trúc dưới đây áp dụng cho mọi lựa chọn.
 
 *Cấu trúc component: ba tầng, tầng dưới không biết tầng trên.*
 
 ```
-qr/web/src/
+packages/ui/src/
+  styles/         tokens.css (màu, cỡ chữ, khoảng cách, bo góc), base.css; font .woff2 tự đóng gói
+  components/     tầng 1: khối dựng dùng chung, không biết gì về lô hay nhãn
+                  (đặt ở gói riêng ngay từ đầu để trang quản trị ở ĐATN dùng lại, không phải dời)
+
+apps/qr-web/src/
   api/            client.ts (gọi 3 đường dẫn, đổi lỗi HTTP thành loại lỗi), mock.ts
   format/         percent.ts, date.ts (theo time_precision), location.ts (tỉnh · xã)
-  styles/         tokens.css (màu, cỡ chữ, khoảng cách, bo góc), base.css
   components/
-    ui/           tầng 1: khối dựng dùng chung, không biết gì về lô hay nhãn
     lot/          tầng 2: khối theo nghiệp vụ, ghép từ tầng 1, nhận đúng một phần dữ liệu API
   pages/          tầng 3: mỗi màn một file, gọi API và ghép tầng 2
-  mocks/          QR-80.json, QR-250.json, QR-LAC-200.json: sinh bằng qr/make_mocks.py từ A1–A3
+  mocks/          QR-80.json, QR-250.json, QR-LAC-200.json: sinh bằng tools/make_mocks.py từ A1–A3
                   trên CSDL seed, lọc qua cùng danh sách cột cho phép; không viết tay
-  main.ts         đọc mã từ /q/{mã}, chuyển giữa các màn
+  main.tsx        đọc mã từ /q/{mã}, chuyển giữa các màn
 ```
 
 | Tầng | Component | Dùng ở đâu |
 |---|---|---|
-| 1 · `ui/` | `Badge` (khung chung: màu theo `tone`, icon, chữ) | `LabelBadge`, `StateBadge`, mã QR ở đầu trang |
+| 1 · `packages/ui` | `Badge` (khung chung: màu theo `tone`, icon, chữ) | `LabelBadge`, `StateBadge`, mã QR ở đầu trang |
 | | `ProgressBar` | `StatTile`, `SourceCard` |
 | | `StatTile` (tiêu đề nhỏ, số lớn, `ProgressBar`, một dòng giải thích) | `ShareStats` |
 | | `Card`, `SectionHeader` | Mọi khối nội dung |
@@ -789,7 +813,7 @@ qr/web/src/
 | | `Notice` (hộp ghi chú: thông tin, cảnh báo) | Ghi chú ẩn tên hộ, phần không truy được |
 | | `Button`, `Skeleton` (khung chờ khi đang tải) | Màn lỗi, màn đang tải |
 | | `StateView` (icon, tiêu đề, mô tả, nút) | Mọi trạng thái lỗi |
-| 2 · `lot/` | `LabelBadge` (`Badge` với màu theo `label_code`, chữ từ `label_text`; NULL thì không hiện huy hiệu) | `TimelineRow`, `LabelLegend` |
+| 2 · `qr-web/…/lot/` | `LabelBadge` (`Badge` với màu theo `label_code`, chữ từ `label_text`; NULL thì không hiện huy hiệu) | `TimelineRow`, `LabelLegend` |
 | | `StateBadge` (`trace_state`, `cycle_state`, `chain_evidence_state`) | `ProductHeader`, `SourceCard`, `ChainStateCard` |
 | | `ProductHeader` (tên, quy cách, mã QR, `StateBadge` truy được) | Cả ba màn |
 | | `ShareStats` (4 `StatTile`: truy được, đủ bằng chứng, đã xác minh, chưa xác định) | Màn tóm tắt |
@@ -802,22 +826,22 @@ qr/web/src/
 | | `TimelineRow` (một dòng; tự chọn cách hiện theo `kind`), `TimelineGroup` (nhóm theo ngày), `TimelineList` | Màn nhật ký |
 | | `PrivateCountRow`, `ObservationRow` (dòng đếm, không có từng bản ghi) | Trong `TimelineList` |
 | | `LabelLegend` | Màn tóm tắt, màn nhật ký |
-| 3 · `pages/` | `SummaryPage`, `SourcesPage`, `TimelinePage` | |
+| 3 · `qr-web/…/pages/` | `SummaryPage`, `SourcesPage`, `TimelinePage` | |
 | | `ErrorPage` (`StateView` với 4 nội dung: mã sai, không tìm thấy, hệ thống bận, mất kết nối), `LoadingPage` | |
 
 *Luật viết component:*
-- Mỗi component một file. Tầng 1 không nhận kiểu dữ liệu của API, chỉ nhận giá trị hiển thị (`tone`, `text`, `value`…). Tầng 2 nhận đúng kiểu từ `qr/shared/schemas.ts` (một dòng nguồn, một dòng nhật ký…).
+- Mỗi component một file. Tầng 1 không nhận kiểu dữ liệu của API, chỉ nhận giá trị hiển thị (`tone`, `text`, `value`…). Tầng 2 nhận đúng kiểu từ `packages/contracts/src/schemas.ts` (một dòng nguồn, một dòng nhật ký…).
 - Chỉ tầng 3 gọi `api/`. Component tầng 1, 2 không gọi mạng, nên xem được riêng với dữ liệu mẫu.
 - Màu và cỡ chữ chỉ lấy từ `tokens.css`, không viết mã màu trong component. Màu của 4 nhãn đặt một chỗ, ánh xạ theo `label_code`.
-- Không viết cứng 4 chữ nhãn ở bất kỳ đâu trong `qr/web/` (L10 kiểm).
+- Không viết cứng 4 chữ nhãn ở bất kỳ đâu trong `apps/qr-web/` (L10 kiểm).
 - **Chế độ dữ liệu mẫu:** `?mock=1` đọc `mocks/*.json` thay cho API. Nhờ vậy giao diện làm song song với Việc 5–6 mà không chờ backend. Khi có API chỉ cần bỏ tham số này. W-QR1 so dữ liệu mẫu với phản hồi API thật: phải trùng mọi trường.
 - Thiết kế cho điện thoại trước (chiều rộng 390 px), sau đó mới mở rộng cho máy tính, theo hai bản trên Stitch.
 
-**Kiểm thử** (`qr/test_api.py`):
+**Kiểm thử** (`tests/api/test_api.py`):
 
 | Mã | Ca | Mong đợi |
 |---|---|---|
-| W-QR1 | A1–A3 cho QR-80, QR-250, QR-LAC-200 | `200`, số liệu trùng với view; trùng mọi trường với `qr/web/src/mocks/<mã>.json` |
+| W-QR1 | A1–A3 cho QR-80, QR-250, QR-LAC-200 | `200`, số liệu trùng với view; trùng mọi trường với `apps/qr-web/src/mocks/<mã>.json` |
 | W-QR2 | `qr-80!` | `400` |
 | W-QR3 | `QR-KHONGCO` | `404` |
 | W-QR4 | Dừng dịch vụ PostgreSQL, hoặc cấu hình sai mật khẩu | `503` |
@@ -961,7 +985,7 @@ Ghi vào mục 8 của `D1_D2_schema_design.md`.
 - `Project_Scope_Decision.txt`: thêm ghi chú có ngày dưới SD-13 (tên view, phủ cả sự kiện lô, `not_required` xếp như `complete`, chữ nhãn đổi thành "Thiếu bằng chứng" ngày 15/12) và dưới SD-14 (tên view). Không sửa nội dung quyết định. **Chưa thêm SD-19** (P1 hoãn sang ĐATN).
 - `plan.md` dòng 82: đổi tên view.
 - Sơ đồ lớp: chạy lại `gen_diagram.py` để sinh `class_diagram.mmd` (bản đối chiếu với `schema.sql`), rồi **cập nhật tay** `class_diagram.svg` theo bản đó: thêm bảng `evidence_link_retraction`, cột `valid_from` của `evidence_requirement`, cột `recorded_by`, `recorded_at` của `material_crop_rule`; phần của Việc 8: bảng `activity_retraction`, `yield_rule`, cột `closed_by`, `closed_recorded_at` của `cultivation_cycle`, `max_yield_kg_per_m2` của `crop_profile`, `unit_size`, `unit_size_unit` của `lot_revision`; đổi giá trị `aggregation` thành `commingling` (svg đang có 1 chỗ). Rà lại để svg khớp với `.mmd`.
-- `README.md`: giới thiệu `queries_<hệ>.sql`, thư mục `qr/` (gồm `qr/web/`, chế độ `?mock=1`) và lệnh chạy trang.
+- `README.md`: giới thiệu `queries_<hệ>.sql`, bố cục `apps/`, `packages/`, `tools/` (chế độ `?mock=1` của `apps/qr-web/`) và lệnh chạy trang.
 
 ## B. Quyết định đã chốt
 
@@ -981,7 +1005,7 @@ Nhóm duyệt bằng cách ký vào file.
 | Q10 | Khóa `agent.role` khi agent đã xác minh; luật cách ly giả định phải được nói ra trên trang (khi P1 được duyệt) | Việc 1, Việc 4 |
 | Q11 | Đổi loại sự kiện gộp `aggregation` → `commingling`, loại lô `aggregated` → `commingled`; ánh xạ EPCIS theo từng loại (15/12) | Việc 0 |
 | Q12 | Chữ hiển thị dùng "bằng chứng" (15/12) | Việc 1 |
-| Q13 | Giao diện viết tay, Stitch chỉ là tham chiếu bố cục; component ba tầng; dữ liệu mẫu sinh từ view (15/12). Công nghệ frontend: tạm đề xuất, chưa chốt | Việc 6 |
+| Q13 | Giao diện viết tay, Stitch chỉ là tham chiếu bố cục; component ba tầng; dữ liệu mẫu sinh từ view (15/12). Công nghệ frontend: chốt Vite + TypeScript + Preact (17/12) | Việc 6 |
 | Q14 | Sửa thiết kế sau đánh giá 15/12 (Việc 8A–8K), làm trước Việc 5. Câu trung tính về bất thường trên trang QR là mặc định, **cần trao đổi** với nhóm | Việc 8 |
 | Q15 | Chia ba mốc (15/12): trước 19/12 chỉ Việc 1 (nếu kịp) và Việc 0 (không bắt buộc); trước demo là giao diện tạm chạy dữ liệu mẫu (ảnh chụp từ view, không cần server) và xử lý ngày trong dữ liệu mẫu; còn lại, kể cả sửa seed 995 kg, sang ĐATN. Ghi chú dưới SD-14 | Phần 1 |
 

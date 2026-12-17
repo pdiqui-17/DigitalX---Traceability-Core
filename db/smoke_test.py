@@ -589,10 +589,11 @@ def literals(path):
         out += STR_RE.findall(re.sub(r"(--|//).*$", "", line))
     return out
 scan = [HERE / "gen_views.py", HERE / "schema.sql"]
-qr = ROOT / "qr"
-if qr.exists():
-    scan += [p for p in qr.rglob("*") if p.suffix in (".py", ".sql", ".js", ".ts", ".tsx", ".jsx")
-             and not {"node_modules", "dist", "build"} & set(p.parts) and "mocks" not in p.relative_to(qr).parts]
+for top in ("apps", "packages", "tools"):  # bố cục monorepo, plan v0.5.2 Việc 6
+    d = ROOT / top
+    if d.exists():
+        scan += [p for p in d.rglob("*") if p.suffix in (".py", ".sql", ".js", ".ts", ".tsx", ".jsx")
+                 and not {"node_modules", "dist", "build", "mocks"} & set(p.relative_to(d).parts)]
 hits = {t: [(p.name, lit) for p in scan for lit in literals(p) if t in lit] for t in LABEL_TEXTS}
 gen = (HERE / f"views_{'postgres' if PG else 'sqlite'}.sql").read_text(encoding="utf-8")
 view_start = gen.index("CREATE VIEW v_record_display_state")

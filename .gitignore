@@ -5,3 +5,5 @@ __pycache__/
 .DS_Store
 docs/_tham_khao/
 .env
+node_modules/
+dist/
