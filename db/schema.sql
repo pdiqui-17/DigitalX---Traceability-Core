@@ -91,7 +91,7 @@ CREATE TABLE activity_type (
 CREATE TABLE evidence_requirement (
   requirement_id   TEXT PRIMARY KEY,
   activity_type_id TEXT REFERENCES activity_type(activity_type_id),
-  lot_event_type   TEXT CHECK (lot_event_type IN ('aggregation','transformation','packaging','purchase','transport')),
+  lot_event_type   TEXT CHECK (lot_event_type IN ('commingling','transformation','packaging','purchase','transport')),
   evidence_kind    TEXT NOT NULL CHECK (evidence_kind IN ('photo','document','sensor','lab_report','signature','weighing_slip')),
   min_count        INTEGER NOT NULL DEFAULT 1 CHECK (min_count >= 1),
   rule_source      TEXT,
@@ -262,7 +262,7 @@ CREATE TABLE observation (                                -- [APPEND-ONLY]
 CREATE TABLE lot (                                        -- [APPEND-ONLY]
   lot_id              TEXT PRIMARY KEY,
   public_code         TEXT NOT NULL UNIQUE,
-  lot_type            TEXT NOT NULL CHECK (lot_type IN ('harvest','aggregated','processed','packaged')),
+  lot_type            TEXT NOT NULL CHECK (lot_type IN ('harvest','commingled','processed','packaged')),
   harvest_activity_id TEXT UNIQUE REFERENCES activity(activity_id),   -- một hoạt động thu hoạch sinh tối đa một lô
   created_by          TEXT NOT NULL REFERENCES agent(agent_id),
   created_at          TIMESTAMP NOT NULL,
@@ -288,9 +288,12 @@ CREATE TABLE lot_revision (                               -- [APPEND-ONLY]
   CHECK (revision_no = 1 OR reason IS NOT NULL)
 );
 
+-- event_type (v0.5.2, Việc 0): trộn hạt nhiều lô thành một lô là 'commingling' (lô ra 'commingled'), không phải
+-- 'aggregation'. Theo GS1 EPCIS, AggregationEvent là xếp đơn vị con vào đơn vị cha mà con vẫn giữ mã (chai vào thùng);
+-- trộn hạt không tách lại được là TransformationEvent. Tên 'aggregation' để dành cho nghĩa đó khi có nghiệp vụ đóng thùng.
 CREATE TABLE lot_event (                                  -- [APPEND-ONLY]
   event_id        TEXT PRIMARY KEY,
-  event_type      TEXT NOT NULL CHECK (event_type IN ('aggregation','transformation','packaging','purchase','transport')),
+  event_type      TEXT NOT NULL CHECK (event_type IN ('commingling','transformation','packaging','purchase','transport')),
   output_lot_id   TEXT UNIQUE REFERENCES lot(lot_id),     -- mỗi lô được tạo bởi tối đa một sự kiện
   subject_lot_id  TEXT REFERENCES lot(lot_id),
   occurred_at     TIMESTAMP NOT NULL,
@@ -302,7 +305,7 @@ CREATE TABLE lot_event (                                  -- [APPEND-ONLY]
   source_channel  TEXT NOT NULL DEFAULT 'app' CHECK (source_channel IN ('app','import','iot_gateway','admin','mock')),
   external_ref    TEXT,                                   -- mã bản ghi ở hệ thống nguồn (mapping dữ liệu hiện có)
   CHECK (source_channel <> 'import' OR external_ref IS NOT NULL),
-  CHECK ((event_type IN ('aggregation','transformation','packaging')) = (output_lot_id IS NOT NULL)),
+  CHECK ((event_type IN ('commingling','transformation','packaging')) = (output_lot_id IS NOT NULL)),
   CHECK ((event_type IN ('purchase','transport')) = (subject_lot_id IS NOT NULL))
 );
 CREATE INDEX ix_lot_event_subject ON lot_event(subject_lot_id);

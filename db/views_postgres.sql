@@ -138,7 +138,7 @@ WHERE l.lot_type <> 'harvest' AND NOT EXISTS (SELECT 1 FROM lot_event e WHERE e.
 UNION ALL
 SELECT 'event_without_inputs', e.event_id, 'Sự kiện gộp/chế biến/đóng gói không có đầu vào'
 FROM lot_event e
-WHERE e.event_type IN ('aggregation','transformation','packaging')
+WHERE e.event_type IN ('commingling','transformation','packaging')
   AND NOT EXISTS (SELECT 1 FROM lot_input li WHERE li.event_id = e.event_id)
 UNION ALL
 SELECT 'milestone_with_inputs', e.event_id, 'Mốc thu mua/vận chuyển không được có đầu vào'
@@ -148,7 +148,7 @@ WHERE e.event_type IN ('purchase','transport')
 UNION ALL
 SELECT 'lot_type_mismatch', e.event_id, 'Loại lô đầu ra không khớp loại sự kiện (dữ liệu nạp trước khi có trigger)'
 FROM lot_event e JOIN lot l ON l.lot_id = e.output_lot_id
-WHERE l.lot_type <> CASE e.event_type WHEN 'aggregation' THEN 'aggregated' WHEN 'transformation' THEN 'processed'
+WHERE l.lot_type <> CASE e.event_type WHEN 'commingling' THEN 'commingled' WHEN 'transformation' THEN 'processed'
                                       WHEN 'packaging' THEN 'packaged' END
 UNION ALL
 SELECT 'harvest_without_lot', a.activity_id, 'Hoạt động thu hoạch chưa sinh lô'

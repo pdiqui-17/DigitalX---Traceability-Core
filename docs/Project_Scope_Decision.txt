@@ -250,6 +250,9 @@ C. THIẾT KẾ
     Phân biệt khi trình bày: hoạt động canh tác mở rộng tự do bằng dữ liệu
     (activity_type.code là chữ tự do); chỉ loại lô/sự kiện lô là cố định.
   Ảnh hưởng tới: D1_D2_schema_design.md mục giới hạn
+  Ghi chú 17/12/2026 (v0.5.2, không đổi quyết định): đổi tên mã aggregation →
+    commingling, aggregated → commingled cho đúng nghĩa GS1 EPCIS (trộn hạt là
+    TransformationEvent). Danh mục vẫn cố định 5 loại sự kiện, 4 loại lô.
 
 [SD-12] Trang QR hiển thị "bị từ chối"                          ĐÃ CHỐT
   Quyết định

@@ -101,7 +101,7 @@ CREATE TRIGGER trg_lot_event_output_type BEFORE INSERT ON lot_event
 WHEN NEW.output_lot_id IS NOT NULL
 BEGIN
   SELECT RAISE(ABORT, 'lot_event: loại lô đầu ra không khớp loại sự kiện')
-  WHERE (SELECT lot_type FROM lot WHERE lot_id = NEW.output_lot_id) IS NOT CASE NEW.event_type WHEN 'aggregation' THEN 'aggregated' WHEN 'transformation' THEN 'processed' WHEN 'packaging' THEN 'packaged' END;
+  WHERE (SELECT lot_type FROM lot WHERE lot_id = NEW.output_lot_id) IS NOT CASE NEW.event_type WHEN 'commingling' THEN 'commingled' WHEN 'transformation' THEN 'processed' WHEN 'packaging' THEN 'packaged' END;
 END;
 
 -- T3 · Cạnh lô: không cho mốc; không tạo vòng; không thêm đầu vào khi lô ra đã được dùng tiếp hoặc kết luận hiệu lực là 'verified'.

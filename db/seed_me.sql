@@ -62,7 +62,7 @@ INSERT INTO activity_type VALUES ('at_me_th',   'st_me_th', 'HARVEST',     'Thu 
 INSERT INTO evidence_requirement VALUES ('er_me_bt1_photo',  'at_me_bt1',  NULL,          'photo',         1, 'Giả định nhóm', 1);
 INSERT INTO evidence_requirement VALUES ('er_me_phun_photo', 'at_me_phun', NULL,          'photo',         1, 'Giả định nhóm', 1);
 INSERT INTO evidence_requirement VALUES ('er_me_th_weigh',   'at_me_th',   NULL,          'weighing_slip', 1, 'Giả định nhóm', 1);
-INSERT INTO evidence_requirement VALUES ('er_gop_weigh',     NULL,         'aggregation', 'weighing_slip', 1, 'Giả định nhóm', 1);
+INSERT INTO evidence_requirement VALUES ('er_gop_weigh',     NULL,         'commingling', 'weighing_slip', 1, 'Giả định nhóm', 1);
 
 -- Vật tư
 INSERT INTO input_material VALUES ('m_ure', 'fertilizer', 'Urê Hà Bắc',  'N',           NULL,    'kg');
@@ -178,10 +178,10 @@ INSERT INTO lot_revision      VALUES ('lot_hc_r1', 'lot_hc', 1, 'Hạt mè thu h
 -- =====================================================================
 
 -- Lô gộp RAW-01 (1000 kg từ 3 hộ)
-INSERT INTO lot          VALUES ('lot_raw', 'RAW-01', 'aggregated', NULL, 'u_fns', '2027-02-12T09:00:00', 'app', NULL);
+INSERT INTO lot          VALUES ('lot_raw', 'RAW-01', 'commingled', NULL, 'u_fns', '2027-02-12T09:00:00', 'app', NULL);
 INSERT INTO lot_revision VALUES ('lot_raw_r1', 'lot_raw', 1, 'Hạt mè thô', 1000, 'kg', NULL, NULL, 'u_fns', '2027-02-12T09:00:00', NULL);
 
-INSERT INTO lot_event VALUES ('ev_gop', 'aggregation', 'lot_raw', NULL, '2027-02-12T09:00:00', 'minute', 'fac_tm', 'u_fns', 'u_fns', '2027-02-12T09:00:00', 'app', NULL);
+INSERT INTO lot_event VALUES ('ev_gop', 'commingling', 'lot_raw', NULL, '2027-02-12T09:00:00', 'minute', 'fac_tm', 'u_fns', 'u_fns', '2027-02-12T09:00:00', 'app', NULL);
 INSERT INTO lot_input VALUES ('ev_gop', 'lot_ha', 400, 'kg', 'u_fns', '2027-02-12T09:00:00');
 INSERT INTO lot_input VALUES ('ev_gop', 'lot_hb', 350, 'kg', 'u_fns', '2027-02-12T09:00:00');
 INSERT INTO lot_input VALUES ('ev_gop', 'lot_hc', 250, 'kg', 'u_fns', '2027-02-12T09:00:00');

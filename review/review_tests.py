@@ -68,7 +68,7 @@ def base_fixture(n_farms=3, extra_plots=False, open_cycles=(), er1_min=1, multi_
     f.ins("evidence_requirement", "er1", "at_bt", None, "photo", er1_min, None, 0)
     f.ins("evidence_requirement", "er2", "at_ph", None, "photo", 1, None, 0)
     f.ins("evidence_requirement", "er3", "at_th", None, "weighing_slip", 1, None, 0)
-    f.ins("evidence_requirement", "er4", None, "aggregation", "weighing_slip", 1, None, 0)
+    f.ins("evidence_requirement", "er4", None, "commingling", "weighing_slip", 1, None, 0)
     f.ins("evidence_requirement", "er5", None, "transformation", "photo", 1, None, 0)
     f.ins("input_material", "m_ure", "fertilizer", "Urê", None, None, "kg")
     f.ins("season", "ss", "u_fns", "ĐX", "SESAME", "2026-11-01", "2027-03-31", "u_fns", T)
@@ -112,8 +112,8 @@ def base_fixture(n_farms=3, extra_plots=False, open_cycles=(), er1_min=1, multi_
         r = act(f"th{i}", f"c{i}", "at_th", f"u{i}", "2027-02-10"); evid("weighing_slip", "activity_revision_id", r)
         lot(f"h{i}", "harvest", kgs[i - 1], "kg", harvest=f"th{i}")
     if n_farms == 3:
-        lot("raw", "aggregated", 1000, "kg")
-        event("e_gop", "aggregation", "raw", None, "2027-02-12", [("h1", 400, "kg"), ("h2", 350, "kg"), ("h3", 250, "kg")])
+        lot("raw", "commingled", 1000, "kg")
+        event("e_gop", "commingling", "raw", None, "2027-02-12", [("h1", 400, "kg"), ("h2", 350, "kg"), ("h3", 250, "kg")])
         evid("weighing_slip", "lot_event_id", "e_gop")
         lot("proc", "processed", 400, "l")
         event("e_ep", "transformation", "proc", None, "2027-02-20", [("raw", 1000, "kg")])
@@ -159,7 +159,7 @@ def run_sqlite():
     f.event("e_vc", "transport", None, "raw", "2027-02-13")
     f.lot("y", "processed", 240, "l"); f.event("e_y", "transformation", "y", None, "2027-02-21", [("raw", 600, "kg")]); f.evid("photo", "lot_event_id", "e_y")
     f.lot("z", "processed", 160, "l"); f.event("e_z", "transformation", "z", None, "2027-02-21", [("raw", 400, "kg")]); f.evid("photo", "lot_event_id", "e_z")
-    f.lot("w", "aggregated", 300, "l"); f.event("e_w", "aggregation", "w", None, "2027-02-23", [("y", 200, "l"), ("z", 100, "l")])
+    f.lot("w", "commingled", 300, "l"); f.event("e_w", "commingling", "w", None, "2027-02-23", [("y", 200, "l"), ("z", 100, "l")])
     f.evid("weighing_slip", "lot_event_id", "e_w")
     db = SQLiteDB(f)
     src = {r[0]: num(r[1]) for r in db.x("SELECT source_lot_id, share FROM v_lot_sources WHERE root_lot_id='w'")}
@@ -177,9 +177,9 @@ def run_sqlite():
     print("\nB · Lô có sự kiện tạo ra nhưng sự kiện chưa có lot_input")
     f = base_fixture()
     f.lot("b500", "packaged", 100, "unit"); f.event("e_b500", "packaging", "b500", None, "2027-02-25")   # quên ghi đầu vào
-    f.lot("mix", "aggregated", 500, "kg"); f.lot("ghost", "aggregated", 200, "kg")
-    f.event("e_ghost", "aggregation", "ghost", None, "2027-02-11")                                          # ghost: sự kiện không đầu vào
-    f.event("e_mix", "aggregation", "mix", None, "2027-02-12", [("h1", 300, "kg"), ("ghost", 200, "kg")])
+    f.lot("mix", "commingled", 500, "kg"); f.lot("ghost", "commingled", 200, "kg")
+    f.event("e_ghost", "commingling", "ghost", None, "2027-02-11")                                          # ghost: sự kiện không đầu vào
+    f.event("e_mix", "commingling", "mix", None, "2027-02-12", [("h1", 300, "kg"), ("ghost", 200, "kg")])
     f.evid("weighing_slip", "lot_event_id", "e_mix"); f.evid("weighing_slip", "lot_event_id", "e_ghost")
     db = SQLiteDB(f)
     r = db.one("SELECT trace_state, traced_share, untraceable_share, n_harvest_sources FROM v_lot_status WHERE lot_id='b500'")
@@ -193,7 +193,7 @@ def run_sqlite():
     print("\nC · Sự kiện gộp ghi đầu ra là một lô THU HOẠCH (loại lô không khớp loại sự kiện)")
     f = base_fixture()
     db = SQLiteDB(base_fixture())   # v0.5: trigger chặn ngay khi ghi → thử chèn sau khi dựng dữ liệu
-    ok, err = db.ok("INSERT INTO lot_event VALUES ('e_bad','aggregation','h1',NULL,'2027-02-11','day','fac','u_fns','u_fns','%s','app',NULL)" % T)
+    ok, err = db.ok("INSERT INTO lot_event VALUES ('e_bad','commingling','h1',NULL,'2027-02-11','day','fac','u_fns','u_fns','%s','app',NULL)" % T)
     if ok:
         db.ok("INSERT INTO lot_input VALUES ('e_bad','h2',50,'kg','u_fns','%s')" % T)
     r = db.one("SELECT traced_share, n_harvest_sources, trace_state FROM v_lot_status WHERE lot_id='h1'")
@@ -301,7 +301,7 @@ def run_sqlite():
     f.ins("cultivation_cycle", "cna", "p1b", "cp", None, "ss", "2026-11-15", None, "u_fns", T)   # không có anchor
     f.act("thna", "cna", "at_th", "u1", "2027-02-10"); f.evid("weighing_slip", "activity_revision_id", "thna_r1")
     f.lot("hna", "harvest", 10, "kg", harvest="thna")
-    f.lot("orph", "aggregated", 10, "kg")
+    f.lot("orph", "commingled", 10, "kg")
     db = SQLiteDB(f)
     r = db.one("SELECT trace_state, traced_share, chain_evidence_state, n_chain_events FROM v_lot_status WHERE lot_id='h1'")
     report("H1", r == ("fully_traced", 1.0, "no_post_harvest_events", 0), "quét QR lô thu hoạch trực tiếp", str(r))
@@ -311,7 +311,7 @@ def run_sqlite():
     report("H2", num(r[3]) == 1.0, "lô từ chu kỳ chưa có anchor: v_lot_status không phân biệt 'undetermined' với 'incomplete'",
            f"hna {r} (cycle_state={cs}) vs h3 (thiếu bón thúc) complete_share={num(r1[0])} — cùng 0, không có cột undetermined_share")
     r = db.one("SELECT trace_state, untraceable_share, chain_evidence_state FROM v_lot_status WHERE lot_id='orph'")
-    report("H3", r[2] != "no_post_harvest_events", "lô mồ côi (aggregated, không có sự kiện) có chain_evidence_state hợp lý", str(r))
+    report("H3", r[2] != "no_post_harvest_events", "lô mồ côi (commingled, không có sự kiện) có chain_evidence_state hợp lý", str(r))
     f = base_fixture(); f.event("e_vc", "transport", None, "raw", "2027-02-13"); f.event("e_mua", "purchase", None, "h1", "2027-02-11")
     db = SQLiteDB(f)
     r = db.x("SELECT event_id, evidence_completeness FROM v_lot_chain_events WHERE root_lot_id='b80' AND event_type IN ('transport','purchase')")
@@ -419,7 +419,7 @@ def run_new_v05():
     report("RV5", ok, "đóng nhầm ngày thì không có cách sửa có lý do (không có bảng lịch sử đóng)", f"ok={ok} {err}")
     # RV6: QA từ chối sự kiện gộp vì thiếu một phiếu đầu vào → không thể bổ sung đầu vào
     f = base_fixture()
-    f.lot("raw2", "aggregated", 20, "kg"); f.event("e_g2", "aggregation", "raw2", None, "2027-02-12", [("h1", 10, "kg")])
+    f.lot("raw2", "commingled", 20, "kg"); f.event("e_g2", "commingling", "raw2", None, "2027-02-12", [("h1", 10, "kg")])
     f.evid("weighing_slip", "lot_event_id", "e_g2")
     f.ins("verification", "vrej", None, None, "e_g2", "u_qa", "rejected", "document_review", "thiếu lô hộ 2", None, None, T, T)
     db = SQLiteDB(f)
@@ -553,8 +553,8 @@ def run_perf(n_farms=200, n_lots=2000):
     # các tầng: gộp 10 hộ → 1 lô RAW; ép → PROC; đóng 2 loại chai; cho tới đủ n_lots
     raws = []
     for g in range(0, n_farms, 10):
-        e += 1; lid = f"raw{e}"; f.lot(lid, "aggregated", 1000, "kg")
-        f.event(f"eg{e}", "aggregation", lid, None, "2027-02-12", [(h, 100, "kg") for h in lots[g:g + 10]])
+        e += 1; lid = f"raw{e}"; f.lot(lid, "commingled", 1000, "kg")
+        f.event(f"eg{e}", "commingling", lid, None, "2027-02-12", [(h, 100, "kg") for h in lots[g:g + 10]])
         f.evid("weighing_slip", "lot_event_id", f"eg{e}"); raws.append(lid); made += 1
     procs = []
     j = 0

@@ -32,7 +32,7 @@ APPEND_ONLY = {
     "material_crop_rule": [(["material_id", "crop_code"], None)],
 }
 REVISIONED = {"activity_revision": "activity_id", "lot_revision": "lot_id", "cycle_anchor": "cycle_id"}
-OUTPUT_TYPE = "CASE NEW.event_type WHEN 'aggregation' THEN 'aggregated' WHEN 'transformation' THEN 'processed' WHEN 'packaging' THEN 'packaged' END"
+OUTPUT_TYPE = "CASE NEW.event_type WHEN 'commingling' THEN 'commingled' WHEN 'transformation' THEN 'processed' WHEN 'packaging' THEN 'packaged' END"
 
 # ============================== SQLite ==============================
 L = ["-- Trigger cho SQLite (nạp sau schema.sql) — v0.5.2. SINH TỰ ĐỘNG bởi gen_triggers.py, đừng sửa tay.", "",

@@ -132,7 +132,7 @@ CREATE TRIGGER trg_farm_guard BEFORE UPDATE OR DELETE ON farm FOR EACH ROW EXECU
 CREATE FUNCTION f_lot_event_output_type() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF NEW.output_lot_id IS NOT NULL AND (SELECT lot_type FROM lot WHERE lot_id = NEW.output_lot_id) IS DISTINCT FROM
-     (CASE NEW.event_type WHEN 'aggregation' THEN 'aggregated' WHEN 'transformation' THEN 'processed' WHEN 'packaging' THEN 'packaged' END) THEN
+     (CASE NEW.event_type WHEN 'commingling' THEN 'commingled' WHEN 'transformation' THEN 'processed' WHEN 'packaging' THEN 'packaged' END) THEN
     RAISE EXCEPTION 'lot_event: loại lô đầu ra không khớp loại sự kiện';
   END IF;
   RETURN NEW;

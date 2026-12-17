@@ -36,7 +36,7 @@ D · Vượt append-only bằng INSERT OR REPLACE (SQLite, recursive_triggers m�
 
 E · closed_at: cột duy nhất được UPDATE, không có lịch sử
   [OK       ] E1: hộ 3 thiếu bón thúc; thử đóng chu kỳ 01/12 (trước ngày thu hoạch 10/02), rồi đóng hợp lệ 10/02
-              → đóng 01/12: ok=False (cultivation_cycle: closed_at trước ngày hoạt động cuối của chu kỳ); trước ('complete', 0, 1), complete_share=1.0 → sau khi đóng 10/02 (ok=True): ('incomplete', 1, 0), complete_share=0.75
+              → đóng 01/12: ok=False (cultivation_cycle: closed_at trước ngày hoạt động cuối của chu kỳ); trước ('incomplete', 1, 0), complete_share=0.75 → sau khi đóng 10/02 (ok=True): ('incomplete', 1, 0), complete_share=0.75
   [OK       ] E2: mở lại chu kỳ đã đóng (closed_at → NULL) không cần lý do
               → UPDATE ok=False
   [OK       ] E3: UPDATE closed_at kèm started_at bị chặn
@@ -71,7 +71,7 @@ H · Trường hợp biên của v_lot_status
               → ('fully_traced', 1.0, 'no_post_harvest_events', 0)
   [OK       ] H2: lô từ chu kỳ chưa có anchor: v_lot_status không phân biệt 'undetermined' với 'incomplete'
               → hna ('fully_traced', 1.0, 0, 1.0) (cycle_state=undetermined) vs h3 (thiếu bón thúc) complete_share=0.0 — cùng 0, không có cột undetermined_share
-  [OK       ] H3: lô mồ côi (aggregated, không có sự kiện) có chain_evidence_state hợp lý
+  [OK       ] H3: lô mồ côi (commingled, không có sự kiện) có chain_evidence_state hợp lý
               → ('untraceable', 1.0, 'no_source_event')
   [OK       ] H4: mốc thu mua/vận chuyển 0 minh chứng vẫn 'complete' (không có yêu cầu ⇒ complete)
               → [('e_mua', 'not_required'), ('e_vc', 'not_required')]; không phân biệt 'không yêu cầu' với 'đủ'

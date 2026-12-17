@@ -80,7 +80,7 @@ ins("activity_type", "at_th", "st_th", "HARVEST", "Thu hoạch", "mandatory", 80
 ins("evidence_requirement", "er1", "at_bt", None, "photo", 1, "giả định nhóm", 1)
 ins("evidence_requirement", "er2", "at_phun", None, "photo", 1, "giả định nhóm", 1)
 ins("evidence_requirement", "er3", "at_th", None, "weighing_slip", 1, "giả định nhóm", 1)
-ins("evidence_requirement", "er4", None, "aggregation", "weighing_slip", 1, "giả định nhóm", 1)
+ins("evidence_requirement", "er4", None, "commingling", "weighing_slip", 1, "giả định nhóm", 1)
 # dùng ở N17 — v0.5.1: cấu hình phải có trước khi crop profile có chu kỳ (RV1/RV2)
 ins("activity_type", "at_bt2", "st_cs", "TOP_DRESS_2", "Bón thúc 2", "optional", None, 0, 0, 0, None, "detail", "mock", 1)
 ins("evidence_requirement", "er_j", "at_bt2", None, "photo", 2, "mock", 1)
@@ -150,8 +150,8 @@ def new_lot(lid, code, ltype, name, qty, unit, pack=None):
 def event(eid, etype, out, subj, when, prec, fac, by="u_fns"):
     ins("lot_event", eid, etype, out, subj, when, prec, fac, by, by, T, "app", None)
 
-new_lot("raw", "RAW-01", "aggregated", "Hạt mè", 1000, "kg")
-event("e_gop", "aggregation", "raw", None, "2027-02-12T09:00:00", "minute", "fac_tm")
+new_lot("raw", "RAW-01", "commingled", "Hạt mè", 1000, "kg")
+event("e_gop", "commingling", "raw", None, "2027-02-12T09:00:00", "minute", "fac_tm")
 for k, kg in [("a", 400), ("b", 350), ("c", 250)]:
     ins("lot_input", "e_gop", f"h{k}", kg, "kg")
 evidence("weighing_slip", "lot_event_id", "e_gop")
@@ -296,9 +296,9 @@ check("V11", "chu kỳ đang mở được đóng một lần", db.run("SELECT c
 print("\nR · Hồi quy các lỗi bên đánh giá đã tái hiện")
 blocked("R0", "khóa ngoại được kiểm (hoạt động trỏ chu kỳ không tồn tại)",
         f"INSERT INTO activity VALUES ('x0','khong_co','at_bt','u_a',{q(T)},'app',NULL)", "fk")
-new_lot("h1x", "P1", "aggregated", "Hạt mè không rõ nguồn", 200, "kg")      # lô không có nguồn
-new_lot("r1x", "R1", "aggregated", "Hạt mè", 500, "kg")
-event("e_r1", "aggregation", "r1x", None, "2027-02-14", "day", None)
+new_lot("h1x", "P1", "commingled", "Hạt mè không rõ nguồn", 200, "kg")      # lô không có nguồn
+new_lot("r1x", "R1", "commingled", "Hạt mè", 500, "kg")
+event("e_r1", "commingling", "r1x", None, "2027-02-14", "day", None)
 ins("lot_input", "e_r1", "ha", 300, "kg"); ins("lot_input", "e_r1", "h1x", 200, "kg")
 s1 = sorted((r[0], num(r[1]), r[2]) for r in db.run(
     "SELECT l.public_code, s.share, s.source_status FROM v_lot_sources s JOIN lot l ON l.lot_id = s.source_lot_id WHERE s.root_lot_id = 'r1x'"))
@@ -326,7 +326,7 @@ check("R5b", "kiểm tra lại có ghi rõ thay thế: kết luận hiệu lực
 blocked("D1", "hai lô cùng một hoạt động thu hoạch", f"INSERT INTO lot VALUES ('hx','H-X','harvest','th_a','u_fns',{q(T)},'app',NULL)", "unique")
 blocked("D2", "lô thu hoạch trỏ vào hoạt động không phải thu hoạch", f"INSERT INTO lot VALUES ('hy','H-Y','harvest','bt_a','u_fns',{q(T)},'app',NULL)", "produces_lot")
 blocked("D3", "hai sự kiện cùng tạo ra một lô",
-        f"INSERT INTO lot_event VALUES ('e_dup','aggregation','raw',NULL,{q(T)},'day',NULL,'u_fns','u_fns',{q(T)},'app',NULL)", "unique")
+        f"INSERT INTO lot_event VALUES ('e_dup','commingling','raw',NULL,{q(T)},'day',NULL,'u_fns','u_fns',{q(T)},'app',NULL)", "unique")
 
 print("\nC · Ràng buộc và trigger")
 blocked("C1", "UPDATE bản ghi hoạt động (chỉ ghi thêm)", "UPDATE activity_revision SET reason = 'x' WHERE revision_id = 'bt_a_r1'", "append-only")
@@ -367,14 +367,14 @@ PG = DIALECT != "sqlite"
 new_lot("bx", "QR-X", "packaged", "Dầu mè", 100, "unit"); event("e_bx", "packaging", "bx", None, "2027-02-25", "day", "fac_nm")
 r = db.run("SELECT trace_state, untraceable_share, traced_share FROM v_lot_status WHERE lot_id = 'bx'")[0]
 check("N1", "đóng gói chưa ghi đầu vào → 'untraceable' (trước: fully_traced)", (r[0], num(r[1]), num(r[2])) == ("untraceable", 1.0, 0.0), str(r))
-new_lot("ghost", "G-1", "aggregated", "Hạt mè", 200, "kg"); event("e_ghost", "aggregation", "ghost", None, "2027-02-11", "day", "fac_tm")
-new_lot("mix", "MIX-1", "aggregated", "Hạt mè", 500, "kg"); event("e_mix", "aggregation", "mix", None, "2027-02-12", "day", "fac_tm")
+new_lot("ghost", "G-1", "commingled", "Hạt mè", 200, "kg"); event("e_ghost", "commingling", "ghost", None, "2027-02-11", "day", "fac_tm")
+new_lot("mix", "MIX-1", "commingled", "Hạt mè", 500, "kg"); event("e_mix", "commingling", "mix", None, "2027-02-12", "day", "fac_tm")
 ins("lot_input", "e_mix", "ha", 300, "kg"); ins("lot_input", "e_mix", "ghost", 200, "kg")
 r = db.run("SELECT trace_state, untraceable_share FROM v_lot_status WHERE lot_id = 'mix'")[0]
 check("N2", "40% từ lô có sự kiện rỗng → hiện 40% không truy được", (r[0], num(r[1])) == ("partially_untraceable", 0.4), str(r))
 # --- Cao 2: loại lô đầu ra phải khớp loại sự kiện
 blocked("N3", "sự kiện gộp ghi đầu ra là lô thu hoạch (tỷ trọng từng lên 200%)",
-        f"INSERT INTO lot_event VALUES ('e_bad','aggregation','hb',NULL,{q(T)},'day',NULL,'u_fns','u_fns',{q(T)},'app',NULL)", "không khớp loại sự kiện")
+        f"INSERT INTO lot_event VALUES ('e_bad','commingling','hb',NULL,{q(T)},'day',NULL,'u_fns','u_fns',{q(T)},'app',NULL)", "không khớp loại sự kiện")
 # --- Cao 4: ghi đè qua INSERT OR REPLACE (SQLite) / UPSERT, TRUNCATE (PostgreSQL)
 if PG:
     blocked("N4", "UPSERT đổi kết luận xác minh",
@@ -489,7 +489,7 @@ except DBError as e:
     w6 = False; print("   ", e)
 check("W6", "đóng chu kỳ khi chỉ bản ghi CŨ (đã sửa) có ngày sau ngày đóng (RV4)", w6)
 # --- Cạnh lô: từ chối → bổ sung → xác minh lại (RV6); lô chai cuối chuỗi (RV7)
-new_lot("rw", "RW-1", "aggregated", "Hạt mè", 20, "kg"); event("e_rw", "aggregation", "rw", None, "2027-02-12", "day", "fac_tm")
+new_lot("rw", "RW-1", "commingled", "Hạt mè", 20, "kg"); event("e_rw", "commingling", "rw", None, "2027-02-12", "day", "fac_tm")
 ins("lot_input", "e_rw", "ha", 10, "kg")
 verify("ver_rw", "lot_event_id", "e_rw", "u_qa", "rejected")
 try:

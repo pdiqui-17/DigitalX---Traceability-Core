@@ -31,7 +31,7 @@ v0.4 đạt 57/57 nhưng bộ kiểm tra do chính người thiết kế viết.
 | Mức | Mã | Lỗi (đã tái hiện) | Sửa | Kiểm tra |
 |---|---|---|---|---|
 | Cao | B1, B2 | Sự kiện đóng gói/gộp chưa ghi đầu vào → lô vẫn `fully_traced`; phần 40% từ lô "rỗng" biến mất | `v_lot_sources`: lô không phải thu hoạch mà sự kiện tạo ra **không có đầu vào** = `untraceable`. `trace_state` thêm `untraceable`, `share_inconsistent`; `fully_traced` chỉ khi phần truy được = 100% | N1, N2 |
-| Cao | C1 | Sự kiện gộp ghi đầu ra là lô thu hoạch → tỷ trọng 200% | Trigger: loại lô đầu ra phải khớp loại sự kiện (gộp → aggregated, chế biến → processed, đóng gói → packaged). `v_integrity_issues` thêm `lot_type_mismatch`, `share_sum_mismatch` cho dữ liệu cũ | N3 |
+| Cao | C1 | Sự kiện gộp ghi đầu ra là lô thu hoạch → tỷ trọng 200% | Trigger: loại lô đầu ra phải khớp loại sự kiện (gộp → commingled, chế biến → processed, đóng gói → packaged). `v_integrity_issues` thêm `lot_type_mismatch`, `share_sum_mismatch` cho dữ liệu cũ | N3 |
 | Cao | D2–D4 | SQLite `INSERT OR REPLACE` xóa dòng cũ mà không chạy trigger DELETE → đổi mốc gieo, khối lượng cạnh lô, ngày làm không để lại dấu vết | Trigger BEFORE INSERT trên mọi bảng chỉ ghi thêm: trùng khóa chính hoặc khóa duy nhất (kể cả UNIQUE một phần) → `trùng khóa (không ghi đè)`. PostgreSQL: UPSERT đã bị trigger UPDATE chặn; thêm BEFORE TRUNCATE | N4–N6 |
 | Cao | E1, E2, E4 | `closed_at` là cột duy nhất được UPDATE và không có lịch sử: dời ngày đóng về trước hạn làm việc "thiếu" thành "chưa đến hạn" → chu kỳ `complete`; mở lại chu kỳ; đổi khóa `cycle_id` | `closed_at` chỉ đi NULL → ngày, **một lần**, không trước hoạt động cuối của chu kỳ. `v_cycle_expected` **không bao giờ** trả `not_due` khi chu kỳ đã đóng. Trigger bảo vệ cả `cycle_id` | N7–N11 |
 | TB | F1 | Hoạt động có điều kiện (phun thuốc) đã ghi mà thiếu ảnh vẫn để chu kỳ `complete` | `n_other_problem` trong `v_cycle_completeness` | N12 |
@@ -285,9 +285,19 @@ Mỗi bản ghi nhập vào biết đến từ đâu (`source_channel`) và mã 
 | `verification` | `prov:Activity` + `prov:wasAssociatedWith` người xác minh; thay thế ↔ `prov:wasInvalidatedBy` kết luận cũ | — | — |
 | `device`, `observation` | `prov:Agent` (thiết bị), `prov:Entity` | sensorElement | — |
 | `lot`, `lot_revision` | `prov:Entity`; `prov:wasRevisionOf` | EPC class + lot | Lô hàng |
-| `lot_event` + `lot_input` | `prov:Activity`; lô ra `prov:wasDerivedFrom` lô vào; `prov:wasGeneratedBy` sự kiện | Aggregation / Transformation / Transaction / ObjectEvent | Các khâu |
+| `lot_event` + `lot_input` | `prov:Activity`; lô ra `prov:wasDerivedFrom` lô vào; `prov:wasGeneratedBy` sự kiện | Theo từng loại sự kiện, xem bảng dưới | Các khâu |
 | hoạt động thu hoạch → lô | `prov:wasGeneratedBy` | ObjectEvent (commissioning) | Thời gian thu hoạch |
 | `lot.public_code` | — | — | Tem / QR |
+
+**Ánh xạ EPCIS theo loại sự kiện lô** (v0.5.2, Việc 0). Trộn hạt nhiều hộ không tách lại được nên là TransformationEvent, không phải AggregationEvent; vì vậy loại sự kiện gộp đổi tên từ `aggregation` thành `commingling` (lô ra: `commingled`). Lõi vẫn tách hai bước nghiệp vụ gộp/trộn (hạt → hạt) và chuyển hóa (hạt → dầu).
+
+| `event_type` | Nghĩa | GS1 EPCIS |
+|---|---|---|
+| `commingling` | Trộn hạt từ nhiều lô thành một lô mới | TransformationEvent |
+| `transformation` | Ép hạt thành dầu | TransformationEvent |
+| `packaging` | Chiết dầu từ lô dầu vào lô chai | TransformationEvent |
+| `purchase`, `transport` | Mốc thu mua, vận chuyển (chỉ ghi thời điểm); tiếp nhận tại nhà máy ghi bằng `purchase` | ObjectEvent / TransactionEvent |
+| *(chưa có)* | Đóng chai vào thùng, chai vẫn giữ mã | AggregationEvent: để dành tên `aggregation` khi làm |
 
 ## 6. Mục tiêu O1/O2 trả lời bằng truy vấn nào
 
