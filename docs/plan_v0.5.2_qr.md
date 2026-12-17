@@ -27,7 +27,7 @@
 **Đạt ở ĐACN** (hết mốc 2, trước buổi 06/01/2027):
 - `smoke_test` đạt **114/114** (103 ca cũ cộng L1–L11) trên cả SQLite và PostgreSQL; K1–K6 đạt 6/6;
 - giao diện tạm chạy đủ ba màn (tóm tắt, nguồn, nhật ký) và các màn lỗi trên dữ liệu mẫu sinh từ view, bản điện thoại 390 px;
-- điện thoại quét được mã QR in ra và mở được trang (chạy trong mạng LAN, dữ liệu mẫu).
+- điện thoại quét được mã QR in ra và mở được trang (dữ liệu mẫu).
 
 Các điều kiện đạt ở mục "Thứ tự và điều kiện đạt" bên dưới (165 ca, API 7/7, 100 ms) trở thành điều kiện của **ĐATN**.
 
@@ -768,7 +768,7 @@ package.json       gốc workspaces: "apps/*", "packages/*"
 *Stitch chỉ là tham chiếu bố cục.* Project Stitch "Graduation Project Web UI" có 16 màn: tóm tắt, nguồn, nhật ký, các trạng thái lỗi và đang tải, bản điện thoại và máy tính. Chỉ lấy bố cục và thứ tự thông tin. **Không chép HTML từ Stitch**, vì:
 - code sinh ra dài, một màn là một file lớn, không chia component;
 - dữ liệu mẫu trong đó không khớp seed (3 nguồn ở 3 xã khác nhau, trong khi seed có cả 3 hộ ở Lương Hòa; ngày đóng chai cũng khác);
-- tải Tailwind và font qua CDN, điện thoại demo trong mạng LAN không có internet thì trang mất định dạng;
+- tải Tailwind và font qua CDN: trang phụ thuộc máy chủ bên ngoài (không tải được là mất định dạng) và gửi lượt truy cập của người mua cho bên thứ ba.
 - bố cục và độ đẹp còn phải chỉnh trên máy.
 
 *Phải bỏ hoặc sửa so với bố cục Stitch:*
@@ -849,7 +849,7 @@ apps/qr-web/src/
 | W-QR6 | Hoạt động `private`; các loại dòng trong `/timeline` | chỉ có số đếm; `kind` chỉ thuộc 5 loại được trả ở bảng trên, không có `verification`; dòng `observation`, `lot_revision`, `cycle_anchor` có `label_code` NULL |
 | W-QR7 | Kết nối bằng `qr_reader`: (a) chạy A1–A3; (b) `SELECT` từng bảng **không** có trong danh sách `-- reads:` (lấy từ danh sách bảng của CSDL trừ danh sách đó); (c) `INSERT`, `UPDATE`, `DELETE` một bảng được cấp; (d) `SELECT name, address_detail FROM farm` | (a) chạy được; (b), (c), (d) bị từ chối quyền |
 
-**Nghiệm thu bằng tay:** điện thoại cùng mạng LAN quét mã in ra → màn tóm tắt → xem nguồn → xem nhật ký. Tắt máy chủ rồi bấm "Xem nhật ký" để thấy thông báo mất kết nối. Quay màn hình làm minh chứng. Kiểm tra đọc hết màn tóm tắt trong khoảng 30 giây (giả định UX, 6D). Đây chỉ là kiểm tra nội bộ của nhóm; báo cáo không kết luận về độ dễ hiểu của giao diện (outline 6.5).
+**Nghiệm thu bằng tay:** điện thoại quét mã in ra → màn tóm tắt → xem nguồn → xem nhật ký. Tắt máy chủ rồi bấm "Xem nhật ký" để thấy thông báo mất kết nối. Quay màn hình làm minh chứng. Kiểm tra đọc hết màn tóm tắt trong khoảng 30 giây (giả định UX, 6D). Đây chỉ là kiểm tra nội bộ của nhóm; báo cáo không kết luận về độ dễ hiểu của giao diện (outline 6.5).
 
 ---
 

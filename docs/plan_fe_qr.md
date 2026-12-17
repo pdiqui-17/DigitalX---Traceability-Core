@@ -10,11 +10,11 @@
 - Giao diện ba màn: **Tóm tắt**, **Nguồn**, **Nhật ký**; bốn màn lỗi (mã sai, không tìm thấy, hệ thống bận, mất kết nối) và màn đang tải. Bản điện thoại 390 px là chính; bản máy tính chỉ cần không vỡ.
 - Script `tools/make_mocks.py` sinh dữ liệu mẫu JSON từ các view hiện có, lọc qua danh sách cột cho phép.
 - Xử lý ngày trong dữ liệu mẫu để nhật ký không hiện mốc sau ngày 06/01/2027.
-- Sinh ảnh QR, in ra, quét bằng điện thoại trong mạng LAN.
+- Sinh ảnh QR, in ra, quét bằng điện thoại.
 
 **Không làm (ĐATN):** backend, API, truy vấn một chai (Việc 5), `integrity_state`, `on_schedule_ratio` theo đợt thu hoạch, `source_no`, `verifier_scope` (Việc 8), kết luận cách ly (P1).
 
-**Đạt khi** (trích `plan_v0.5.2_qr.md`, "Đạt ở ĐACN"): ba màn và các màn lỗi chạy trên dữ liệu mẫu sinh từ view, bản 390 px; điện thoại quét được mã in ra và mở được trang trong mạng LAN.
+**Đạt khi** (trích `plan_v0.5.2_qr.md`, "Đạt ở ĐACN"): ba màn và các màn lỗi chạy trên dữ liệu mẫu sinh từ view, bản 390 px; điện thoại quét được mã in ra và mở được trang.
 
 ## 2. Thứ tự ưu tiên khi các nguồn hướng dẫn nói khác nhau
 
@@ -137,7 +137,7 @@ Không lấy: ảnh minh họa lớn, hiệu ứng shader, hiệu ứng "chào s
 - **Vite + TypeScript + Preact** (chốt 17/12): component dạng JSX, gói nhỏ. Không dùng Tailwind; CSS thuần với biến trong `tokens.css`.
 - Bố cục repo theo `plan_v0.5.2_qr.md` Việc 6 ("Bố cục repo", chốt 17/12): monorepo npm workspaces gồm `apps/`, `packages/`, `tools/`. Cấu trúc component ba tầng giữ như Việc 6, nhưng tầng 1 nằm ở gói `packages/ui` ngay từ đầu. Chế độ dữ liệu mẫu `?mock=1`; ở mốc 2 chỉ có chế độ này.
 - `packages/contracts/src/schemas.ts`: kiểu dữ liệu của ba phản hồi, viết theo danh sách cột cho phép (chưa cần `zod` khi chưa có API).
-- Phục vụ trang trong LAN bằng `vite preview --host` (hoặc một server tĩnh nhỏ), cổng 8000. Đường dẫn `/q/{mã}`.
+- Phục vụ trang bằng `vite preview --host` (hoặc một server tĩnh nhỏ), cổng 8000. Đường dẫn `/q/{mã}`.
 - `tools/make_codes.py`: sinh ảnh QR trỏ tới `http://<IP-LAN>:8000/q/<mã>` (gói `qrcode`).
 
 **Phần tạo ở mốc 2:**
@@ -164,7 +164,7 @@ Mỗi màn làm theo một vòng: **code → chụp màn hình 390 px bằng Edg
 
 | # | Bước | Ước lượng | Ra |
 |---|---|---|---|
-| 1 | Khung monorepo: workspaces, `tsconfig.base.json`, `apps/qr-web` (Vite, Preact), `packages/ui` (`tokens.css`, font), `packages/contracts`, script chụp màn hình | 0,5 ngày | Trang trắng chạy được trên điện thoại qua LAN |
+| 1 | Khung monorepo: workspaces, `tsconfig.base.json`, `apps/qr-web` (Vite, Preact), `packages/ui` (`tokens.css`, font), `packages/contracts`, script chụp màn hình | 0,5 ngày | Trang trắng mở được trên điện thoại |
 | 2 | `make_mocks.py` và dời ngày dữ liệu mẫu (lùi 12 tháng khi sinh file; không sửa seed) | 0,5 ngày | 3 file JSON; kiểm không có mã nội bộ, không có ngày sau 06/01/2027 |
 | 3 | Lượt 1 và lượt 2 của `frontend-design`: chốt màu, chữ, bố cục bằng phác thảo ASCII; rà xem có rơi vào kiểu mặc định không | 0,5 ngày | Mục 6 của file này được cập nhật thành bản chốt |
 | 4 | Tầng 1 trong `packages/ui` | 0,5 ngày | Badge, ProgressBar, StatTile, Card, Tabs, Notice, Button, Skeleton, StateView |
@@ -174,7 +174,7 @@ Mỗi màn làm theo một vòng: **code → chụp màn hình 390 px bằng Edg
 | 8 | Màn lỗi, màn đang tải; xử lý mã sai, mã không có trong dữ liệu mẫu | 0,5 ngày | 4 màn lỗi và màn đang tải |
 | 9 | Bản máy tính: chỉ cần không vỡ, giới hạn chiều rộng nội dung | 0,5 ngày | Ảnh chụp 1280 px |
 | 10 | Rà toàn bộ bằng `web-design-guidelines`; kiểm L10 (không viết cứng chữ nhãn trong `apps/`, `packages/`, `tools/`); chạy lại `smoke_test` | 0,5 ngày | Danh sách lỗi đã sửa |
-| 11 | Sinh QR, in, quét thử trên điện thoại trong LAN; quay màn hình | 0,5 ngày | Video minh chứng |
+| 11 | Sinh QR, in, quét thử trên điện thoại; quay màn hình | 0,5 ngày | Video minh chứng |
 
 Tổng khoảng 7,5 ngày làm việc, nằm trong 22/12 – 05/01. Nếu trễ thì cắt theo thứ tự: bước 9 → chip lọc ở màn nhật ký → dải bước ở màn tóm tắt.
 

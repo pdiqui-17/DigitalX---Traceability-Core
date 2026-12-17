@@ -89,11 +89,11 @@ Ghi lại để thiết kế đợt này không chặn đường về sau.
 ĐACN là tập con của ĐATN: chỉ thêm vào, không làm lại.
 
 **Không chọn:**
-- Microservice: vài endpoint, một người code chính, demo LAN; tách dịch vụ thêm việc mà không thêm lợi ích.
+- Microservice: vài endpoint, một người code chính, demo chạy trên một máy; tách dịch vụ thêm việc mà không thêm lợi ích.
 - MVC render ở máy chủ: trang phải chạy được với dữ liệu mẫu trước khi có backend.
 - Chia code theo tầng kỹ thuật: khó chia việc cho 3 người.
 - Đưa nghiệp vụ lên backend: nghiệp vụ đã kiểm trong SQL trên cả hai hệ CSDL; chép sang JS thành hai bản logic.
 
-**Rủi ro:** demo LAN không có internet nên phải neo trước buổi demo, trang tự kiểm với gốc cây đã lưu, tra chuỗi thật bằng 4G; tên model đặt trong cấu hình, giới hạn số lần gọi, không ghi khóa vào repo.
+**Rủi ro:** nên neo trước buổi demo một lần để không phải chờ giao dịch được xác nhận trước hội đồng; tên model đặt trong cấu hình, giới hạn số lần gọi, không ghi khóa vào repo.
 
 **Câu cho báo cáo:** "Hệ thống theo mô hình client–server. Phía máy chủ tổ chức theo kiến trúc phân tầng, triển khai dạng nguyên khối chia module, gồm một tiến trình phục vụ API chỉ đọc và một tiến trình chạy nền xử lý các việc gọi dịch vụ ngoài. Nghiệp vụ truy xuất đặt trong cơ sở dữ liệu dưới dạng view và trigger. Phía trình duyệt là ứng dụng một trang, chia component theo ba tầng." Báo cáo ĐACN bỏ phần tiến trình chạy nền.
