@@ -1,0 +1,138 @@
+// Chụp màn hình trang bằng Edge đã cài trên máy, điều khiển qua Chrome DevTools Protocol
+// (WebSocket có sẵn trong Node 22). Không thêm phụ thuộc, không tải trình duyệt.
+// Cần bản preview đang chạy: npm run preview (cổng 8000).
+//   node screenshot.mjs                       chụp bộ mặc định (390 px và 1280 px)
+//   node screenshot.mjs <tên> <đường-dẫn> [rộng]
+import { spawn } from 'node:child_process';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const EDGE = process.env.QR_BROWSER ?? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const OUT = fileURLToPath(new URL('./screenshots/', import.meta.url));
+const BASE = process.env.QR_BASE ?? 'http://localhost:8000';
+const PORT = 9333;
+
+const DEFAULT = [
+  ['summary-390', '/q/QR-80?mock=1'],
+  ['sources-390', '/q/QR-80/nguon?mock=1'],
+  ['timeline-390', '/q/QR-80/nhat-ky?mock=1'],
+  ['k4-timeline-390', '/q/QR-80/nhat-ky?mock=k4'],
+  ['untraceable-summary-390', '/q/QR-T1?mock=untraceable'],
+  ['untraceable-sources-390', '/q/QR-T1/nguon?mock=untraceable'],
+  ['lac-summary-390', '/q/QR-LAC-200?mock=1'],
+  ['error-invalid-390', '/q/qr%20sai?mock=1'],
+  ['error-notfound-390', '/q/QR-999?mock=1'],
+  ['error-busy-390', '/q/QR-80?mock=busy'],
+  ['error-offline-390', '/q/QR-80?mock=offline'],
+  ['home-390', '/'],
+  ['home-invalid-390', '/?ma=qr%2080%21'],
+  ['about-390', '/gioi-thieu'],
+  ['notfound-390', '/khong-co'],
+  ['loading-390', '/q/QR-80?mock=slow', 390, 'loading'],
+  ['home-768', '/', 768],
+  ['summary-768', '/q/QR-80?mock=1', 768],
+  ['sources-768', '/q/QR-80/nguon?mock=1', 768],
+  ['timeline-768', '/q/QR-80/nhat-ky?mock=1', 768],
+  ['summary-1280', '/q/QR-80?mock=1', 1280],
+  ['sources-1280', '/q/QR-80/nguon?mock=1', 1280],
+  ['timeline-1280', '/q/QR-80/nhat-ky?mock=k4', 1280],
+  ['untraceable-summary-1280', '/q/QR-T1?mock=untraceable', 1280],
+  ['error-notfound-1280', '/q/QR-999?mock=1', 1280],
+  ['home-1280', '/', 1280],
+  ['about-1280', '/gioi-thieu', 1280],
+];
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Một phiên CDP tối giản: gửi lệnh, chờ kết quả, chờ sự kiện. */
+function cdp(wsUrl) {
+  const ws = new WebSocket(wsUrl);
+  let id = 0;
+  const pending = new Map();
+  const waiters = [];
+  ws.onmessage = ({ data }) => {
+    const msg = JSON.parse(data);
+    if (msg.id && pending.has(msg.id)) {
+      const { resolve, reject } = pending.get(msg.id);
+      pending.delete(msg.id);
+      msg.error ? reject(new Error(msg.error.message)) : resolve(msg.result);
+    } else if (msg.method) {
+      for (const w of [...waiters]) if (w.method === msg.method) { waiters.splice(waiters.indexOf(w), 1); w.resolve(msg.params); }
+    }
+  };
+  return {
+    open: new Promise((r, j) => { ws.onopen = r; ws.onerror = j; }),
+    send: (method, params = {}) => new Promise((resolve, reject) => {
+      pending.set(++id, { resolve, reject });
+      ws.send(JSON.stringify({ id, method, params }));
+    }),
+    once: (method) => new Promise((resolve) => waiters.push({ method, resolve })),
+    close: () => ws.close(),
+  };
+}
+
+async function main() {
+  const [, , name, path, width] = process.argv;
+  const shots = name ? [[name, path, Number(width ?? 390)]] : DEFAULT;
+  await mkdir(OUT, { recursive: true });
+
+  // Hồ sơ trình duyệt riêng, tạm thời: không đụng Edge người dùng đang mở.
+  const profile = await mkdtemp(join(tmpdir(), 'qr-shot-'));
+  const proc = spawn(EDGE, [
+    '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--disable-extensions',
+    `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, 'about:blank',
+  ], { stdio: 'ignore' });
+
+  try {
+    let target;
+    for (let i = 0; i < 50 && !target; i++) {
+      await sleep(200);
+      try {
+        const list = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json();
+        target = list.find((t) => t.type === 'page');
+      } catch { /* chưa sẵn sàng */ }
+    }
+    if (!target) throw new Error('Không kết nối được Edge qua cổng debug');
+
+    const s = cdp(target.webSocketDebuggerUrl);
+    await s.open;
+    await s.send('Page.enable');
+    await s.send('Runtime.enable');
+
+    for (const [n, p, w = 390, mode] of shots) {
+      const mobile = w < 768;
+      const height = mobile ? 844 : 900;
+      await s.send('Emulation.setDeviceMetricsOverride', { width: w, height, deviceScaleFactor: mobile ? 2 : 1, mobile });
+      await s.send('Emulation.setTouchEmulationEnabled', { enabled: mobile });
+      const loaded = s.once('Page.loadEventFired');
+      await s.send('Page.navigate', { url: BASE + p });
+      await loaded;
+      if (mode === 'loading') {
+        await sleep(150); // ?mock=slow chờ 1,5 s: chụp lúc còn đang tải
+      } else {
+        await s.send('Runtime.evaluate', { expression: 'document.fonts.ready.then(() => 1)', awaitPromise: true });
+        await sleep(300);
+      }
+      const { result } = await s.send('Runtime.evaluate', {
+        expression: 'JSON.stringify([document.documentElement.scrollWidth, document.documentElement.scrollHeight, innerWidth])',
+        returnByValue: true,
+      });
+      const [sw, sh, iw] = JSON.parse(result.value);
+      const fullHeight = mode === 'loading' ? height : Math.max(height, sh);
+      await s.send('Emulation.setDeviceMetricsOverride', { width: w, height: fullHeight, deviceScaleFactor: mobile ? 2 : 1, mobile });
+      await sleep(100);
+      const shot = await s.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
+      await writeFile(`${OUT}${n}.png`, Buffer.from(shot.data, 'base64'));
+      console.log(`${n}.png${sw > iw ? `  !! tràn ngang ${sw - iw}px` : ''}`);
+    }
+    s.close();
+  } finally {
+    proc.kill();
+    await sleep(300);
+    await rm(profile, { recursive: true, force: true }).catch(() => {});
+  }
+}
+
+await main();

@@ -751,7 +751,7 @@ package.json       gốc workspaces: "apps/*", "packages/*"
   | `kind` | Trả ra? | `detail` | Nhãn |
   |---|---|---|---|
   | `cycle_anchor` | Có | NULL (vì là `cycle_id`) | Không có (NULL) |
-  | `activity` | Có; loại `private` chỉ trả số đếm | Mã loại hoạt động | Có |
+  | `activity` | Có; loại `private` chỉ trả số đếm | Tên loại hoạt động (`activity_type.name`); không trả mã. Sửa 17/12 cho khớp SD-12 và D1_D2 6A.3 (hiện nhãn kèm tên hoạt động); trả mã thì giao diện phải tự đổi mã ra tên theo từng loại cây | Có |
   | `lot_event` | Có | Loại sự kiện | Có |
   | `verification` | **Không** (xem trên) | | |
   | `observation` | Có | Loại cảm biến (`sensor_type`); không trả giá trị đo, không trả thiết bị | Không có (NULL) |

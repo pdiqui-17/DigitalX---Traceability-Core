@@ -1,0 +1,206 @@
+"""Sinh dữ liệu mẫu cho trang QR từ các view của lõi (plan v0.5.2 Việc 6).
+
+Nạp schema + trigger + view + seed vào SQLite trong bộ nhớ, đọc v_lot_current, v_lot_status,
+v_lot_sources, v_cycle_completeness, v_lot_timeline ⟕ v_record_display_state, rồi làm các bước
+của tầng API (bỏ dòng xác minh, đếm dòng private, gộp số đo theo ngày, lấy tên loại hoạt động)
+và lọc qua danh sách cột cho phép. Không viết tay file mẫu: sửa seed thì chạy lại script.
+
+Đây là bản sao tạm của logic API (ĐATN): khi có backend, script chuyển sang gọi API.
+
+Chạy:  python tools/make_mocks.py            (mặc định lùi mọi ngày 12 tháng)
+       python tools/make_mocks.py --shift 0  (giữ ngày của seed)
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sqlite3
+import sys
+from collections import Counter, OrderedDict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DB = ROOT / "db"
+OUT = ROOT / "apps" / "qr-web" / "src" / "mocks"
+CODES = ["QR-80", "QR-250", "QR-LAC-200"]
+LOAD = ["schema.sql", "triggers_sqlite.sql", "views_sqlite.sql", "seed_me.sql", "seed_lac.sql"]
+DEMO_DAY = "2027-01-06"  # ngày hội đồng: dữ liệu mẫu không được có mốc sau ngày này
+
+# Danh sách cột cho phép ở mốc 2: bảng của Việc 6, bỏ các cột chỉ có sau Việc 8
+# (integrity_state, on_schedule_ratio, source_no, verifier_scope).
+ALLOW_LOT = ["product_name", "quantity", "unit", "packaging_spec", "traced_share", "untraceable_share",
+             "complete_share", "verified_share", "undetermined_share", "trace_state", "chain_evidence_state"]
+ALLOW_SOURCE = ["province", "commune", "share", "source_status", "cycle_state", "completeness_ratio"]
+ALLOW_ROW = ["at", "time_precision", "kind", "detail", "label_code", "label_text", "verifier_role", "verified_at"]
+ALLOW_PRIVATE = ["kind", "label_code", "count"]
+ALLOW_OBS = ["at", "kind", "detail", "count"]
+
+# Bộ mẫu chỉ để kiểm thử giao diện (không in QR): tên → (mã gốc, câu SQL thêm vào sau seed)
+VARIANTS = {
+    # K4 trong db/run_scenarios.py: lần phun thuốc của hộ A bị từ chối
+    "k4": ("QR-80", """
+        INSERT INTO verification (verification_id, activity_revision_id, lot_revision_id, lot_event_id,
+          verifier_id, result, method, note, supersedes_verification_id, supersede_reason, verified_at, recorded_at)
+        VALUES ('ver_ph_a_rej', 'ph_a_r1', NULL, NULL, 'u_ktv', 'rejected', 'field_visit',
+          'Ảnh không rõ, không xác định đúng thuốc', NULL, NULL, '2027-02-20T09:00:00', '2027-02-20T09:00:00');"""),
+    # Một phần nguyên liệu không rõ nguồn được gộp vào (giống ca R1 của smoke_test): chuỗi riêng QR-T1
+    "untraceable": ("QR-T1", """
+        INSERT INTO lot VALUES ('lot_unk', 'P-UNK', 'commingled', NULL, 'u_fns', '2027-02-11T09:00:00', 'app', NULL);
+        INSERT INTO lot_revision VALUES ('lot_unk_r1', 'lot_unk', 1, 'Hạt mè mua ngoài', 600, 'kg', NULL, NULL,
+          'u_fns', '2027-02-11T09:00:00', NULL);
+        INSERT INTO lot VALUES ('lot_t1', 'QR-T1', 'commingled', NULL, 'u_fns', '2027-02-14T09:00:00', 'app', NULL);
+        INSERT INTO lot_revision VALUES ('lot_t1_r1', 'lot_t1', 1, 'Hạt mè rang', 1000, 'kg', NULL, NULL,
+          'u_fns', '2027-02-14T09:00:00', NULL);
+        INSERT INTO lot_event VALUES ('ev_t1', 'commingling', 'lot_t1', NULL, '2027-02-14T09:00:00', 'minute',
+          'fac_tm', 'u_fns', 'u_fns', '2027-02-14T09:00:00', 'app', NULL);
+        INSERT INTO lot_input VALUES ('ev_t1', 'lot_ha', 400, 'kg', 'u_fns', '2027-02-14T09:00:00');
+        INSERT INTO lot_input VALUES ('ev_t1', 'lot_unk', 600, 'kg', 'u_fns', '2027-02-14T09:00:00');"""),
+}
+
+DATE_RE = re.compile(r"^(\d{4})(-\d{2}-\d{2}.*)$")
+
+
+def load(extra_sql: str | None = None) -> sqlite3.Connection:
+    con = sqlite3.connect(":memory:")
+    con.execute("PRAGMA foreign_keys = ON")
+    for f in LOAD:
+        con.executescript((DB / f).read_text(encoding="utf-8"))
+    if extra_sql:
+        con.executescript(extra_sql)
+    con.row_factory = sqlite3.Row
+    return con
+
+
+def pick(row: dict, cols: list[str]) -> OrderedDict:
+    return OrderedDict((c, row.get(c)) for c in cols)
+
+
+def shift(value, months: int):
+    if months == 0 or not isinstance(value, str):
+        return value
+    m = DATE_RE.match(value)
+    if not m:
+        return value
+    assert months % 12 == 0, "chỉ hỗ trợ lùi theo năm tròn"
+    return f"{int(m.group(1)) - months // 12}{m.group(2)}"
+
+
+def build(con: sqlite3.Connection, code: str, months: int) -> dict:
+    lot_id = con.execute("SELECT lot_id FROM lot WHERE public_code = ?", (code,)).fetchone()
+    if lot_id is None:
+        raise SystemExit(f"không có lô {code}")
+    lot_id = lot_id[0]
+
+    status = dict(con.execute("SELECT * FROM v_lot_status WHERE lot_id = ?", (lot_id,)).fetchone())
+    current = dict(con.execute("SELECT * FROM v_lot_current WHERE lot_id = ?", (lot_id,)).fetchone())
+    lot = pick({**current, **status}, ALLOW_LOT)
+
+    # Nguồn: sắp theo tỷ lệ góp giảm dần, hòa thì theo source_lot_id (chỉ để sắp, không trả ra).
+    sources = []
+    for r in con.execute("""
+        SELECT s.source_lot_id, s.share, s.source_status, f.province, f.commune,
+               cc.cycle_state, cc.completeness_ratio
+        FROM v_lot_sources s
+        LEFT JOIN cultivation_cycle c ON c.cycle_id = s.cycle_id
+        LEFT JOIN plot p              ON p.plot_id = c.plot_id
+        LEFT JOIN farm f              ON f.farm_id = p.farm_id
+        LEFT JOIN v_cycle_completeness cc ON cc.cycle_id = s.cycle_id
+        WHERE s.root_lot_id = ?
+        ORDER BY s.share DESC, s.source_lot_id""", (lot_id,)):
+        sources.append(pick(dict(r), ALLOW_SOURCE))
+
+    # Nhật ký
+    rows, private, obs = [], Counter(), Counter()
+    for r in con.execute("""
+        SELECT t.at, t.time_precision, t.kind, t.detail, t.kind_rank,
+               d.label_code, d.label_text, d.verifier_role, d.verified_at, d.public_level,
+               at2.name AS activity_name
+        FROM v_lot_timeline t
+        LEFT JOIN v_record_display_state d ON d.record_kind = t.kind AND d.record_id = t.ref_id
+        LEFT JOIN activity a       ON t.kind = 'activity' AND a.activity_id = t.ref_id
+        LEFT JOIN activity_type at2 ON at2.activity_type_id = a.activity_type_id
+        WHERE t.root_lot_id = ?
+        ORDER BY t.at, t.kind_rank""", (lot_id,)):
+        r = dict(r)
+        kind = r["kind"]
+        if kind == "verification":
+            continue                                    # lịch sử xác minh là thông tin nội bộ
+        if kind == "activity" and r["public_level"] == "private":
+            private[r["label_code"]] += 1               # chỉ trả số đếm theo nhãn
+            continue
+        if kind == "observation":
+            obs[(r["at"][:10], r["detail"])] += 1       # gộp theo ngày và loại cảm biến
+            continue
+        if kind == "cycle_anchor":
+            r["detail"] = None                          # detail đang là cycle_id (khóa nội bộ)
+        if kind == "activity":
+            r["detail"] = r["activity_name"]            # mã loại hoạt động là nội bộ; trả tên
+        rows.append((r["at"], r["kind_rank"], pick(r, ALLOW_ROW)))
+    for (day, sensor), n in obs.items():
+        rows.append((day, 3, pick({"at": day, "kind": "observation", "detail": sensor, "count": n}, ALLOW_OBS)))
+    rows.sort(key=lambda x: (x[0], x[1]))
+    timeline = [x[2] for x in rows]
+    timeline += [pick({"kind": "private", "label_code": k, "count": n}, ALLOW_PRIVATE)
+                 for k, n in sorted(private.items(), key=lambda kv: str(kv[0]))]
+
+    for row in timeline:
+        for k in ("at", "verified_at"):
+            if k in row:
+                row[k] = shift(row[k], months)
+    return {"code": code, "lot": lot, "sources": sources, "timeline": timeline}
+
+
+INTERNAL_KEYS = re.compile(r"_id$")
+
+
+def check(data: dict, con: sqlite3.Connection) -> None:
+    """Kiểm theo tinh thần W-QR5: không khóa nội bộ, không mã nội bộ, không ngày sau ngày demo."""
+    internal = {r[0] for r in con.execute(
+        "SELECT lot_id FROM lot UNION SELECT cycle_id FROM cultivation_cycle UNION SELECT farm_id FROM farm "
+        "UNION SELECT agent_id FROM agent UNION SELECT activity_id FROM activity UNION SELECT code FROM activity_type "
+        "UNION SELECT name FROM farm")}
+    def walk(x, path):
+        if isinstance(x, dict):
+            for k, v in x.items():
+                assert not INTERNAL_KEYS.search(k), f"{path}.{k}: khóa nội bộ"
+                walk(v, f"{path}.{k}")
+        elif isinstance(x, list):
+            for i, v in enumerate(x):
+                walk(v, f"{path}[{i}]")
+        elif isinstance(x, str):
+            assert x not in internal, f"{path}: giá trị trùng mã nội bộ {x!r}"
+    walk(data, data["code"])
+    for row in data["timeline"]:
+        for k in ("at", "verified_at"):
+            v = row.get(k)
+            assert v is None or v[:10] <= DEMO_DAY, f"{data['code']}: {k}={v} sau ngày demo {DEMO_DAY}"
+
+
+def write(path: Path, data: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--shift", type=int, default=12, help="số tháng lùi ngày (bội của 12; 0 = giữ nguyên)")
+    args = ap.parse_args()
+
+    con = load()
+    for code in CODES:
+        data = build(con, code, args.shift)
+        check(data, con)
+        write(OUT / f"{code}.json", data)
+        print(f"{code}: {len(data['sources'])} nguồn, {len(data['timeline'])} dòng nhật ký")
+    for name, (code, sql) in VARIANTS.items():
+        vcon = load(sql)
+        data = build(vcon, code, args.shift)
+        check(data, vcon)
+        write(OUT / "test" / f"{name}.json", data)
+        print(f"test/{name} ({code}): {len(data['sources'])} nguồn, {len(data['timeline'])} dòng nhật ký")
+
+
+if __name__ == "__main__":
+    main()

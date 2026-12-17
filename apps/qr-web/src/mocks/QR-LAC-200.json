@@ -1,0 +1,128 @@
+{
+  "code": "QR-LAC-200",
+  "lot": {
+    "product_name": "Lạc rang",
+    "quantity": 1200,
+    "unit": "unit",
+    "packaging_spec": "Túi zip 200g",
+    "traced_share": 1.0,
+    "untraceable_share": 0,
+    "complete_share": 1.0,
+    "verified_share": 0,
+    "undetermined_share": 0,
+    "trace_state": "fully_traced",
+    "chain_evidence_state": "complete"
+  },
+  "sources": [
+    {
+      "province": "Tây Ninh",
+      "commune": "Lương Hòa",
+      "share": 1.0,
+      "source_status": "harvest",
+      "cycle_state": "complete",
+      "completeness_ratio": 1.0
+    }
+  ],
+  "timeline": [
+    {
+      "at": "2026-04-15",
+      "time_precision": "day",
+      "kind": "cycle_anchor",
+      "detail": null,
+      "label_code": null,
+      "label_text": null,
+      "verifier_role": null,
+      "verified_at": null
+    },
+    {
+      "at": "2026-04-25T08:00:00",
+      "time_precision": "day",
+      "kind": "activity",
+      "detail": "Bón lót",
+      "label_code": "verified",
+      "label_text": "Đã xác minh",
+      "verifier_role": "technician",
+      "verified_at": "2026-05-02T09:00:00"
+    },
+    {
+      "at": "2026-07-04T08:00:00",
+      "time_precision": "day",
+      "kind": "activity",
+      "detail": "Phun thuốc BVTV",
+      "label_code": "self_declared",
+      "label_text": "Tự khai, chưa xác minh",
+      "verifier_role": null,
+      "verified_at": null
+    },
+    {
+      "at": "2026-07-14T08:00:00",
+      "time_precision": "day",
+      "kind": "activity",
+      "detail": "Nhổ, phơi, tách vỏ",
+      "label_code": "self_declared",
+      "label_text": "Tự khai, chưa xác minh",
+      "verifier_role": null,
+      "verified_at": null
+    },
+    {
+      "at": "2026-07-14T08:00:00",
+      "time_precision": "day",
+      "kind": "lot_revision",
+      "detail": "lot_created",
+      "label_code": null,
+      "label_text": null,
+      "verifier_role": null,
+      "verified_at": null
+    },
+    {
+      "at": "2026-07-16T08:00:00",
+      "time_precision": "minute",
+      "kind": "lot_event",
+      "detail": "transformation",
+      "label_code": "self_declared",
+      "label_text": "Tự khai, chưa xác minh",
+      "verifier_role": null,
+      "verified_at": null
+    },
+    {
+      "at": "2026-07-16T08:00:00",
+      "time_precision": "minute",
+      "kind": "lot_revision",
+      "detail": "lot_created",
+      "label_code": null,
+      "label_text": null,
+      "verifier_role": null,
+      "verified_at": null
+    },
+    {
+      "at": "2026-07-16T18:00:00",
+      "time_precision": "day",
+      "kind": "lot_event",
+      "detail": "transport",
+      "label_code": "self_declared",
+      "label_text": "Tự khai, chưa xác minh",
+      "verifier_role": null,
+      "verified_at": null
+    },
+    {
+      "at": "2026-07-17T10:00:00",
+      "time_precision": "minute",
+      "kind": "lot_event",
+      "detail": "packaging",
+      "label_code": "self_declared",
+      "label_text": "Tự khai, chưa xác minh",
+      "verifier_role": null,
+      "verified_at": null
+    },
+    {
+      "at": "2026-07-17T10:00:00",
+      "time_precision": "minute",
+      "kind": "lot_revision",
+      "detail": "lot_created",
+      "label_code": null,
+      "label_text": null,
+      "verifier_role": null,
+      "verified_at": null
+    }
+  ]
+}

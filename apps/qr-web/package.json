@@ -1,0 +1,23 @@
+{
+  "name": "@trace/qr-web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc -p . && vite build",
+    "preview": "vite preview --host --port 8000",
+    "typecheck": "tsc -p .",
+    "screenshots": "node screenshot.mjs"
+  },
+  "dependencies": {
+    "@trace/contracts": "*",
+    "@trace/ui": "*",
+    "preact": "^10.29.8"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4"
+  }
+}

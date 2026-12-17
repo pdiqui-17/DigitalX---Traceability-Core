@@ -1,0 +1,152 @@
+/**
+ * Hợp đồng dữ liệu của trang QR: ba phản hồi A1–A3, đúng danh sách cột cho phép
+ * (plan v0.5.2, Việc 6, "Luật ở tầng API").
+ *
+ * Mốc 2 (ĐACN): chỉ là kiểu TypeScript, dữ liệu lấy từ file mẫu do tools/make_mocks.py sinh.
+ * ĐATN: chuyển thành schema zod; backend dùng để lọc cột, giao diện lấy kiểu bằng z.infer.
+ * Các cột chỉ có sau Việc 8 (integrity_state, on_schedule_ratio, source_no, verifier_scope)
+ * chưa có ở đây.
+ */
+
+/** Tỷ lệ trong khoảng 0..1. */
+export type Share = number;
+
+/** Ngày giờ ISO-8601; độ chính xác thật nằm ở time_precision. */
+export type IsoDateTime = string;
+
+export type TimePrecision = 'day' | 'hour' | 'minute';
+
+export type Unit = 'kg' | 'g' | 'l' | 'ml' | 'unit' | 'm3';
+
+/** v_lot_status.trace_state */
+export type TraceState =
+  | 'fully_traced'
+  | 'partially_untraceable'
+  | 'untraceable'
+  | 'share_inconsistent'
+  | 'unknown_share'
+  | 'cycle_detected';
+
+/** v_lot_status.chain_evidence_state */
+export type ChainEvidenceState =
+  | 'complete'
+  | 'incomplete'
+  | 'rejected'
+  | 'no_source_event'
+  | 'no_post_harvest_events';
+
+/** v_cycle_completeness.cycle_state */
+export type CycleState = 'complete' | 'incomplete' | 'undetermined';
+
+/** v_lot_sources.source_status (trang chỉ nhận hai giá trị này) */
+export type SourceStatus = 'harvest' | 'untraceable';
+
+/** v_record_display_state.label_code. Chữ hiển thị luôn lấy từ label_text, không viết cứng (L10). */
+export type LabelCode = 'rejected' | 'incomplete' | 'verified' | 'self_declared';
+
+/** agent.role của người xác minh */
+export type VerifierRole =
+  | 'farmer'
+  | 'technician'
+  | 'company'
+  | 'verifier'
+  | 'processor'
+  | 'certifier'
+  | 'system';
+
+/** lot_event.event_type */
+export type LotEventType = 'commingling' | 'transformation' | 'packaging' | 'purchase' | 'transport';
+
+/** A1 · GET /v1/lots/{mã} */
+export interface LotSummary {
+  product_name: string;
+  quantity: number;
+  unit: Unit;
+  packaging_spec: string | null;
+  traced_share: Share;
+  untraceable_share: Share;
+  complete_share: Share;
+  verified_share: Share;
+  undetermined_share: Share;
+  trace_state: TraceState;
+  chain_evidence_state: ChainEvidenceState;
+}
+
+/** A2 · GET /v1/lots/{mã}/sources, đã sắp theo share giảm dần. */
+export interface LotSource {
+  province: string | null;
+  commune: string | null;
+  share: Share;
+  source_status: SourceStatus;
+  cycle_state: CycleState | null;
+  completeness_ratio: Share | null;
+}
+
+interface RowBase {
+  at: IsoDateTime;
+  time_precision: TimePrecision;
+  label_code: LabelCode | null;
+  label_text: string | null;
+  verifier_role: VerifierRole | null;
+  verified_at: IsoDateTime | null;
+}
+
+/** Mốc gieo của một đợt canh tác nguồn. Không có nhãn. */
+export interface CycleAnchorRow extends RowBase {
+  kind: 'cycle_anchor';
+  detail: null;
+}
+
+/** Hoạt động canh tác; detail là tên loại hoạt động (mã loại là nội bộ). */
+export interface ActivityRow extends RowBase {
+  kind: 'activity';
+  detail: string;
+}
+
+export interface LotEventRow extends RowBase {
+  kind: 'lot_event';
+  detail: LotEventType;
+}
+
+/** Bản ghi lô. Ở ĐACN không có nhãn (label_code luôn NULL). */
+export interface LotRevisionRow extends RowBase {
+  kind: 'lot_revision';
+  detail: 'lot_created' | 'lot_corrected';
+}
+
+/** Số đo cảm biến, gộp theo ngày và loại cảm biến; không có giá trị đo, không có thiết bị. */
+export interface ObservationRow {
+  kind: 'observation';
+  at: IsoDateTime;
+  detail: string;
+  count: number;
+}
+
+/** Hoạt động không công khai: chỉ có số đếm theo nhãn. */
+export interface PrivateCountRow {
+  kind: 'private';
+  label_code: LabelCode | null;
+  count: number;
+}
+
+export type TimelineRow =
+  | CycleAnchorRow
+  | ActivityRow
+  | LotEventRow
+  | LotRevisionRow
+  | ObservationRow
+  | PrivateCountRow;
+
+/** File mẫu: ba phản hồi của một mã, gộp chung. */
+export interface LotBundle {
+  code: string;
+  lot: LotSummary;
+  sources: LotSource[];
+  timeline: TimelineRow[];
+}
+
+/** Mã lỗi của API (và của chế độ dữ liệu mẫu). */
+export type ApiErrorCode = 'INVALID_CODE' | 'LOT_NOT_FOUND' | 'UNAVAILABLE' | 'OFFLINE';
+
+/** Định dạng mã công khai, trùng luật ở tầng API. */
+export const PUBLIC_CODE_RE = /^[A-Z0-9][A-Z0-9-]{1,39}$/;

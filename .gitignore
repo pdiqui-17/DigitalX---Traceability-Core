@@ -7,3 +7,6 @@ docs/_tham_khao/
 .env
 node_modules/
 dist/
+
+# Ảnh chụp giao diện để tự soát; tạo lại bằng npm run screenshots
+apps/qr-web/screenshots/
