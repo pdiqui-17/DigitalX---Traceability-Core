@@ -79,7 +79,7 @@ Nguyên tắc: người không trực tiếp thiết kế là người đặt c�
 | 28/11 ✅ | Một bản K6 duy nhất: hộ D trong `run_scenarios.py`; `F15` (hộ E) chỉ là hồi quy. Cập nhật `docs/K6_lac_test_flow.md` | ✅ |
 | 28/11 ✅ | `docs/D1_D2_schema_design.md`: mục 6A (SD-06, 07, 10, 12, 13), **6B danh sách API**, **6C sơ đồ tuần tự quét QR** (cả nhánh lỗi), 6D điều kiện nghiệm thu trang QR; sửa mục 6 (bỏ "11 bước", F15 → K6), mục 7, mục 8 dòng 10–15 | ✅ Tài liệu khớp code và sổ quyết định |
 | 28/11 tối | Gửi Duy Đan số liệu E3 (K3–K6) và E4 (K1, K2, R1, N1, N2, F7) kèm link log; commit và push mọi thay đổi | `git status` sạch, đã push |
-| Ngay sau 29/11 | **Trang QR (bắt buộc, SD-14)**, theo thứ tự: view `v_activity_display_state` (SD-13) → bảng `evidence_link_retraction` (SD-10), cả hai qua `gen_views.py` / `gen_triggers.py` kèm test → truy vấn tham số hóa một lô → trang QR theo API A1–A3 | Quét QR thật → tóm tắt → từng hộ, từng hoạt động; 3 nhánh lỗi đúng (D1_D2 mục 6D) |
+| Ngay sau 29/11 | **Trang QR (bắt buộc, SD-14)**, theo thứ tự: view `v_record_display_state` (SD-13) → bảng `evidence_link_retraction` (SD-10), cả hai qua `gen_views.py` / `gen_triggers.py` kèm test → truy vấn tham số hóa một lô → trang QR theo API A1–A3 | Quét QR thật → tóm tắt → từng hộ, từng hoạt động; 3 nhánh lỗi đúng (D1_D2 mục 6D) |
 | Sau trang QR | Bộ mock mè đủ 11 bước theo quy trình Bình Thuận (Việc 1) | Có test chạy đạt |
 
 **Duy Đan — nội dung & minh chứng (Việc 4, 5, Evidence Board, slide)**

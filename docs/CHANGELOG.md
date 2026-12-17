@@ -17,6 +17,17 @@ Kiểm tra: <số đạt>/<tổng> trên SQLite và PostgreSQL
 
 ---
 
+## [v0.5.2] — 2026-12-16 — Việc 1 của plan v0.5.2 (nhãn hiển thị, SD-13)
+Kiểm tra: smoke_test **114/114** (103 + L1–L11) và K1–K6 6/6, trên SQLite và PostgreSQL 18; `review_tests` không đổi (SQLite 6 / 48, PostgreSQL 6 / 57, 0 chưa xử lý) — log ở `db/logs/`. Bảng không đổi; thêm 1 view, 1 trigger.
+### Thay đổi thiết kế
+- **View `v_record_display_state`** (`gen_views.py`, cuối `views_<hệ>.sql`): ghép hai trục trạng thái thành đúng một trong 4 nhãn `rejected` / `incomplete` / `verified` / `self_declared`, cho cả hoạt động và sự kiện lô. Tên mới thay cho `v_activity_display_state` vì view phủ cả sự kiện lô. `not_required` xếp như `complete`. Kèm `public_level`, `verifier_role`, `verified_at` của kết luận đang hiệu lực; không có tên người, `agent_id`, ghi chú. Kiểm: L1–L9.
+- **Chữ nhãn** "Thiếu minh chứng" đổi thành "Thiếu bằng chứng" cho khớp outline báo cáo (15/12). Chữ nhãn chỉ nằm trong view này; L10 tìm 4 chữ nhãn trong chuỗi SQL ở `gen_views.py`, `schema.sql` (và `qr/` khi có) để chắc không chỗ nào viết cứng.
+- **Trigger `trg_agent_role_guard`**: không đổi `agent.role` khi agent đã xác minh ít nhất một bản ghi, vì vai trò hiện trên trang QR. Các cột khác vẫn sửa được. Kiểm: L11.
+- Fixture `smoke_test.py` thêm loại hoạt động `FIELD_NOTE` (`public_level = 'private'`) để kiểm L7.
+- Tài liệu: D1_D2 6A.2, 6A.3, mục 7, mục 8 dòng 13; ghi chú có ngày dưới SD-13, SD-14 (không đổi nội dung quyết định); `plan.md`, `qr_sequence.mmd` đổi tên view.
+### Hoãn / giới hạn
+- Việc 2–8 của plan v0.5.2 chưa làm (chia phạm vi ĐACN / ĐATN ngày 15/12).
+
 ## [v0.5.1] — 2026-11-28 — nhóm chốt sổ quyết định SD-01…SD-18; ghi nhận họp với thầy (QR bắt buộc)
 Kiểm tra: smoke_test **103/103** (87 + W1–W16) và K1–K6 6/6, trên SQLite và PostgreSQL 18; `review_tests` 0 phát hiện chưa xử lý (6 giới hạn đã ghi: SQLite 6 / 48, PostgreSQL 6 / 57) — log ở `db/logs/`. Bảng không đổi; thêm 4 trigger; `v_lot_timeline` chuyển sang `views_<hệ>.sql` và thêm cột `kind_rank`.
 ### Sửa lỗi

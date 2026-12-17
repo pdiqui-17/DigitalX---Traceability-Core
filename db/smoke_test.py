@@ -1,4 +1,4 @@
-"""Bộ kiểm tra hồi quy schema v0.5.1 (103 kiểm tra: 87 của v0.5 + W1–W16) — cùng một bộ dữ liệu trên SQLite và PostgreSQL.
+"""Bộ kiểm tra hồi quy schema v0.5.2 (114 kiểm tra: 87 của v0.5 + W1–W16 của v0.5.1 + L1–L11 của v0.5.2) — cùng một bộ dữ liệu trên SQLite và PostgreSQL.
 
 Kịch bản trình bày K1–K6 (minh chứng E3, E4) nằm ở run_scenarios.py. File này giữ các
 kiểm tra mà sổ quyết định trích dẫn cho tiêu chí O1/O2 (F1–F7, R1, R4, N1, N2, N9, N17, V9,
@@ -13,6 +13,8 @@ Nhóm kiểm tra:
   R  — hồi quy cho các lỗi bên đánh giá đã tái hiện (R0–R5, D1–D3)
   C  — ràng buộc và trigger phải chặn dữ liệu sai
   V, N — bổ sung v0.4, v0.5
+  W  — hồi quy v0.5.1
+  L  — nhãn hiển thị v0.5.2 (SD-13)
 """
 import sys, pathlib
 
@@ -82,6 +84,8 @@ ins("evidence_requirement", "er4", None, "aggregation", "weighing_slip", 1, "gi�
 # dùng ở N17 — v0.5.1: cấu hình phải có trước khi crop profile có chu kỳ (RV1/RV2)
 ins("activity_type", "at_bt2", "st_cs", "TOP_DRESS_2", "Bón thúc 2", "optional", None, 0, 0, 0, None, "detail", "mock", 1)
 ins("evidence_requirement", "er_j", "at_bt2", None, "photo", 2, "mock", 1)
+# dùng ở L7 (v0.5.2): loại hoạt động không công khai — khai trước khi có chu kỳ vì sau đó cấu hình bị khóa
+ins("activity_type", "at_note", "st_cs", "FIELD_NOTE", "Ghi chú đồng ruộng", "optional", None, 0, 0, 0, None, "private", "mock", 1)
 ins("input_material", "m_ure", "fertilizer", "Urê", "N", None, "kg")
 ins("input_material", "m_x", "pesticide", "Thuốc X", "Hoạt chất X", "REG-X", "ml")
 ins("input_material", "m_y", "pesticide", "Thuốc Y", "Hoạt chất Y", "REG-Y", "ml")
@@ -530,6 +534,85 @@ check("W15", "mốc 'lot_created' của lô thu hoạch H-A = ngày thu hoạch,
       str(at_h).startswith("2027-02-10"), str(at_h))
 at_b = db.run("SELECT at FROM v_lot_timeline WHERE root_lot_id = 'b80' AND ref_id = 'b80_r1'")[0][0]
 check("W16", "mốc 'lot_created' của QR-80 = lúc đóng chai (RV13)", str(at_b).replace("T", " ").startswith("2027-02-22 10:00"), str(at_b))
+
+# ====================================================================
+print("\nL · Nhãn hiển thị v0.5.2 (SD-13, v_record_display_state)")
+def label(kind, rid):
+    r = db.run(f"SELECT label_code, public_level, verifier_role FROM v_record_display_state "
+               f"WHERE record_kind = {q(kind)} AND record_id = {q(rid)}")
+    return r[0] if r else None
+r = activity("l1", "cy", "at_bt", "u_c", "2026-12-21", [("m_ure", 1, "kg")]); evidence("photo", "activity_revision_id", r)
+verify("ver_l1", "activity_revision_id", r, "u_ktv", "rejected", at="2026-12-22T09:00:00")
+x = label("activity", "l1")
+check("L1", "đủ ảnh nhưng bị từ chối → 'rejected'", x and x[0] == "rejected", str(x))
+x = label("activity", "bt_x")
+check("L2", "đã xác minh nhưng 0 ảnh → 'incomplete' (luật thiếu bằng chứng đứng trước luật đã xác minh)", x and x[0] == "incomplete", str(x))
+r = activity("l3", "cy", "at_bt", "u_c", "2026-12-22"); evidence("photo", "activity_revision_id", r)
+verify("ver_l3", "activity_revision_id", r, "u_ktv", "verified", at="2026-12-23T09:00:00")
+x = label("activity", "l3")
+s3 = db.run("SELECT evidence_completeness FROM v_activity_status WHERE activity_id = 'l3'")[0][0]
+check("L3", "đủ ảnh, đã xác minh nhưng thiếu vật tư → 'incomplete'", x and x[0] == "incomplete" and s3 == "missing_inputs", f"{x}, {s3}")
+x = label("activity", "bt_a")
+check("L4", "đủ ảnh, đã xác minh → 'verified'", x and x[0] == "verified", str(x))
+x = label("activity", "ph_a")
+check("L5", "đủ ảnh, chưa xác minh → 'self_declared'", x and x[0] == "self_declared", str(x))
+x0 = label("lot_event", "e_vc")
+verify("ver_vc", "lot_event_id", "e_vc", "u_ktv", "verified", at="2027-02-14T09:00:00")
+x1 = label("lot_event", "e_vc")
+check("L6", "sự kiện lô không yêu cầu bằng chứng: chưa xác minh → 'self_declared', đã xác minh → 'verified'",
+      x0 and x1 and (x0[0], x1[0]) == ("self_declared", "verified") and x1[1] == "summary", f"{x0} → {x1}")
+activity("l7", "cy", "at_note", "u_c", "2026-12-23")
+x = label("activity", "l7")
+check("L7", "hoạt động loại 'private' mang mức công khai 'private'", x and x[1] == "private", str(x))
+verify("ver_l1b", "activity_revision_id", "l1_r1", "u_ktv2", "verified", supersedes="ver_l1", reason="đã kiểm lại tại ruộng", at="2026-12-24T09:00:00")
+x = label("activity", "l1")
+check("L8", "kết luận bị thay: nhãn và vai trò lấy theo kết luận mới (technician → verifier)",
+      x and (x[0], x[2]) == ("verified", "verifier"), str(x))
+miss = db.run("SELECT t.kind, t.ref_id FROM v_lot_timeline t LEFT JOIN v_record_display_state d "
+              "ON d.record_kind = t.kind AND d.record_id = t.ref_id "
+              "WHERE t.kind IN ('activity','lot_event') AND d.label_code IS NULL")
+n_rows = db.run("SELECT COUNT(*) FROM v_lot_timeline WHERE kind IN ('activity','lot_event')")[0][0]
+dup = db.run("SELECT record_kind, record_id FROM v_record_display_state GROUP BY record_kind, record_id HAVING COUNT(*) > 1")
+check("L9", "mọi dòng hoạt động / sự kiện lô của timeline có đúng một nhãn", int(n_rows) > 0 and not miss and not dup,
+      f"{n_rows} dòng, thiếu nhãn {miss[:3]}, trùng {dup[:3]}")
+
+import re
+ROOT = HERE.parent
+LABEL_TEXTS = ("Bị từ chối", "Thiếu bằng chứng", "Đã xác minh", "Tự khai, chưa xác minh")
+STR_RE = re.compile(r"'(?:[^'\n]|'')*'|\"[^\"\n]*\"|`[^`]*`")
+def literals(path):
+    out = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        s = line.strip()
+        if s.startswith(("#", "//", "--")):
+            continue
+        out += STR_RE.findall(re.sub(r"(--|//).*$", "", line))
+    return out
+scan = [HERE / "gen_views.py", HERE / "schema.sql"]
+qr = ROOT / "qr"
+if qr.exists():
+    scan += [p for p in qr.rglob("*") if p.suffix in (".py", ".sql", ".js", ".ts", ".tsx", ".jsx")
+             and not {"node_modules", "dist", "build"} & set(p.parts) and "mocks" not in p.relative_to(qr).parts]
+hits = {t: [(p.name, lit) for p in scan for lit in literals(p) if t in lit] for t in LABEL_TEXTS}
+gen = (HERE / f"views_{'postgres' if PG else 'sqlite'}.sql").read_text(encoding="utf-8")
+view_start = gen.index("CREATE VIEW v_record_display_state")
+in_view = all(gen.find(f"'{t}'") > view_start for t in LABEL_TEXTS)
+check("L10", "4 chữ nhãn chỉ xuất hiện một lần, trong định nghĩa v_record_display_state",
+      all(len(v) == 1 and v[0][0] == "gen_views.py" for v in hits.values()) and in_view,
+      "; ".join(f"{t}: {len(v)}" for t, v in hits.items()))
+try:
+    db.run("UPDATE agent SET role = 'farmer' WHERE agent_id = 'u_ktv'")
+    l11a = "KHÔNG bị chặn"
+except DBError as e:
+    l11a = str(e).splitlines()[0].replace("ERROR:  ", "")
+try:
+    db.run("UPDATE agent SET role = 'technician' WHERE agent_id = 'u_e'")
+    db.run("UPDATE agent SET name = 'Kỹ thuật viên (sửa chính tả)' WHERE agent_id = 'u_ktv'")
+    l11b = db.run("SELECT role FROM agent WHERE agent_id = 'u_e'")[0][0] == "technician"
+except DBError as e:
+    l11b = False; print("   ", e)
+check("L11", "đổi vai trò agent đã xác minh bị chặn đúng lý do; agent chưa xác minh đổi được; sửa tên vẫn được",
+      "không đổi vai trò" in l11a and l11b, f"{l11a[:80]}; lần sau {'được' if l11b else 'LỖI'}")
 
 ok = sum(1 for _, o in results if o)
 print(f"\nTổng ({DIALECT}): {ok}/{len(results)} đạt")

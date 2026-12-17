@@ -282,6 +282,12 @@ C. THIẾT KẾ
     - Ánh xạ đặt trong lõi để không mỗi ứng dụng tự diễn giải một kiểu.
   Thời điểm: quy tắc viết vào tài liệu thiết kế trước 29/11; view cài sau 29/11.
   Ảnh hưởng tới: plan.md mục 0 · tiêu chí O1 · D1_D2_schema_design.md · trang QR
+  Ghi chú 16/12/2026 (v0.5.2, không đổi quyết định):
+    - View đã cài với tên v_record_display_state (thay cho tên ví dụ ở trên);
+      phủ cả hoạt động và sự kiện lô.
+    - not_required (sự kiện lô không có yêu cầu minh chứng) xếp như complete.
+    - Chữ nhãn dòng 2 đổi thành "Thiếu bằng chứng" (chốt 15/12, cho khớp thuật
+      ngữ của outline báo cáo).
 
 
 ========================================================================
@@ -308,6 +314,7 @@ D. MINH CHỨNG CHO ĐACN
     - Mốc 29/11 không bị chặn: E4 là minh chứng năng lực truy xuất (SD-18). Trên
       slide, trang QR ghi đúng trạng thái: thiết kế xong, trang "Chưa có".
   Ảnh hưởng tới: SD-04 · plan.md Việc 3 · plan.md mục 3, 4, 6
+  Ghi chú 16/12/2026: view ở bước 1 đã cài với tên v_record_display_state (v0.5.2).
 
 [SD-15] Bộ kiểm thử cho E3 / E4                                 ĐÃ CHỐT
   Quyết định

@@ -1,4 +1,4 @@
--- Trigger cho SQLite (nạp sau schema.sql) — v0.5.1. SINH TỰ ĐỘNG bởi gen_triggers.py, đừng sửa tay.
+-- Trigger cho SQLite (nạp sau schema.sql) — v0.5.2. SINH TỰ ĐỘNG bởi gen_triggers.py, đừng sửa tay.
 
 -- T1 · Chỉ ghi thêm: chặn UPDATE/DELETE (chặn INSERT OR REPLACE: xem T0 ở cuối file)
 CREATE TRIGGER trg_activity_no_update BEFORE UPDATE ON activity BEGIN SELECT RAISE(ABORT, 'append-only: activity không cho UPDATE'); END;
@@ -163,6 +163,12 @@ BEGIN
                   AND NOT EXISTS (SELECT 1 FROM verification v2 WHERE v2.supersedes_verification_id = v.verification_id)
                   AND (NEW.supersedes_verification_id IS NULL OR NEW.supersedes_verification_id <> v.verification_id));
 END;
+
+-- T6 · Vai trò người xác minh hiện trên trang QR (v_record_display_state.verifier_role) → khóa khi agent đã xác minh
+--      (v0.5.2, Việc 1). Đổi vị trí công việc thì tạo agent mới. Các cột khác của agent vẫn sửa được.
+CREATE TRIGGER trg_agent_role_guard BEFORE UPDATE OF role ON agent
+WHEN NEW.role IS NOT OLD.role AND EXISTS (SELECT 1 FROM verification v WHERE v.verifier_id = OLD.agent_id)
+BEGIN SELECT RAISE(ABORT, 'agent: đã xác minh bản ghi, không đổi vai trò (tạo agent mới)'); END;
 
 -- T0 · Chặn INSERT OR REPLACE: REPLACE xóa dòng cũ mà KHÔNG chạy trigger DELETE (recursive_triggers tắt).
 -- Đặt cuối file vì SQLite chạy trigger tạo sau trước → báo đúng lý do 'trùng khóa'.
