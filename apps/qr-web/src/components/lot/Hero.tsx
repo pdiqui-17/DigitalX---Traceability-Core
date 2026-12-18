@@ -12,20 +12,20 @@ export function originTitle(lot: LotSummary, sources: LotSource[]): string {
   return `Nguyên liệu đến từ ${integer(n)} nơi trồng`;
 }
 
-/** Khối xanh mỏng khi lô đang tải hoặc lỗi: chỉ có mã lô, để thân trang vẫn bắt đầu ở cùng chỗ. */
+/** Khối đầu trang mỏng khi lô đang tải hoặc lỗi: chỉ có mã lô. */
 export function HeroSlim({ code }: { code: string }) {
   return (
     <div class="q-hero q-hero-slim">
       <div class="q-wrap">
-        <span class="q-code">Mã lô <span class="t-num">{code}</span></span>
+        <span class="q-code q-code-light">Mã lô <span class="t-num">{code}</span></span>
       </div>
     </div>
   );
 }
 
 /**
- * Khối xanh đầu trang: tên sản phẩm, quy cách, trạng thái truy được và thanh nguồn gốc.
- * compact: ở màn Nguồn, Nhật ký chỉ giữ tên sản phẩm để không chiếm chỗ.
+ * Thẻ hồ sơ đầu trang của lô: nền xanh rừng tạo điểm nhấn đặc trưng.
+ * Tên sản phẩm đặt đầu tiên, tiếp theo là quy cách, trạng thái truy nguồn và thanh tỷ lệ nguồn gốc.
  */
 export function Hero({ lot, sources, code, compact = false }: {
   lot: LotSummary;
@@ -36,28 +36,22 @@ export function Hero({ lot, sources, code, compact = false }: {
   const amount = `${integer(lot.quantity)} ${UNIT[lot.unit]}`;
   const trace = TRACE[lot.trace_state];
   return (
-    <div class={compact ? 'q-hero q-hero-compact' : 'q-hero'}>
-      <div class="q-wrap">
-        <div class="q-hero-grid">
-          <div class="q-hero-product">
-            <h1 class="q-hero-name">{lot.product_name}</h1>
-            <p class="q-hero-spec">
-              {lot.packaging_spec ? `${lot.packaging_spec}, lô gồm ${amount}` : `Lô gồm ${amount}`}
-            </p>
-            <div class="q-hero-meta">
-              <Badge tone={trace.tone} icon={trace.icon} onDark>{trace.text}</Badge>
-              <span class="q-code">Mã lô <span class="t-num">{code}</span></span>
-            </div>
-          </div>
-          {!compact && (
-            <section class="q-hero-origin" aria-labelledby="origin-title">
-              <h2 id="origin-title" class="q-hero-origin-title">{originTitle(lot, sources)}</h2>
-              <SourceBar sources={sources} />
-              <SourceLegend sources={sources} />
-            </section>
-          )}
-        </div>
+    <section class={compact ? 'q-dossier-head q-dossier-compact' : 'q-dossier-head'} aria-label="Thông tin chung của lô">
+      <h1 class="q-hero-name">{lot.product_name}</h1>
+      <p class="q-hero-spec">
+        {lot.packaging_spec ? `${lot.packaging_spec}, lô gồm ${amount}` : `Lô gồm ${amount}`}
+      </p>
+      <div class="q-hero-meta">
+        <Badge tone={trace.tone} icon={trace.icon} onDark>{trace.text}</Badge>
+        <span class="q-code">Mã lô <span class="t-num">{code}</span></span>
       </div>
-    </div>
+      {!compact && (
+        <div class="q-hero-origin" aria-labelledby="origin-title">
+          <h2 id="origin-title" class="q-hero-origin-title">{originTitle(lot, sources)}</h2>
+          <SourceBar sources={sources} />
+          <SourceLegend sources={sources} />
+        </div>
+      )}
+    </section>
   );
 }

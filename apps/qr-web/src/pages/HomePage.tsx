@@ -23,8 +23,8 @@ export function HomePage({ typed }: { typed: string | null }) {
         </div>
       </div>
       <div class="q-wrap q-body q-home-body">
-        <HowItWorks />
         <SampleLots />
+        <HowItWorks />
         <p class="q-more">
           <Link to="/gioi-thieu">Trang cho biết gì và không cho biết gì</Link>
         </p>

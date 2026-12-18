@@ -8,14 +8,13 @@ export interface TabItem {
  * Thanh chuyển màn. Là các liên kết thật (mở tab mới, chép link được);
  * onNavigate cho phép app chuyển màn tại chỗ khi bấm thường.
  */
-export function Tabs({ items, label, onDark = false, onNavigate }: {
+export function Tabs({ items, label, onNavigate }: {
   items: TabItem[];
   label: string;
-  onDark?: boolean;
   onNavigate?: (href: string) => void;
 }) {
   return (
-    <nav class={onDark ? 't-tabs t-tabs-on-dark' : 't-tabs'} aria-label={label}>
+    <nav class="t-tabs" aria-label={label}>
       {items.map((it) => (
         <a
           key={it.href}

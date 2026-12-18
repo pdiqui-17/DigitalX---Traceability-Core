@@ -43,8 +43,8 @@ export function ProductLabelArt({ code = 'QR-80' }: { code?: string }) {
       <svg viewBox="0 0 240 300" role="img" aria-labelledby="art-cap" class="q-art-svg">
         <g transform="rotate(-5 120 150)">
           {/* dây treo */}
-          <path d="M120 -4C96 10 142 22 120 40" fill="none" stroke="var(--gold-2)" stroke-width="2.5" stroke-linecap="round" />
-          <path d={TAG} fill="var(--surface)" />
+          <path d="M120 -4C96 10 142 22 120 40" fill="none" stroke="var(--gold-1)" stroke-width="2.5" stroke-linecap="round" />
+          <path d={TAG} fill="var(--surface)" stroke="var(--rule)" stroke-width="1.5" />
           <circle cx="120" cy="40" r="7" fill="var(--forest)" />
           <rect x="88" y="62" width="64" height="7" rx="3.5" fill="var(--forest)" />
           <rect x="100" y="76" width="40" height="4" rx="2" fill="var(--hull)" />

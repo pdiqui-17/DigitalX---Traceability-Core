@@ -11,6 +11,10 @@ Lõi dữ liệu truy xuất **có minh chứng** cho chuỗi mè → dầu mè:
 | `db/` | Schema SQL (SQLite + PostgreSQL), trigger, view, bộ kiểm tra, sinh sơ đồ |
 | `docs/` | Thiết kế schema (`D1_D2_schema_design.md`), nhật ký thay đổi (`CHANGELOG.md`), khảo sát giải pháp (`S1_khao_sat_giai_phap.md`), kế hoạch (`plan.md`), luồng test K6 (`K6_lac_test_flow.md`) |
 | `docs/diagrams/` | UML class diagram: `class_diagram.svg` (bản chính, cập nhật tay) và `class_diagram.mmd` (sinh tự động từ `db/schema.sql` để đối chiếu) |
+| `apps/qr-web/` | Website công khai TerraTrace (Vite + TypeScript + Preact): trang chủ tra cứu, ba màn của một lô (tóm tắt, nguồn, nhật ký), trang giới thiệu |
+| `packages/ui/` | Token thiết kế, font tự đóng gói, component dùng chung |
+| `packages/contracts/` | Kiểu dữ liệu các phản hồi mà trang QR nhận |
+| `tools/` | Script hỗ trợ: `make_mocks.py` sinh dữ liệu mẫu cho trang QR từ view của lõi |
 
 ## Chạy kiểm tra
 
@@ -80,6 +84,40 @@ Kết quả hiện tại (28/11/2026), log ở [`db/logs/`](db/logs/):
 
 6 phát hiện còn lại của bộ phản biện (G2, G4, RV5, RV8; RV14, RV15 do nhóm tự phát hiện) là giới hạn đã ghi trong `docs/D1_D2_schema_design.md` mục 8; script in riêng chúng ở dòng "Đã ghi giới hạn".
 
+## Chạy trang QR (giao diện)
+
+Cần Node.js 22 trở lên. Chạy ở thư mục gốc của repo. Trang hiện chạy trên **dữ liệu mẫu** sinh từ view của lõi, chưa có backend.
+
+```bash
+npm install          # lần đầu: cài thư viện cho cả apps/ và packages/
+npm run dev          # khi đang code, tự tải lại: http://localhost:5173
+npm run build        # build bản chạy thật vào apps/qr-web/dist/
+npm run preview      # chạy bản build: http://localhost:8000
+```
+
+Các đường dẫn để thử:
+
+| Đường dẫn | Màn |
+|---|---|
+| `/` | Trang chủ, nhập mã lô để tra cứu |
+| `/q/QR-80`, `/q/QR-80/nguon`, `/q/QR-80/nhat-ky` | Ba màn của một lô; lô mẫu khác: `QR-250`, `QR-LAC-200` |
+| `/q/QR-80?mock=k4` | Bộ kiểm thử: có một việc bị từ chối |
+| `/q/QR-T1?mock=untraceable` | Bộ kiểm thử: 60% nguyên liệu không rõ nguồn |
+| thêm `?mock=busy`, `?mock=offline`, `?mock=slow` | Giả lập hệ thống bận, mất kết nối, tải chậm |
+| `/gioi-thieu` | Trang giới thiệu |
+
+Lệnh khác:
+
+```bash
+npm run typecheck                         # kiểm tra kiểu TypeScript
+npm run mocks                             # sinh lại dữ liệu mẫu (chạy mỗi khi seed hoặc view đổi)
+npm run screenshots -w @trace/qr-web      # chụp các màn ở 390, 768, 1280 px vào apps/qr-web/screenshots/
+```
+
+`screenshots` cần đang chạy `npm run preview` và có Microsoft Edge (đổi trình duyệt bằng biến `QR_BROWSER`). Ảnh chụp không đưa vào git.
+
+Kiểm tra L10 trong `smoke_test.py` quét cả `apps/`, `packages/`, `tools/`: bốn chữ nhãn không được viết cứng trong code giao diện, chỉ được lấy từ dữ liệu.
+
 ## Thứ tự nạp schema
 
 - SQLite: `schema.sql` → `triggers_sqlite.sql` → `views_sqlite.sql` (mỗi kết nối bật `PRAGMA foreign_keys = ON`)
@@ -99,4 +137,4 @@ python3 gen_diagram.py               # → docs/diagrams/class_diagram.mmd (bả
 
 ## Trạng thái
 
-Schema v0.5 (đã qua 4 vòng đánh giá, xem `docs/CHANGELOG.md`). K1–K6 đạt trên SQLite và PostgreSQL. Thiết kế API truy xuất và sơ đồ tuần tự quét QR: `docs/D1_D2_schema_design.md` mục 6B–6C. Việc tiếp theo: **trang QR (điều kiện nghiệm thu)**, rồi bộ mock mè đủ 11 bước theo quy trình Bình Thuận. Quyết định phạm vi: `docs/Project_Scope_Decision.txt`; phân công: `docs/plan.md`.
+Schema v0.5 (đã qua 4 vòng đánh giá, xem `docs/CHANGELOG.md`). K1–K6 đạt trên SQLite và PostgreSQL. Thiết kế API truy xuất và sơ đồ tuần tự quét QR: `docs/D1_D2_schema_design.md` mục 6B–6C. Giao diện trang QR đã chạy trên dữ liệu mẫu (17/12/2026, xem mục "Chạy trang QR"). Việc tiếp theo: sinh ảnh QR để in và quét bằng điện thoại, rồi bộ mock mè đủ 11 bước theo quy trình Bình Thuận. Quyết định phạm vi: `docs/Project_Scope_Decision.txt`; phân công: `docs/plan.md`.

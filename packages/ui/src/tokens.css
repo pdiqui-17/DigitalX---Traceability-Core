@@ -1,27 +1,29 @@
 /*
- * Token thiết kế TerraTrace, hướng "Xanh nông trại" (chốt 17/12/2026).
+ * Token thiết kế TerraTrace, hướng "Hồ sơ xanh nông trại" (cập nhật 17/12/2026).
  * Mọi màu, cỡ chữ, khoảng cách lấy từ đây; component không viết mã màu.
  *
- *  - Xanh rừng: khối đầu trang (thương hiệu, cánh đồng).
+ *  - Nền sáng thoáng (#f6f7f4), phân tầng bằng đường kẻ mảnh và nền phụ nhẹ.
+ *  - Xanh rừng: màu nhấn có chủ đích (thương hiệu, nút chính, chỉ số đạt chuẩn).
  *  - Vàng hạt chín: màu riêng của từng nguồn trên thanh nguồn gốc.
  *  - Bốn tông trạng thái: chỉ dùng để nói nhãn và trạng thái.
- *  - Nền trang xanh xám rất nhạt, nội dung đặt trên thẻ trắng.
  */
 :root {
   /* Nền và bề mặt */
-  --bg: #f2f5f1;
+  --bg: #f6f7f4;
   --surface: #ffffff;
-  --hull: #e7ece6;         /* rãnh thanh tỷ lệ, nền phụ trong thẻ */
-  --rule: #dfe6de;         /* đường kẻ */
+  --surface-subtle: #edf1eb;
+  --hull: #e5ebe3;         /* rãnh thanh tỷ lệ */
+  --rule: #dce3da;         /* đường kẻ mảnh */
 
   /* Chữ */
-  --ink: #18261c;
-  --ink-soft: #4a594e;
-  --ink-faint: #5b685f;    /* chú thích, ngày (≥ 4,5:1 trên trắng và trên --bg) */
+  --ink: #152018;
+  --ink-soft: #455449;
+  --ink-faint: #5a685e;    /* chú thích, ngày (≥ 4,5:1 trên trắng và trên --bg) */
 
-  /* Xanh rừng: khối đầu trang */
+  /* Xanh rừng: điểm nhấn thương hiệu & trạng thái đạt */
   --forest: #1e4a2b;
   --forest-deep: #163a21;
+  --forest-wash: #ebf3ed;
   --on-forest: #f4f8f2;
   --on-forest-soft: #c3d6c6;
   --on-forest-line: rgb(255 255 255 / 0.16);
@@ -69,15 +71,15 @@
   --sp-6: 2rem;
   --sp-7: 3rem;
 
-  /* Bo góc theo cấp: huy hiệu < thẻ < khối đầu trang */
+  /* Bo góc tiết chế theo cấp */
   --r-s: 8px;
-  --r-m: 16px;
-  --r-l: 28px;
+  --r-m: 12px;
+  --r-l: 16px;
   --r-pill: 999px;
 
-  /* Bóng nhẹ, ngả xanh, chỉ cho thẻ và thanh tab */
-  --shadow-card: 0 1px 2px rgb(22 58 33 / 0.06), 0 6px 20px rgb(22 58 33 / 0.06);
-  --shadow-float: 0 2px 6px rgb(22 58 33 / 0.08), 0 10px 28px rgb(22 58 33 / 0.10);
+  /* Bóng rất nhẹ, ưu tiên đường kẻ mảnh */
+  --shadow-card: 0 1px 2px rgb(21 32 24 / 0.04);
+  --shadow-float: 0 4px 16px rgb(21 32 24 / 0.08);
 
   --gutter: 1rem;
   --ease: cubic-bezier(0.2, 0, 0, 1);
