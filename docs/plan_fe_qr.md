@@ -12,6 +12,8 @@
 - Xử lý ngày trong dữ liệu mẫu để nhật ký không hiện mốc sau ngày 06/01/2027.
 - Sinh ảnh QR, in ra, quét bằng điện thoại.
 
+**Mở rộng (17/12, làm trước cho ĐATN):** đầu trang, chân trang, trang chủ tra cứu, trang giới thiệu, trang "không có trang này". Xem `plan_fe_web.md`.
+
 **Không làm (ĐATN):** backend, API, truy vấn một chai (Việc 5), `integrity_state`, `on_schedule_ratio` theo đợt thu hoạch, `source_no`, `verifier_scope` (Việc 8), kết luận cách ly (P1).
 
 **Đạt khi** (trích `plan_v0.5.2_qr.md`, "Đạt ở ĐACN"): ba màn và các màn lỗi chạy trên dữ liệu mẫu sinh từ view, bản 390 px; điện thoại quét được mã in ra và mở được trang.
@@ -107,18 +109,48 @@ Hệ quả cho giao diện và demo:
 - Lọc mọi đối tượng qua danh sách cột cho phép của Việc 6, bỏ các cột chỉ có sau Việc 8. Kiểm tra cuối: không khóa nào kết thúc bằng `_id`, không giá trị nào trùng một mã nội bộ (theo tinh thần W-QR5).
 - Ghi `apps/qr-web/src/mocks/<mã>.json`. Chạy lại mỗi khi seed đổi.
 - Có tham số dời ngày (mục 9, bước 2).
-- Bộ mẫu kiểm thử `--k4`: nạp seed, chạy đúng câu `INSERT` xác minh `rejected` cho lần phun thuốc hộ A như kịch bản K4 (`db/run_scenarios.py`), rồi sinh mẫu QR-80 ghi ra `apps/qr-web/src/mocks/test/QR-80-k4.json`. Mở bằng `/q/QR-80?mock=k4`. Dùng để kiểm màu và chữ của nhãn "Bị từ chối" trên cả ba màn; không dùng trong video demo.
+- Hai bộ mẫu chỉ để kiểm thử giao diện (không in QR, không dùng trong video demo), script luôn sinh cùng ba mã chính, ghi vào `apps/qr-web/src/mocks/test/`:
+  - `k4.json`: nạp seed, chạy đúng câu `INSERT` xác minh `rejected` cho lần phun thuốc hộ A như kịch bản K4 (`db/run_scenarios.py`), rồi sinh mẫu QR-80. Mở bằng `/q/QR-80?mock=k4`. Kiểm màu và chữ của nhãn "Bị từ chối".
+  - `untraceable.json`: chuỗi riêng `QR-T1` gộp 400 kg hạt hộ A với 600 kg hạt không rõ nguồn (giống ca R1 của smoke_test). Mở bằng `/q/QR-T1?mock=untraceable`. Kiểm cách hiện phần không truy được. Không gộp thêm vào QR-80 được vì trigger chặn thêm đầu vào cho sự kiện gộp đã có đầu ra dùng tiếp.
+- Các cờ khác của chế độ mẫu: `?mock=busy`, `?mock=offline`, `?mock=slow` giả lập hệ thống bận, mất kết nối, tải chậm để chụp màn lỗi và màn đang tải.
 
-## 6. Hướng thiết kế (lượt 1 theo `frontend-design`, chốt ở bước 3 của mục 9)
+## 6. Hướng thiết kế "Hồ sơ xanh nông trại" (cập nhật 17/12, cân bằng cả Web máy tính & điện thoại)
 
-**Chủ đề, người xem, việc chính.** Người mua cầm chai dầu mè trong tay, quét mã ở cửa hàng hoặc ở nhà, đọc trên điện thoại. Việc chính: trong khoảng 30 giây biết được dầu này từ đâu và dữ liệu đáng tin tới mức nào. Giọng: trung thực, bình tĩnh, không quảng cáo.
+**Chủ đề, người xem, việc chính.** Người mua cầm sản phẩm trong tay (dữ liệu mẫu hiện có dầu mè, lạc; sản phẩm sẽ mở rộng), quét mã ở cửa hàng trên điện thoại hoặc tra cứu trên máy tính. Chữ và hình của giao diện không gắn với một sản phẩm; tên sản phẩm chỉ đến từ dữ liệu. Việc chính: trong khoảng 10–30 giây biết được sản phẩm này từ đâu và dữ liệu đáng tin tới mức nào. Giọng: trung thực, bình tĩnh, không quảng cáo.
 
-**Đề xuất ban đầu (sẽ rà lại ở lượt 2 trước khi code):**
-- **Màu:** lấy từ chính sản phẩm: màu nâu hạt mè rang làm màu chính, nền giấy kraft nhạt, chữ gần đen ấm; bốn màu nhãn (đạt, tự khai, thiếu, từ chối) đặt ở một chỗ trong `tokens.css`, ánh xạ theo `label_code`. Tránh hai kiểu mặc định mà skill liệt kê: nền kem với điểm nhấn màu đất nung, và gradient xanh làm trang trí.
-- **Chữ:** một họ chữ, có đủ dấu tiếng Việt, tự đóng gói trong `packages/ui/` (ví dụ Be Vietnam Pro, giấy phép OFL; tải file `.woff2` vào repo một lần). Số liệu dùng `tabular-nums`.
-- **Bố cục:** một cột trên điện thoại, căn trái. Chỗ "đáng nhớ" duy nhất là **thanh tỷ lệ nguồn gốc**: một thanh chia theo tỷ lệ góp của từng nguồn, phần không truy được hiện bằng màu riêng. Mọi thứ khác giữ yên.
-- **Icon:** một bộ nhỏ SVG viết sẵn trong code, không dùng font icon qua CDN.
-- **Chuyển động:** chỉ khi người dùng bấm (mở danh sách, chuyển màn); tôn trọng `prefers-reduced-motion`.
+**Vì sao tinh chỉnh từ bản cũ.** Bản cũ dùng hai khối xanh rừng đặc bo góc 28 px ở đầu và cuối trang ("kẹp bánh mì"), còn phần thân toàn thẻ trắng đổ bóng giống hệt nhau, và coi bản máy tính chỉ là "không vỡ". Bản cập nhật:
+- **Giữ khối hồ sơ xanh rừng (`#1e4a2b`) làm điểm nhấn đặc trưng**, bỏ chân trang xanh đậm và đầu trang chung nặng nề: thanh đầu trang trên nền trắng sạch, chân trang nền sáng dịu với đường kẻ mảnh (`#dce3da`).
+- **Bố cục Web máy tính (≥ 1024 px) dùng dạng Hồ sơ 2 cột bất đối xứng (Split Dossier)**: cột trái cố định giữ thẻ hồ sơ xanh rừng (tên sản phẩm đứng đầu, quy cách, huy hiệu truy nguồn, thanh tỷ lệ nguồn dày rõ) và thanh tab chuyển màn; cột phải rộng rãi hiển thị nội dung màn đang chọn.
+- **Đặt đúng trọng tâm chỉ số và làm gọn Nhật ký**: trong "Dữ liệu tin được tới đâu", đưa `Đủ bằng chứng` và `Được xác minh` (những chỉ số phân biệt giữa các lô) làm chính, `Truy được nguồn` đặt thành dòng phụ; thu gọn giải thích nhãn và bộ lọc Nhật ký thành một hàng gọn.
+
+**Token** (`packages/ui/src/tokens.css`):
+
+| Nhóm | Giá trị |
+|---|---|
+| Nền, chữ | nền `#f6f7f4`; thẻ `#ffffff`; nền phụ `#edf1eb`; rãnh `#e5ebe3`; kẻ `#dce3da`; chữ `#152018`; chữ phụ `#455449`; chú thích `#5a685e` (≥ 4,5:1 trên cả nền và thẻ) |
+| Xanh rừng (điểm nhấn) | `#1e4a2b` (nhãn nhận diện, tab đang chọn, nút chính, thanh tiến độ chính); `#163a21` (hover); nền xanh nhạt nhấn `#ebf3ed` |
+| Vàng mè (nguồn 1→4) | `#e2a12b`, `#ecbc5a`, `#f3d48f`, `#f8e6bc`, chữ trên vàng `#3a2905`; nguồn không truy được: vạch chéo |
+| Bốn tông trạng thái | đạt `#1d6440` / `#ddf0e3`; tự khai `#4d535c` / `#eaedf0`; thiếu `#8a4f00` / `#fcebcf`; từ chối `#9f2a1f` / `#f9e1dd` |
+| Chữ | Literata 600 cho tên sản phẩm, tiêu đề mục, con số chủ đạo; Be Vietnam Pro 400/500/600 cho nội dung. Cả hai OFL, tự đóng gói (latin, latin-ext, vietnamese; 242 KB) |
+| Thang chữ | tỷ lệ 1,25 trên nền 16 px: 13, 14, 16, 20, 25, 32; tên sản phẩm co giãn 30 → 44 px |
+| Khoảng cách, bo góc | bội 4 px; bo góc tiết chế: 16 px (khối hồ sơ / thẻ chính), 12 px (khối nội dung), 8 px (thanh nguồn, ô phần trăm); huy hiệu, tab, nút bo tròn hoặc 10 px |
+
+**Hình ảnh chính:** thanh tỷ lệ nguồn gốc màu vàng mè đi cùng kết luận truy xuất ngay trong khối nhận diện lô.
+
+**Co giãn theo cỡ màn:**
+
+| Cỡ màn | Bố cục |
+|---|---|
+| Dưới 768 px (điện thoại) | Một cột, lề 16 px. Phần đầu gọn (không mảng xanh khổng lồ), thanh tab dính đầu trang, các khối xếp dọc có phân cấp rõ |
+| 768–1023 px (máy tính bảng) | Lề 24–32 px. Tóm tắt chia lưới hợp lý; danh sách nguồn 2 cột |
+| Từ 1024 px (máy tính) | Khung 74rem. Trang lô dùng bố cục 2 cột bất đối xứng: cột trái hồ sơ lô (sticky), cột phải nội dung chi tiết. Trang chủ chia 2 cột cân đối với lô mẫu truy cập nhanh |
+
+**Component so với danh sách ở plan v0.5.2 Việc 6:**
+- Tầng 1 (`packages/ui`): `Badge` (có biến thể trên nền tối), `Meter` (thay `ProgressBar`), `Tabs` (có biến thể trên nền tối), `Notice`, `Button`, `Skeleton`, `StateView`, `Card`, `Section` (thẻ có tiêu đề, thay `SectionHeader`), `StatTile`, `Stepper`, `Icon`.
+- Tầng 2 (`apps/qr-web/src/components/lot`): `LabelBadge`, `StateBadge`, `Hero` (thay `ProductHeader`), `SourceBar` + `SourceLegend`, `TrustStats` (thay `ShareStats`), `ChainSummary` (thay `ChainStateCard`), `JourneyCard` (mới), `UntraceableNotice`, `SourceList` (gộp `SourceCard`), `TimelineView` (gộp `TimelineGroup`, `TimelineRow`, `PrivateCountRow`, `ObservationRow`), `LabelLegend`. Chưa có `IntegrityNotice`, `VerifierScope`, `SourceTag` (cần cột của Việc 8, ĐATN).
+- Logic nhật ký (chia giai đoạn, nhóm theo ngày, gộp dòng trùng) là hàm thuần ở `format/timeline.ts`, không nằm trong component.
+
+**Icon:** mười icon SVG viết tay trong `Icon.tsx`. **Chuyển động:** chỉ khi người dùng bấm (đổi tab, mở phần giải thích); khối chờ nhấp nháy khi đang tải; tôn trọng `prefers-reduced-motion`.
 
 ## 7. Nguyên tắc lấy từ taste-skill (đã lọc)
 
@@ -147,8 +179,8 @@ package.json             gốc workspaces ("apps/*", "packages/*"), script chạ
 tsconfig.base.json       cấu hình TypeScript dùng chung (strict)
 apps/qr-web/             @trace/qr-web: Vite + TypeScript + Preact
   package.json, vite.config.ts, tsconfig.json, index.html
-  src/                   api/, format/, components/lot/, pages/, mocks/, main.tsx
-  screenshots/           ảnh chụp 390 px và 1280 px để so trước và sau
+  src/                   api/, format/, components/{lot,home}/, layout/, pages/{lot/}, router.ts, nav.tsx, mocks/, main.tsx
+  screenshots/           ảnh chụp 390, 768, 1280 px để so trước và sau
 packages/ui/             @trace/ui: tokens.css, base.css, font .woff2, component tầng 1
 packages/contracts/      @trace/contracts: schemas.ts
 tools/
@@ -160,7 +192,9 @@ Gói nội bộ dùng thẳng mã nguồn TypeScript (khai `exports` trỏ vào 
 
 ## 9. Các bước làm
 
-Mỗi màn làm theo một vòng: **code → chụp màn hình 390 px bằng Edge chế độ ẩn → tự rà theo `frontend-design` (bỏ bớt một thứ) → rà code bằng `web-design-guidelines` → sửa**. Ảnh chụp lưu ở `apps/qr-web/screenshots/` để so trước và sau.
+Mỗi màn làm theo một vòng: **code → chụp màn hình ở 390, 768, 1280 px → tự rà theo `frontend-design` (bỏ bớt một thứ) → rà code bằng `web-design-guidelines` → sửa**. Ảnh chụp lưu ở `apps/qr-web/screenshots/` để so trước và sau.
+
+Chụp bằng `apps/qr-web/screenshot.mjs` (`npm run screenshots -w @trace/qr-web`, cần bản preview đang chạy): script mở Edge đã cài trên máy với hồ sơ tạm, điều khiển qua Chrome DevTools Protocol bằng WebSocket có sẵn của Node 22, giả lập đúng chiều rộng thiết bị, chụp cả trang và báo nếu trang tràn ngang. Không thêm phụ thuộc. Không dùng lệnh `--screenshot` của Edge vì trên Windows cửa sổ ẩn có chiều rộng tối thiểu khoảng 500 px, trang bị dàn ở 500 px rồi cắt còn 390; không dùng `puppeteer-core` vì kéo theo phụ thuộc có lỗ hổng và không khởi động được với bản Edge trên máy.
 
 | # | Bước | Ước lượng | Ra |
 |---|---|---|---|
@@ -181,6 +215,6 @@ Tổng khoảng 7,5 ngày làm việc, nằm trong 22/12 – 05/01. Nếu trễ 
 ## 10. Các điểm đã quyết (17/12)
 
 1. **Tên trang:** tạm dùng "TerraTrace" (Mạnh Dũng chọn 17/12). Tên đặt ở một hằng số duy nhất trong code để đổi dễ. Phần chữ còn lại của trang vẫn viết tiếng Việt.
-2. **Nhãn "Bị từ chối":** có bộ mẫu kiểm thử `QR-80-k4` (mục 5), không in QR.
+2. **Nhãn "Bị từ chối":** có bộ mẫu kiểm thử `k4` (mục 5), không in QR. Thêm bộ `untraceable` cho phần không rõ nguồn.
 3. **Công nghệ:** TypeScript + Preact.
 4. **Màn nguồn và nhật ký bản điện thoại:** tự dàn khi code, không làm thêm trên Stitch. Stitch chỉ dùng để tham khảo nội dung cần có trên từng màn, không theo phong cách của nó.

@@ -5,7 +5,10 @@ import { JourneyCard } from '../../components/lot/JourneyCard';
 import { TrustStats } from '../../components/lot/TrustStats';
 import { UntraceableNotice } from '../../components/lot/UntraceableNotice';
 
-export function SummaryPage({ data, link }: { data: LotBundle; link: (view: 'nguon' | 'nhat-ky') => ComponentChildren }) {
+export function SummaryPage({ data, link }: {
+  data: LotBundle;
+  link: (view: 'nguon' | 'nhat-ky') => ComponentChildren;
+}) {
   const { lot, timeline } = data;
   const verifiedRows = timeline.filter(
     (r) => r.kind !== 'private' && r.kind !== 'observation' && r.label_code === 'verified',

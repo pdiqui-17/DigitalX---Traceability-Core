@@ -54,19 +54,18 @@ export function LotPage({ code, view }: { code: string; view: LotView }) {
   );
 
   return (
-    <>
-      <Hero lot={result.data.lot} sources={result.data.sources} code={code} compact={view !== 'tom-tat'} />
-      <div class="q-tabstrip">
-        <div class="q-wrap">
+    <div class="q-wrap q-lot-shell">
+      <aside class="q-lot-rail">
+        <Hero lot={result.data.lot} sources={result.data.sources} code={code} compact={view !== 'tom-tat'} />
+        <div class="q-tabstrip">
           <Tabs
             label="Thông tin lô hàng"
-            onDark
             onNavigate={navigate}
             items={LOT_VIEWS.map((v) => ({ href: to(lotPath(code, v)), label: VIEW_TITLES[v], current: v === view }))}
           />
         </div>
-      </div>
-      <div class="q-wrap q-body">
+      </aside>
+      <div class="q-lot-main">
         {view === 'nguon' ? (
           <SourcesPage data={result.data} />
         ) : view === 'nhat-ky' ? (
@@ -75,6 +74,6 @@ export function LotPage({ code, view }: { code: string; view: LotView }) {
           <SummaryPage data={result.data} link={link} />
         )}
       </div>
-    </>
+    </div>
   );
 }

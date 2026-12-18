@@ -1,6 +1,6 @@
 import type { LotSource } from '@trace/contracts';
-import { place } from '../../format/location';
 import { Icon } from '@trace/ui';
+import { place } from '../../format/location';
 import { percent } from '../../format/number';
 
 /** Lớp màu của nguồn thứ i (vàng đậm → nhạt theo thứ tự góp); nguồn không truy được dùng vạch chéo. */
@@ -20,8 +20,8 @@ export function indexed(sources: LotSource[]): { s: LotSource; cls: string }[] {
 }
 
 /**
- * Thanh tỷ lệ nguồn gốc: một thanh chia theo phần góp của từng nguồn.
- * Hình ảnh chính của trang: nhìn một lần là biết sản phẩm đến từ mấy nơi, phần nào không rõ.
+ * Thanh tỷ lệ nguồn gốc: hình ảnh chính của khối hồ sơ lô.
+ * Đủ dày để hiển thị rõ tỷ lệ vàng mè và phần vạch chéo không rõ nguồn.
  */
 export function SourceBar({ sources }: { sources: LotSource[] }) {
   const parts = indexed(sources);
