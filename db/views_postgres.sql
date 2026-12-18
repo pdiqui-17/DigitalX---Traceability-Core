@@ -1,4 +1,4 @@
--- View có phép tính ngày — postgres (nạp sau schema.sql và triggers_postgres.sql) — v0.5
+-- View có phép tính ngày và view nhãn hiển thị — postgres (nạp sau schema.sql và triggers_postgres.sql) — v0.5.2
 -- SINH TỰ ĐỘNG bởi gen_views.py, đừng sửa tay.
 
 -- Mỗi chu kỳ × mỗi hoạt động BẮT BUỘC theo crop profile: có ghi chưa, đúng lịch không
@@ -138,7 +138,7 @@ WHERE l.lot_type <> 'harvest' AND NOT EXISTS (SELECT 1 FROM lot_event e WHERE e.
 UNION ALL
 SELECT 'event_without_inputs', e.event_id, 'Sự kiện gộp/chế biến/đóng gói không có đầu vào'
 FROM lot_event e
-WHERE e.event_type IN ('aggregation','transformation','packaging')
+WHERE e.event_type IN ('commingling','transformation','packaging')
   AND NOT EXISTS (SELECT 1 FROM lot_input li WHERE li.event_id = e.event_id)
 UNION ALL
 SELECT 'milestone_with_inputs', e.event_id, 'Mốc thu mua/vận chuyển không được có đầu vào'
@@ -148,7 +148,7 @@ WHERE e.event_type IN ('purchase','transport')
 UNION ALL
 SELECT 'lot_type_mismatch', e.event_id, 'Loại lô đầu ra không khớp loại sự kiện (dữ liệu nạp trước khi có trigger)'
 FROM lot_event e JOIN lot l ON l.lot_id = e.output_lot_id
-WHERE l.lot_type <> CASE e.event_type WHEN 'aggregation' THEN 'aggregated' WHEN 'transformation' THEN 'processed'
+WHERE l.lot_type <> CASE e.event_type WHEN 'commingling' THEN 'commingled' WHEN 'transformation' THEN 'processed'
                                       WHEN 'packaging' THEN 'packaged' END
 UNION ALL
 SELECT 'harvest_without_lot', a.activity_id, 'Hoạt động thu hoạch chưa sinh lô'
@@ -277,3 +277,42 @@ SELECT x.root_lot_id, v.verified_at, 'minute', 'verification',
        v.verification_id, 'lot_revision', v.verifier_id, NULL, v.result, 'app', 6
 FROM v_lot_ancestors x JOIN lot_revision r ON r.lot_id = x.lot_id
 JOIN verification v ON v.lot_revision_id = r.lot_revision_id;
+
+-- Nhãn hiển thị (v0.5.2, SD-13): ghép hai trục trạng thái thành ĐÚNG MỘT trong 4 nhãn, cho cả hoạt động và sự kiện lô.
+-- Xét từ trên xuống: rejected → incomplete (thiếu bằng chứng / thiếu đầu vào) → verified → self_declared.
+--   not_required (sự kiện lô không có yêu cầu) xếp như complete: không có yêu cầu thì không thể thiếu.
+-- Chữ nhãn CHỈ nằm ở view này; nơi khác (trang QR, kiểm thử) đọc từ đây, kiểm thử so mã nhãn (L10).
+-- View hiển thị, không cho view tính toán đọc (QĐ7). Không chứa tên người, agent_id hay ghi chú.
+-- Khóa (record_kind, record_id) khớp (kind, ref_id) của v_lot_timeline.
+CREATE VIEW v_record_display_state AS
+SELECT x.record_kind, x.record_id, x.evidence_completeness, x.verification_state, x.label_code,
+       CASE x.label_code
+         WHEN 'rejected'   THEN 'Bị từ chối'
+         WHEN 'incomplete' THEN 'Thiếu bằng chứng'
+         WHEN 'verified'   THEN 'Đã xác minh'
+         ELSE 'Tự khai, chưa xác minh'
+       END AS label_text,
+       x.public_level, x.verifier_role, x.verified_at
+FROM (
+  SELECT r.*,
+         CASE
+           WHEN r.verification_state = 'rejected' THEN 'rejected'
+           WHEN r.evidence_completeness NOT IN ('complete','not_required') THEN 'incomplete'
+           WHEN r.verification_state = 'verified' THEN 'verified'
+           ELSE 'self_declared'
+         END AS label_code
+  FROM (
+    SELECT 'activity' AS record_kind, s.activity_id AS record_id, s.evidence_completeness, s.verification_state,
+           t.public_level, ag.role AS verifier_role, v.verified_at
+    FROM v_activity_status s
+    JOIN activity_type t ON t.activity_type_id = s.activity_type_id
+    LEFT JOIN v_verification_effective v ON v.activity_revision_id = s.revision_id
+    LEFT JOIN agent ag ON ag.agent_id = v.verifier_id
+    UNION ALL
+    SELECT 'lot_event', s.event_id, s.evidence_completeness, s.verification_state,
+           'summary', ag.role, v.verified_at
+    FROM v_lot_event_status s
+    LEFT JOIN v_verification_effective v ON v.lot_event_id = s.event_id
+    LEFT JOIN agent ag ON ag.agent_id = v.verifier_id
+  ) r
+) x;

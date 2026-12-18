@@ -1,0 +1,115 @@
+import type {
+  ChainEvidenceState,
+  CycleState,
+  LabelCode,
+  LotEventType,
+  TraceState,
+  Unit,
+  VerifierRole,
+} from '@trace/contracts';
+import type { IconName, Tone } from '@trace/ui';
+
+/*
+ * Chữ hiển thị cho các giá trị enum của lõi. Đây là từ vựng cố định của schema, không phải chữ nhãn:
+ * chữ của 4 nhãn luôn lấy từ label_text trong dữ liệu (L10 cấm viết cứng ở đây).
+ */
+
+export const EVENT: Record<LotEventType, string> = {
+  commingling: 'Gộp nguyên liệu từ các nơi trồng',
+  transport: 'Vận chuyển',
+  transformation: 'Chế biến',
+  packaging: 'Đóng gói',
+  purchase: 'Thu mua',
+};
+
+/** Tên ngắn cho dải bước ở màn tóm tắt. */
+export const EVENT_SHORT: Record<LotEventType, string> = {
+  commingling: 'Gộp lô',
+  transport: 'Vận chuyển',
+  transformation: 'Chế biến',
+  packaging: 'Đóng gói',
+  purchase: 'Thu mua',
+};
+
+export const REVISION: Record<'lot_created' | 'lot_corrected', string> = {
+  lot_created: 'Lập lô hàng',
+  lot_corrected: 'Đính chính thông tin lô',
+};
+
+const SENSOR: Record<string, string> = {
+  soil_moisture: 'độ ẩm đất',
+  soil_temperature: 'nhiệt độ đất',
+  air_temperature: 'nhiệt độ không khí',
+  air_humidity: 'độ ẩm không khí',
+  rainfall: 'lượng mưa',
+};
+export function sensor(type: string): string {
+  return SENSOR[type] ?? 'cảm biến';
+}
+
+export const ROLE: Record<VerifierRole, string> = {
+  farmer: 'Nông hộ',
+  technician: 'Kỹ thuật viên',
+  company: 'Doanh nghiệp',
+  verifier: 'Kiểm định viên',
+  processor: 'Cơ sở chế biến',
+  certifier: 'Tổ chức chứng nhận',
+  system: 'Hệ thống',
+};
+
+export const UNIT: Record<Unit, string> = {
+  kg: 'kg',
+  g: 'g',
+  l: 'lít',
+  ml: 'ml',
+  unit: 'sản phẩm',
+  m3: 'm³',
+};
+
+interface StateText {
+  text: string;
+  tone: Tone;
+  icon: IconName;
+}
+
+export const TRACE: Record<TraceState, StateText> = {
+  fully_traced: { text: 'Truy được toàn bộ nguồn', tone: 'positive', icon: 'check' },
+  partially_untraceable: { text: 'Một phần không rõ nguồn', tone: 'caution', icon: 'alert' },
+  untraceable: { text: 'Không truy được nguồn', tone: 'negative', icon: 'cross' },
+  share_inconsistent: { text: 'Số liệu nguồn chưa khớp', tone: 'caution', icon: 'alert' },
+  unknown_share: { text: 'Chưa rõ tỷ lệ các nguồn', tone: 'caution', icon: 'alert' },
+  cycle_detected: { text: 'Dữ liệu nguồn có lỗi', tone: 'negative', icon: 'cross' },
+};
+
+export const CHAIN: Record<ChainEvidenceState, StateText> = {
+  complete: { text: 'Đủ bằng chứng', tone: 'positive', icon: 'check' },
+  incomplete: { text: 'Còn khâu thiếu', tone: 'caution', icon: 'alert' },
+  rejected: { text: 'Có khâu không đạt', tone: 'negative', icon: 'cross' },
+  no_source_event: { text: 'Chưa ghi khâu nhận nguyên liệu', tone: 'caution', icon: 'alert' },
+  no_post_harvest_events: { text: 'Chưa có khâu sau thu hoạch', tone: 'neutral', icon: 'dash' },
+};
+
+export const CYCLE: Record<CycleState, StateText> = {
+  complete: { text: 'Đủ bằng chứng canh tác', tone: 'positive', icon: 'check' },
+  incomplete: { text: 'Chưa đủ bằng chứng canh tác', tone: 'caution', icon: 'alert' },
+  undetermined: { text: 'Chưa xác định được lịch canh tác', tone: 'neutral', icon: 'dash' },
+};
+
+/** Màu và icon của 4 nhãn, ánh xạ theo label_code (đặt một chỗ). */
+export const LABEL_STYLE: Record<LabelCode, { tone: Tone; icon: IconName }> = {
+  verified: { tone: 'positive', icon: 'check' },
+  self_declared: { tone: 'neutral', icon: 'dash' },
+  incomplete: { tone: 'caution', icon: 'alert' },
+  rejected: { tone: 'negative', icon: 'cross' },
+};
+
+/** Giải thích nghĩa của từng nhãn (tên nhãn lấy từ dữ liệu). */
+export const LABEL_MEANING: Record<LabelCode, string> = {
+  verified: 'Người ghi đã nộp đủ ảnh, phiếu, và một người khác đã kiểm tra, xác nhận.',
+  self_declared: 'Người ghi đã nộp đủ ảnh, phiếu, nhưng chưa ai kiểm tra lại.',
+  incomplete: 'Việc này còn thiếu ảnh hoặc phiếu theo yêu cầu.',
+  rejected: 'Người kiểm tra không chấp nhận ghi chép này.',
+};
+
+/** Thứ tự hiển thị nhãn: cái cần chú ý lên trước. */
+export const LABEL_ORDER: LabelCode[] = ['rejected', 'incomplete', 'self_declared', 'verified'];

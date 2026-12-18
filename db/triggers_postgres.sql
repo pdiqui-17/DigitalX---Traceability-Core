@@ -1,4 +1,4 @@
--- Trigger cho PostgreSQL (nạp sau schema.sql) — v0.5.1. SINH TỰ ĐỘNG bởi gen_triggers.py, đừng sửa tay.
+-- Trigger cho PostgreSQL (nạp sau schema.sql) — v0.5.2. SINH TỰ ĐỘNG bởi gen_triggers.py, đừng sửa tay.
 
 CREATE FUNCTION f_append_only() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN RAISE EXCEPTION 'append-only: % không cho %', TG_TABLE_NAME, TG_OP; END $$;
@@ -132,7 +132,7 @@ CREATE TRIGGER trg_farm_guard BEFORE UPDATE OR DELETE ON farm FOR EACH ROW EXECU
 CREATE FUNCTION f_lot_event_output_type() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF NEW.output_lot_id IS NOT NULL AND (SELECT lot_type FROM lot WHERE lot_id = NEW.output_lot_id) IS DISTINCT FROM
-     (CASE NEW.event_type WHEN 'aggregation' THEN 'aggregated' WHEN 'transformation' THEN 'processed' WHEN 'packaging' THEN 'packaged' END) THEN
+     (CASE NEW.event_type WHEN 'commingling' THEN 'commingled' WHEN 'transformation' THEN 'processed' WHEN 'packaging' THEN 'packaged' END) THEN
     RAISE EXCEPTION 'lot_event: loại lô đầu ra không khớp loại sự kiện';
   END IF;
   RETURN NEW;
@@ -209,3 +209,12 @@ BEGIN
   RETURN NEW;
 END $$;
 CREATE TRIGGER trg_verification_check BEFORE INSERT ON verification FOR EACH ROW EXECUTE FUNCTION f_verification_check();
+
+CREATE FUNCTION f_agent_role_guard() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF NEW.role IS DISTINCT FROM OLD.role AND EXISTS (SELECT 1 FROM verification v WHERE v.verifier_id = OLD.agent_id) THEN
+    RAISE EXCEPTION 'agent: đã xác minh bản ghi, không đổi vai trò (tạo agent mới)';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER trg_agent_role_guard BEFORE UPDATE OF role ON agent FOR EACH ROW EXECUTE FUNCTION f_agent_role_guard();

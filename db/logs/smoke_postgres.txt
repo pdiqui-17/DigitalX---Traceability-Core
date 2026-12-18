@@ -115,4 +115,17 @@ W · Hồi quy v0.5.1 (phát hiện RV của đánh giá độc lập trên v0.5
   [ĐẠT] W15 mốc 'lot_created' của lô thu hoạch H-A = ngày thu hoạch, không phải ngày nạp (RV13) — 2027-02-10 00:00:00
   [ĐẠT] W16 mốc 'lot_created' của QR-80 = lúc đóng chai (RV13) — 2027-02-22 10:00:00
 
-Tổng (postgres): 103/103 đạt
+L · Nhãn hiển thị v0.5.2 (SD-13, v_record_display_state)
+  [ĐẠT] L1 đủ ảnh nhưng bị từ chối → 'rejected' — ('rejected', 'detail', 'technician')
+  [ĐẠT] L2 đã xác minh nhưng 0 ảnh → 'incomplete' (luật thiếu bằng chứng đứng trước luật đã xác minh) — ('incomplete', 'detail', 'technician')
+  [ĐẠT] L3 đủ ảnh, đã xác minh nhưng thiếu vật tư → 'incomplete' — ('incomplete', 'detail', 'technician'), missing_inputs
+  [ĐẠT] L4 đủ ảnh, đã xác minh → 'verified' — ('verified', 'detail', 'technician')
+  [ĐẠT] L5 đủ ảnh, chưa xác minh → 'self_declared' — ('self_declared', 'detail', None)
+  [ĐẠT] L6 sự kiện lô không yêu cầu bằng chứng: chưa xác minh → 'self_declared', đã xác minh → 'verified' — ('self_declared', 'summary', None) → ('verified', 'summary', 'technician')
+  [ĐẠT] L7 hoạt động loại 'private' mang mức công khai 'private' — ('self_declared', 'private', None)
+  [ĐẠT] L8 kết luận bị thay: nhãn và vai trò lấy theo kết luận mới (technician → verifier) — ('verified', 'detail', 'verifier')
+  [ĐẠT] L9 mọi dòng hoạt động / sự kiện lô của timeline có đúng một nhãn — 139 dòng, thiếu nhãn [], trùng []
+  [ĐẠT] L10 4 chữ nhãn chỉ xuất hiện một lần, trong định nghĩa v_record_display_state — Bị từ chối: 1; Thiếu bằng chứng: 1; Đã xác minh: 1; Tự khai, chưa xác minh: 1
+  [ĐẠT] L11 đổi vai trò agent đã xác minh bị chặn đúng lý do; agent chưa xác minh đổi được; sửa tên vẫn được — agent: đã xác minh bản ghi, không đổi vai trò (tạo agent mới); lần sau được
+
+Tổng (postgres): 114/114 đạt

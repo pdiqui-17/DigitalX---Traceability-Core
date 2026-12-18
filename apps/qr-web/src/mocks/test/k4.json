@@ -1,0 +1,272 @@
+{
+  "code": "QR-80",
+  "lot": {
+    "product_name": "Dầu mè rang",
+    "quantity": 2500,
+    "unit": "unit",
+    "packaging_spec": "Chai thủy tinh 80ml",
+    "traced_share": 1.0,
+    "untraceable_share": 0,
+    "complete_share": 0,
+    "verified_share": 0,
+    "undetermined_share": 0,
+    "trace_state": "fully_traced",
+    "chain_evidence_state": "complete"
+  },
+  "sources": [
+    {
+      "province": "Tây Ninh",
+      "commune": "Lương Hòa",
+      "share": 0.4,
+      "source_status": "harvest",
+      "cycle_state": "incomplete",
+      "completeness_ratio": 1.0
+    },
+    {
+      "province": "Tây Ninh",
+      "commune": "Lương Hòa",
+      "share": 0.35,
+      "source_status": "harvest",
+      "cycle_state": "incomplete",
+      "completeness_ratio": 0.5
+    },
+    {
+      "province": "Tây Ninh",
+      "commune": "Lương Hòa",
+      "share": 0.25,
+      "source_status": "harvest",
+      "cycle_state": "incomplete",
+      "completeness_ratio": 0.5
+    }
+  ],
+  "timeline": [
+    {
+      "at": "2025-11-20",
+      "time_precision": "day",
+      "kind": "cycle_anchor",
+      "detail": null,
+      "label_code": null,
+      "label_text": null,
+      "verifier_role": null,
+      "verified_at": null
+    },
+    {
+      "at": "2025-11-20",
+      "time_precision": "day",
+      "kind": "cycle_anchor",
+      "detail": null,
+      "label_code": null,
+      "label_text": null,
+      "verifier_role": null,
+      "verified_at": null
+    },
+    {
+      "at": "2025-11-20",
+      "time_precision": "day",
+      "kind": "cycle_anchor",
+      "detail": null,
+      "label_code": null,
+      "label_text": null,
+      "verifier_role": null,
+      "verified_at": null
+    },
+    {
+      "at": "2025-12-01",
+      "kind": "observation",
+      "detail": "soil_moisture",
+      "count": 1
+    },
+    {
+      "at": "2025-12-05T08:00:00",
+      "time_precision": "day",
+      "kind": "activity",
+      "detail": "Bón thúc lần 1",
+      "label_code": "verified",
+      "label_text": "Đã xác minh",
+      "verifier_role": "technician",
+      "verified_at": "2025-12-10T09:00:00"
+    },
+    {
+      "at": "2025-12-05T08:00:00",
+      "time_precision": "day",
+      "kind": "activity",
+      "detail": "Bón thúc lần 1",
+      "label_code": "incomplete",
+      "label_text": "Thiếu bằng chứng",
+      "verifier_role": null,
+      "verified_at": null
+    },
+    {
+      "at": "2025-12-08",
+      "kind": "observation",
+      "detail": "soil_moisture",
+      "count": 1
+    },
+    {
+      "at": "2026-01-05",
+      "kind": "observation",
+      "detail": "soil_moisture",
+      "count": 1
+    },
+    {
+      "at": "2026-01-20T08:00:00",
+      "time_precision": "day",
+      "kind": "activity",
+      "detail": "Phun thuốc BVTV",
+      "label_code": "self_declared",
+      "label_text": "Tự khai, chưa xác minh",
+      "verifier_role": null,
+      "verified_at": null
+    },
+    {
+      "at": "2026-02-05T08:00:00",
+      "time_precision": "day",
+      "kind": "activity",
+      "detail": "Phun thuốc BVTV",
+      "label_code": "rejected",
+      "label_text": "Bị từ chối",
+      "verifier_role": "technician",
+      "verified_at": "2026-02-20T09:00:00"
+    },
+    {
+      "at": "2026-02-10T08:00:00",
+      "time_precision": "day",
+      "kind": "activity",
+      "detail": "Thu hoạch",
+      "label_code": "self_declared",
+      "label_text": "Tự khai, chưa xác minh",
+      "verifier_role": null,
+      "verified_at": null
+    },
+    {
+      "at": "2026-02-10T08:00:00",
+      "time_precision": "day",
+      "kind": "activity",
+      "detail": "Thu hoạch",
+      "label_code": "self_declared",
+      "label_text": "Tự khai, chưa xác minh",
+      "verifier_role": null,
+      "verified_at": null
+    },
+    {
+      "at": "2026-02-10T08:00:00",
+      "time_precision": "day",
+      "kind": "activity",
+      "detail": "Thu hoạch",
+      "label_code": "self_declared",
+      "label_text": "Tự khai, chưa xác minh",
+      "verifier_role": null,
+      "verified_at": null
+    },
+    {
+      "at": "2026-02-10T08:00:00",
+      "time_precision": "day",
+      "kind": "lot_revision",
+      "detail": "lot_created",
+      "label_code": null,
+      "label_text": null,
+      "verifier_role": null,
+      "verified_at": null
+    },
+    {
+      "at": "2026-02-10T08:00:00",
+      "time_precision": "day",
+      "kind": "lot_revision",
+      "detail": "lot_created",
+      "label_code": null,
+      "label_text": null,
+      "verifier_role": null,
+      "verified_at": null
+    },
+    {
+      "at": "2026-02-10T08:00:00",
+      "time_precision": "day",
+      "kind": "lot_revision",
+      "detail": "lot_created",
+      "label_code": null,
+      "label_text": null,
+      "verifier_role": null,
+      "verified_at": null
+    },
+    {
+      "at": "2026-02-12T09:00:00",
+      "time_precision": "minute",
+      "kind": "lot_event",
+      "detail": "commingling",
+      "label_code": "verified",
+      "label_text": "Đã xác minh",
+      "verifier_role": "company",
+      "verified_at": "2026-02-12T10:00:00"
+    },
+    {
+      "at": "2026-02-12T09:00:00",
+      "time_precision": "minute",
+      "kind": "lot_revision",
+      "detail": "lot_created",
+      "label_code": null,
+      "label_text": null,
+      "verifier_role": null,
+      "verified_at": null
+    },
+    {
+      "at": "2026-02-13T10:00:00",
+      "time_precision": "minute",
+      "kind": "lot_revision",
+      "detail": "lot_corrected",
+      "label_code": null,
+      "label_text": null,
+      "verifier_role": null,
+      "verified_at": null
+    },
+    {
+      "at": "2026-02-13T14:00:00",
+      "time_precision": "day",
+      "kind": "lot_event",
+      "detail": "transport",
+      "label_code": "self_declared",
+      "label_text": "Tự khai, chưa xác minh",
+      "verifier_role": null,
+      "verified_at": null
+    },
+    {
+      "at": "2026-02-20T08:00:00",
+      "time_precision": "minute",
+      "kind": "lot_event",
+      "detail": "transformation",
+      "label_code": "self_declared",
+      "label_text": "Tự khai, chưa xác minh",
+      "verifier_role": null,
+      "verified_at": null
+    },
+    {
+      "at": "2026-02-20T08:00:00",
+      "time_precision": "minute",
+      "kind": "lot_revision",
+      "detail": "lot_created",
+      "label_code": null,
+      "label_text": null,
+      "verifier_role": null,
+      "verified_at": null
+    },
+    {
+      "at": "2026-02-22T10:00:00",
+      "time_precision": "minute",
+      "kind": "lot_event",
+      "detail": "packaging",
+      "label_code": "self_declared",
+      "label_text": "Tự khai, chưa xác minh",
+      "verifier_role": null,
+      "verified_at": null
+    },
+    {
+      "at": "2026-02-22T10:00:00",
+      "time_precision": "minute",
+      "kind": "lot_revision",
+      "detail": "lot_created",
+      "label_code": null,
+      "label_text": null,
+      "verifier_role": null,
+      "verified_at": null
+    }
+  ]
+}

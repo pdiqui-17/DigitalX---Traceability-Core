@@ -1,4 +1,4 @@
-"""Bộ kiểm tra hồi quy schema v0.5.1 (103 kiểm tra: 87 của v0.5 + W1–W16) — cùng một bộ dữ liệu trên SQLite và PostgreSQL.
+"""Bộ kiểm tra hồi quy schema v0.5.2 (114 kiểm tra: 87 của v0.5 + W1–W16 của v0.5.1 + L1–L11 của v0.5.2) — cùng một bộ dữ liệu trên SQLite và PostgreSQL.
 
 Kịch bản trình bày K1–K6 (minh chứng E3, E4) nằm ở run_scenarios.py. File này giữ các
 kiểm tra mà sổ quyết định trích dẫn cho tiêu chí O1/O2 (F1–F7, R1, R4, N1, N2, N9, N17, V9,
@@ -13,6 +13,8 @@ Nhóm kiểm tra:
   R  — hồi quy cho các lỗi bên đánh giá đã tái hiện (R0–R5, D1–D3)
   C  — ràng buộc và trigger phải chặn dữ liệu sai
   V, N — bổ sung v0.4, v0.5
+  W  — hồi quy v0.5.1
+  L  — nhãn hiển thị v0.5.2 (SD-13)
 """
 import sys, pathlib
 
@@ -78,10 +80,12 @@ ins("activity_type", "at_th", "st_th", "HARVEST", "Thu hoạch", "mandatory", 80
 ins("evidence_requirement", "er1", "at_bt", None, "photo", 1, "giả định nhóm", 1)
 ins("evidence_requirement", "er2", "at_phun", None, "photo", 1, "giả định nhóm", 1)
 ins("evidence_requirement", "er3", "at_th", None, "weighing_slip", 1, "giả định nhóm", 1)
-ins("evidence_requirement", "er4", None, "aggregation", "weighing_slip", 1, "giả định nhóm", 1)
+ins("evidence_requirement", "er4", None, "commingling", "weighing_slip", 1, "giả định nhóm", 1)
 # dùng ở N17 — v0.5.1: cấu hình phải có trước khi crop profile có chu kỳ (RV1/RV2)
 ins("activity_type", "at_bt2", "st_cs", "TOP_DRESS_2", "Bón thúc 2", "optional", None, 0, 0, 0, None, "detail", "mock", 1)
 ins("evidence_requirement", "er_j", "at_bt2", None, "photo", 2, "mock", 1)
+# dùng ở L7 (v0.5.2): loại hoạt động không công khai — khai trước khi có chu kỳ vì sau đó cấu hình bị khóa
+ins("activity_type", "at_note", "st_cs", "FIELD_NOTE", "Ghi chú đồng ruộng", "optional", None, 0, 0, 0, None, "private", "mock", 1)
 ins("input_material", "m_ure", "fertilizer", "Urê", "N", None, "kg")
 ins("input_material", "m_x", "pesticide", "Thuốc X", "Hoạt chất X", "REG-X", "ml")
 ins("input_material", "m_y", "pesticide", "Thuốc Y", "Hoạt chất Y", "REG-Y", "ml")
@@ -146,8 +150,8 @@ def new_lot(lid, code, ltype, name, qty, unit, pack=None):
 def event(eid, etype, out, subj, when, prec, fac, by="u_fns"):
     ins("lot_event", eid, etype, out, subj, when, prec, fac, by, by, T, "app", None)
 
-new_lot("raw", "RAW-01", "aggregated", "Hạt mè", 1000, "kg")
-event("e_gop", "aggregation", "raw", None, "2027-02-12T09:00:00", "minute", "fac_tm")
+new_lot("raw", "RAW-01", "commingled", "Hạt mè", 1000, "kg")
+event("e_gop", "commingling", "raw", None, "2027-02-12T09:00:00", "minute", "fac_tm")
 for k, kg in [("a", 400), ("b", 350), ("c", 250)]:
     ins("lot_input", "e_gop", f"h{k}", kg, "kg")
 evidence("weighing_slip", "lot_event_id", "e_gop")
@@ -292,9 +296,9 @@ check("V11", "chu kỳ đang mở được đóng một lần", db.run("SELECT c
 print("\nR · Hồi quy các lỗi bên đánh giá đã tái hiện")
 blocked("R0", "khóa ngoại được kiểm (hoạt động trỏ chu kỳ không tồn tại)",
         f"INSERT INTO activity VALUES ('x0','khong_co','at_bt','u_a',{q(T)},'app',NULL)", "fk")
-new_lot("h1x", "P1", "aggregated", "Hạt mè không rõ nguồn", 200, "kg")      # lô không có nguồn
-new_lot("r1x", "R1", "aggregated", "Hạt mè", 500, "kg")
-event("e_r1", "aggregation", "r1x", None, "2027-02-14", "day", None)
+new_lot("h1x", "P1", "commingled", "Hạt mè không rõ nguồn", 200, "kg")      # lô không có nguồn
+new_lot("r1x", "R1", "commingled", "Hạt mè", 500, "kg")
+event("e_r1", "commingling", "r1x", None, "2027-02-14", "day", None)
 ins("lot_input", "e_r1", "ha", 300, "kg"); ins("lot_input", "e_r1", "h1x", 200, "kg")
 s1 = sorted((r[0], num(r[1]), r[2]) for r in db.run(
     "SELECT l.public_code, s.share, s.source_status FROM v_lot_sources s JOIN lot l ON l.lot_id = s.source_lot_id WHERE s.root_lot_id = 'r1x'"))
@@ -322,7 +326,7 @@ check("R5b", "kiểm tra lại có ghi rõ thay thế: kết luận hiệu lực
 blocked("D1", "hai lô cùng một hoạt động thu hoạch", f"INSERT INTO lot VALUES ('hx','H-X','harvest','th_a','u_fns',{q(T)},'app',NULL)", "unique")
 blocked("D2", "lô thu hoạch trỏ vào hoạt động không phải thu hoạch", f"INSERT INTO lot VALUES ('hy','H-Y','harvest','bt_a','u_fns',{q(T)},'app',NULL)", "produces_lot")
 blocked("D3", "hai sự kiện cùng tạo ra một lô",
-        f"INSERT INTO lot_event VALUES ('e_dup','aggregation','raw',NULL,{q(T)},'day',NULL,'u_fns','u_fns',{q(T)},'app',NULL)", "unique")
+        f"INSERT INTO lot_event VALUES ('e_dup','commingling','raw',NULL,{q(T)},'day',NULL,'u_fns','u_fns',{q(T)},'app',NULL)", "unique")
 
 print("\nC · Ràng buộc và trigger")
 blocked("C1", "UPDATE bản ghi hoạt động (chỉ ghi thêm)", "UPDATE activity_revision SET reason = 'x' WHERE revision_id = 'bt_a_r1'", "append-only")
@@ -363,14 +367,14 @@ PG = DIALECT != "sqlite"
 new_lot("bx", "QR-X", "packaged", "Dầu mè", 100, "unit"); event("e_bx", "packaging", "bx", None, "2027-02-25", "day", "fac_nm")
 r = db.run("SELECT trace_state, untraceable_share, traced_share FROM v_lot_status WHERE lot_id = 'bx'")[0]
 check("N1", "đóng gói chưa ghi đầu vào → 'untraceable' (trước: fully_traced)", (r[0], num(r[1]), num(r[2])) == ("untraceable", 1.0, 0.0), str(r))
-new_lot("ghost", "G-1", "aggregated", "Hạt mè", 200, "kg"); event("e_ghost", "aggregation", "ghost", None, "2027-02-11", "day", "fac_tm")
-new_lot("mix", "MIX-1", "aggregated", "Hạt mè", 500, "kg"); event("e_mix", "aggregation", "mix", None, "2027-02-12", "day", "fac_tm")
+new_lot("ghost", "G-1", "commingled", "Hạt mè", 200, "kg"); event("e_ghost", "commingling", "ghost", None, "2027-02-11", "day", "fac_tm")
+new_lot("mix", "MIX-1", "commingled", "Hạt mè", 500, "kg"); event("e_mix", "commingling", "mix", None, "2027-02-12", "day", "fac_tm")
 ins("lot_input", "e_mix", "ha", 300, "kg"); ins("lot_input", "e_mix", "ghost", 200, "kg")
 r = db.run("SELECT trace_state, untraceable_share FROM v_lot_status WHERE lot_id = 'mix'")[0]
 check("N2", "40% từ lô có sự kiện rỗng → hiện 40% không truy được", (r[0], num(r[1])) == ("partially_untraceable", 0.4), str(r))
 # --- Cao 2: loại lô đầu ra phải khớp loại sự kiện
 blocked("N3", "sự kiện gộp ghi đầu ra là lô thu hoạch (tỷ trọng từng lên 200%)",
-        f"INSERT INTO lot_event VALUES ('e_bad','aggregation','hb',NULL,{q(T)},'day',NULL,'u_fns','u_fns',{q(T)},'app',NULL)", "không khớp loại sự kiện")
+        f"INSERT INTO lot_event VALUES ('e_bad','commingling','hb',NULL,{q(T)},'day',NULL,'u_fns','u_fns',{q(T)},'app',NULL)", "không khớp loại sự kiện")
 # --- Cao 4: ghi đè qua INSERT OR REPLACE (SQLite) / UPSERT, TRUNCATE (PostgreSQL)
 if PG:
     blocked("N4", "UPSERT đổi kết luận xác minh",
@@ -485,7 +489,7 @@ except DBError as e:
     w6 = False; print("   ", e)
 check("W6", "đóng chu kỳ khi chỉ bản ghi CŨ (đã sửa) có ngày sau ngày đóng (RV4)", w6)
 # --- Cạnh lô: từ chối → bổ sung → xác minh lại (RV6); lô chai cuối chuỗi (RV7)
-new_lot("rw", "RW-1", "aggregated", "Hạt mè", 20, "kg"); event("e_rw", "aggregation", "rw", None, "2027-02-12", "day", "fac_tm")
+new_lot("rw", "RW-1", "commingled", "Hạt mè", 20, "kg"); event("e_rw", "commingling", "rw", None, "2027-02-12", "day", "fac_tm")
 ins("lot_input", "e_rw", "ha", 10, "kg")
 verify("ver_rw", "lot_event_id", "e_rw", "u_qa", "rejected")
 try:
@@ -530,6 +534,86 @@ check("W15", "mốc 'lot_created' của lô thu hoạch H-A = ngày thu hoạch,
       str(at_h).startswith("2027-02-10"), str(at_h))
 at_b = db.run("SELECT at FROM v_lot_timeline WHERE root_lot_id = 'b80' AND ref_id = 'b80_r1'")[0][0]
 check("W16", "mốc 'lot_created' của QR-80 = lúc đóng chai (RV13)", str(at_b).replace("T", " ").startswith("2027-02-22 10:00"), str(at_b))
+
+# ====================================================================
+print("\nL · Nhãn hiển thị v0.5.2 (SD-13, v_record_display_state)")
+def label(kind, rid):
+    r = db.run(f"SELECT label_code, public_level, verifier_role FROM v_record_display_state "
+               f"WHERE record_kind = {q(kind)} AND record_id = {q(rid)}")
+    return r[0] if r else None
+r = activity("l1", "cy", "at_bt", "u_c", "2026-12-21", [("m_ure", 1, "kg")]); evidence("photo", "activity_revision_id", r)
+verify("ver_l1", "activity_revision_id", r, "u_ktv", "rejected", at="2026-12-22T09:00:00")
+x = label("activity", "l1")
+check("L1", "đủ ảnh nhưng bị từ chối → 'rejected'", x and x[0] == "rejected", str(x))
+x = label("activity", "bt_x")
+check("L2", "đã xác minh nhưng 0 ảnh → 'incomplete' (luật thiếu bằng chứng đứng trước luật đã xác minh)", x and x[0] == "incomplete", str(x))
+r = activity("l3", "cy", "at_bt", "u_c", "2026-12-22"); evidence("photo", "activity_revision_id", r)
+verify("ver_l3", "activity_revision_id", r, "u_ktv", "verified", at="2026-12-23T09:00:00")
+x = label("activity", "l3")
+s3 = db.run("SELECT evidence_completeness FROM v_activity_status WHERE activity_id = 'l3'")[0][0]
+check("L3", "đủ ảnh, đã xác minh nhưng thiếu vật tư → 'incomplete'", x and x[0] == "incomplete" and s3 == "missing_inputs", f"{x}, {s3}")
+x = label("activity", "bt_a")
+check("L4", "đủ ảnh, đã xác minh → 'verified'", x and x[0] == "verified", str(x))
+x = label("activity", "ph_a")
+check("L5", "đủ ảnh, chưa xác minh → 'self_declared'", x and x[0] == "self_declared", str(x))
+x0 = label("lot_event", "e_vc")
+verify("ver_vc", "lot_event_id", "e_vc", "u_ktv", "verified", at="2027-02-14T09:00:00")
+x1 = label("lot_event", "e_vc")
+check("L6", "sự kiện lô không yêu cầu bằng chứng: chưa xác minh → 'self_declared', đã xác minh → 'verified'",
+      x0 and x1 and (x0[0], x1[0]) == ("self_declared", "verified") and x1[1] == "summary", f"{x0} → {x1}")
+activity("l7", "cy", "at_note", "u_c", "2026-12-23")
+x = label("activity", "l7")
+check("L7", "hoạt động loại 'private' mang mức công khai 'private'", x and x[1] == "private", str(x))
+verify("ver_l1b", "activity_revision_id", "l1_r1", "u_ktv2", "verified", supersedes="ver_l1", reason="đã kiểm lại tại ruộng", at="2026-12-24T09:00:00")
+x = label("activity", "l1")
+check("L8", "kết luận bị thay: nhãn và vai trò lấy theo kết luận mới (technician → verifier)",
+      x and (x[0], x[2]) == ("verified", "verifier"), str(x))
+miss = db.run("SELECT t.kind, t.ref_id FROM v_lot_timeline t LEFT JOIN v_record_display_state d "
+              "ON d.record_kind = t.kind AND d.record_id = t.ref_id "
+              "WHERE t.kind IN ('activity','lot_event') AND d.label_code IS NULL")
+n_rows = db.run("SELECT COUNT(*) FROM v_lot_timeline WHERE kind IN ('activity','lot_event')")[0][0]
+dup = db.run("SELECT record_kind, record_id FROM v_record_display_state GROUP BY record_kind, record_id HAVING COUNT(*) > 1")
+check("L9", "mọi dòng hoạt động / sự kiện lô của timeline có đúng một nhãn", int(n_rows) > 0 and not miss and not dup,
+      f"{n_rows} dòng, thiếu nhãn {miss[:3]}, trùng {dup[:3]}")
+
+import re
+ROOT = HERE.parent
+LABEL_TEXTS = ("Bị từ chối", "Thiếu bằng chứng", "Đã xác minh", "Tự khai, chưa xác minh")
+STR_RE = re.compile(r"'(?:[^'\n]|'')*'|\"[^\"\n]*\"|`[^`]*`")
+def literals(path):
+    out = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        s = line.strip()
+        if s.startswith(("#", "//", "--")):
+            continue
+        out += STR_RE.findall(re.sub(r"(--|//).*$", "", line))
+    return out
+scan = [HERE / "gen_views.py", HERE / "schema.sql"]
+for top in ("apps", "packages", "tools"):  # bố cục monorepo, plan v0.5.2 Việc 6
+    d = ROOT / top
+    if d.exists():
+        scan += [p for p in d.rglob("*") if p.suffix in (".py", ".sql", ".js", ".ts", ".tsx", ".jsx")
+                 and not {"node_modules", "dist", "build", "mocks"} & set(p.relative_to(d).parts)]
+hits = {t: [(p.name, lit) for p in scan for lit in literals(p) if t in lit] for t in LABEL_TEXTS}
+gen = (HERE / f"views_{'postgres' if PG else 'sqlite'}.sql").read_text(encoding="utf-8")
+view_start = gen.index("CREATE VIEW v_record_display_state")
+in_view = all(gen.find(f"'{t}'") > view_start for t in LABEL_TEXTS)
+check("L10", "4 chữ nhãn chỉ xuất hiện một lần, trong định nghĩa v_record_display_state",
+      all(len(v) == 1 and v[0][0] == "gen_views.py" for v in hits.values()) and in_view,
+      "; ".join(f"{t}: {len(v)}" for t, v in hits.items()))
+try:
+    db.run("UPDATE agent SET role = 'farmer' WHERE agent_id = 'u_ktv'")
+    l11a = "KHÔNG bị chặn"
+except DBError as e:
+    l11a = str(e).splitlines()[0].replace("ERROR:  ", "")
+try:
+    db.run("UPDATE agent SET role = 'technician' WHERE agent_id = 'u_e'")
+    db.run("UPDATE agent SET name = 'Kỹ thuật viên (sửa chính tả)' WHERE agent_id = 'u_ktv'")
+    l11b = db.run("SELECT role FROM agent WHERE agent_id = 'u_e'")[0][0] == "technician"
+except DBError as e:
+    l11b = False; print("   ", e)
+check("L11", "đổi vai trò agent đã xác minh bị chặn đúng lý do; agent chưa xác minh đổi được; sửa tên vẫn được",
+      "không đổi vai trò" in l11a and l11b, f"{l11a[:80]}; lần sau {'được' if l11b else 'LỖI'}")
 
 ok = sum(1 for _, o in results if o)
 print(f"\nTổng ({DIALECT}): {ok}/{len(results)} đạt")

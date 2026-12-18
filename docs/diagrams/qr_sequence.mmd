@@ -33,7 +33,7 @@ sequenceDiagram
                 end
                 opt Bấm "xem nhật ký"
                     QR->>API: GET /v1/lots/{public_code}/timeline
-                    API->>DB: v_lot_timeline + v_activity_display_state, lọc theo public_level
+                    API->>DB: v_lot_timeline + v_record_display_state, lọc theo public_level
                     DB-->>API: sự kiện theo thời gian + nhãn hiển thị
                     API-->>QR: 200 timeline (ẩn ghi chú xác minh, ẩn tên người)
                     QR-->>NTD: Hoạt động: Đã xác minh / Tự khai / Thiếu minh chứng / Bị từ chối

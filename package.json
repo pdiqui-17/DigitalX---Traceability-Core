@@ -1,0 +1,18 @@
+{
+  "name": "traceability-core",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @trace/qr-web",
+    "build": "npm run build -w @trace/qr-web",
+    "preview": "npm run preview -w @trace/qr-web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "mocks": "python tools/make_mocks.py"
+  },
+  "overrides": {
+    "node-html-parser": "^9.0.22"
+  }
+}

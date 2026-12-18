@@ -17,6 +17,40 @@ Kiểm tra: <số đạt>/<tổng> trên SQLite và PostgreSQL
 
 ---
 
+## [v0.5.2] — 2026-12-17 — Việc 6 của plan v0.5.2 (giao diện trang QR trên dữ liệu mẫu) và khung website công khai
+Kiểm tra: smoke_test **114/114** trên SQLite và PostgreSQL 18, gồm L10 nay quét cả `apps/`, `packages/`, `tools/`; `npm run typecheck` và `npm run build` qua; chụp 28 màn ở 390, 768, 1280 px bằng `apps/qr-web/screenshot.mjs`, không màn nào tràn ngang. Lõi (bảng, view, trigger) không đổi.
+### Thay đổi thiết kế
+- **Bố cục repo** theo Việc 6 (chốt 17/12): monorepo npm workspaces `apps/` + `packages/` + `tools/`. `apps/qr-web` là website công khai (Vite + TypeScript + Preact); `packages/ui` là component tầng 1, token và font tự đóng gói (Be Vietnam Pro, Literata, giấy phép OFL); `packages/contracts` là kiểu dữ liệu ba phản hồi theo danh sách cột cho phép. Không dùng CDN. Root `overrides` nâng `node-html-parser` để `npm audit` còn 0 lỗ hổng.
+- **Dữ liệu mẫu** `tools/make_mocks.py`: chạy schema, trigger, view và hai seed trên SQLite trong bộ nhớ, lọc qua danh sách cột cho phép, dời ngày về trước 12 tháng; bộ kiểm thử `k4` (một việc bị từ chối) và `untraceable` (60% không rõ nguồn). Chế độ `?mock=1|k4|untraceable|busy|offline|slow`.
+- **Ba màn của lô** `/q/{mã}`, `/nguon`, `/nhat-ky`, hướng "Xanh nông trại":
+  - khối xanh đầu trang có thanh tỷ lệ nguồn gốc;
+  - thanh tab dính đầu trang;
+  - thẻ "Dữ liệu tin được tới đâu", "Sau thu hoạch" (chấm màu theo nhãn thật của từng khâu), "Hành trình của lô";
+  - nhật ký dạng đường dọc;
+  - bốn màn lỗi và màn đang tải.
+- **Khung website**: đầu trang, chân trang; trang chủ `/` với ô tra cứu mã lô (`/tra-cuu?ma=…` chuẩn hóa mã rồi chuyển sang trang lô), hình thẻ nhãn chỉ chỗ in mã, ba bước "Từ nơi trồng tới tay bạn", lô mẫu; trang giới thiệu `/gioi-thieu`; trang "không có trang này". Phần này vượt phạm vi đánh giá ĐACN, làm trước cho ĐATN.
+- **Không gắn với một sản phẩm:** chữ và hình của giao diện chỉ nói "sản phẩm", "nông sản", "nơi trồng"; tên sản phẩm và quy cách chỉ lấy từ dữ liệu.
+- **Plan v0.5.2 Việc 6, bảng các loại dòng nhật ký:** `detail` của dòng hoạt động đổi từ mã sang **tên** loại hoạt động, cho khớp SD-12 và D1_D2 6A.3 ("hiện nhãn kèm tên hoạt động"). Trả mã thì giao diện phải tự đổi mã ra tên theo từng loại cây.
+### Hoãn / giới hạn
+- Chưa có backend và API: trang chỉ chạy trên dữ liệu mẫu, chân trang ghi rõ điều này.
+- Chưa có `tools/make_codes.py` (sinh ảnh QR in mã chữ ngay dưới mã QR, như trang chủ hướng dẫn).
+- Chưa có các cột của Việc 8 (`integrity_state`, `on_schedule_ratio`, `source_no`, `verifier_scope`).
+### Còn mở
+- Câu chữ trang giới thiệu, phần "trang không cho biết gì", cần khớp với giới hạn ghi trong báo cáo.
+- Có đưa trang chủ và trang giới thiệu vào phần mô tả giao diện của báo cáo hay không.
+
+## [v0.5.2] — 2026-12-17 — Việc 0 và Việc 1 của plan v0.5.2 (đổi tên loại sự kiện gộp; nhãn hiển thị, SD-13)
+Kiểm tra: smoke_test **114/114** (103 + L1–L11) và K1–K6 6/6, trên SQLite và PostgreSQL 18; `review_tests` không đổi (SQLite 6 / 48, PostgreSQL 6 / 57, 0 chưa xử lý) — log ở `db/logs/`. Bảng không đổi; thêm 1 view, 1 trigger.
+### Thay đổi thiết kế
+- **Việc 0 · Đổi tên loại sự kiện gộp:** `lot_event.event_type` / `evidence_requirement.lot_event_type` `aggregation` → `commingling`; `lot.lot_type` `aggregated` → `commingled`. Theo GS1 EPCIS, trộn hạt nhiều hộ không tách lại được là TransformationEvent; AggregationEvent là đóng đơn vị con vào đơn vị cha mà con vẫn giữ mã (để dành tên `aggregation` cho nghiệp vụ đóng thùng). Sửa `schema.sql`, `gen_triggers.py`, `gen_views.py`, `seed_me.sql`, `smoke_test.py`, `review_tests.py`; mã đối tượng (`ev_gop`, `e_gop`, `er_gop_weigh`) giữ nguyên. Không thêm ca kiểm thử; mọi bộ kiểm thử giữ nguyên kết quả. D1_D2 mục 5 thêm bảng ánh xạ EPCIS theo từng loại sự kiện; ghi chú có ngày dưới SD-11.
+- **View `v_record_display_state`** (`gen_views.py`, cuối `views_<hệ>.sql`): ghép hai trục trạng thái thành đúng một trong 4 nhãn `rejected` / `incomplete` / `verified` / `self_declared`, cho cả hoạt động và sự kiện lô. Tên mới thay cho `v_activity_display_state` vì view phủ cả sự kiện lô. `not_required` xếp như `complete`. Kèm `public_level`, `verifier_role`, `verified_at` của kết luận đang hiệu lực; không có tên người, `agent_id`, ghi chú. Kiểm: L1–L9.
+- **Chữ nhãn** "Thiếu minh chứng" đổi thành "Thiếu bằng chứng" cho khớp outline báo cáo (15/12). Chữ nhãn chỉ nằm trong view này; L10 tìm 4 chữ nhãn trong chuỗi SQL ở `gen_views.py`, `schema.sql` (và `apps/`, `packages/`, `tools/` khi có) để chắc không chỗ nào viết cứng.
+- **Trigger `trg_agent_role_guard`**: không đổi `agent.role` khi agent đã xác minh ít nhất một bản ghi, vì vai trò hiện trên trang QR. Các cột khác vẫn sửa được. Kiểm: L11.
+- Fixture `smoke_test.py` thêm loại hoạt động `FIELD_NOTE` (`public_level = 'private'`) để kiểm L7.
+- Tài liệu: D1_D2 6A.2, 6A.3, mục 7, mục 8 dòng 13; ghi chú có ngày dưới SD-13, SD-14 (không đổi nội dung quyết định); `plan.md`, `qr_sequence.mmd` đổi tên view.
+### Hoãn / giới hạn
+- Việc 2–8 của plan v0.5.2 chưa làm (chia phạm vi ĐACN / ĐATN ngày 15/12).
+
 ## [v0.5.1] — 2026-11-28 — nhóm chốt sổ quyết định SD-01…SD-18; ghi nhận họp với thầy (QR bắt buộc)
 Kiểm tra: smoke_test **103/103** (87 + W1–W16) và K1–K6 6/6, trên SQLite và PostgreSQL 18; `review_tests` 0 phát hiện chưa xử lý (6 giới hạn đã ghi: SQLite 6 / 48, PostgreSQL 6 / 57) — log ở `db/logs/`. Bảng không đổi; thêm 4 trigger; `v_lot_timeline` chuyển sang `views_<hệ>.sql` và thêm cột `kind_rank`.
 ### Sửa lỗi
