@@ -1039,7 +1039,7 @@ Chưa ghi vào sổ quyết định vì đây mới là plan. Tình trạng 15/1
 | 8 · Sửa thiết kế 15/12 | 5.3 đoạn 3, 5, 6 (xác minh, tổng hợp theo đợt, dựng lại trạng thái); 5.4 đoạn 3–4 (bất thường khối lượng); 5.5 đoạn 3 (câu bất thường, nguồn của từng dòng); 6.1; 6.5 (giới hạn 11–17; giới hạn 12 về lỗi nhập của sự kiện lô) | S1–S28 |
 | K1–K6 (đã có) | 6.3, 6.4 (khả năng cấu hình) | `run_scenarios.py` |
 
-Outline 6.3, 6.4 và 7.1 hiện viết theo kết quả của code v0.5.1 (103/103 ca; 4 nhãn, API, trang QR để ĐATN). Theo cách chia ba mốc (15/12), chỉ Việc 1 có thể xong trước mốc 19/12; nếu xong thì chuyển phần nhãn ở các mục này sang "đã làm". Các dòng khác của bảng G1 là mục báo cáo sẽ dùng kết quả **ở ĐATN**; trong báo cáo ĐACN các việc đó được trình bày là thiết kế.
+Outline 6.3, 6.4 và 7.1 hiện viết theo kết quả của code v0.5.1 (103/103 ca; 4 nhãn, API, trang QR để ĐATN). Theo cách chia ba mốc (15/12), chỉ Việc 1 có thể xong trước mốc 19/12; Việc 1 đã xong (114/114 ca) nên phần nhãn ở các mục này chuyển sang "đã làm". Các dòng khác của bảng G1 là mục báo cáo sẽ dùng kết quả **ở ĐATN**; trong báo cáo ĐACN các việc đó được trình bày là thiết kế.
 
 **G2. Mốc thời gian** (thay bảng ngày 09/12, vì các mốc cũ đã trễ). Xem mục "Phạm vi ĐACN và ĐATN" ở Phần 1 và lịch viết báo cáo ở `plan_bao_cao_DACN.md`.
 

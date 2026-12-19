@@ -28,7 +28,7 @@ Chi tiết ở mục "Phạm vi ĐACN và ĐATN" của `plan_v0.5.2_qr.md`. Tóm
 | 22/12 – 05/01 | Giao diện tạm của trang QR chạy dữ liệu mẫu; dời ngày dữ liệu mẫu | Báo cáo đã nộp; 7.1 ghi là việc đang làm cho demo |
 | ĐATN | Mọi việc còn lại của plan v0.5.2 | Chương 5 trình bày là thiết kế; 6.5 ghi giới hạn; 7.1 đưa vào kế hoạch |
 
-Báo cáo đứng trên code v0.5.1: 103/103 ca kiểm thử và 6 kịch bản trình bày, đạt trên cả SQLite và PostgreSQL. Yêu cầu ĐACN trong mô tả đề tài (truy ngược từ lô thành phẩm về bằng chứng nguồn) đã có ở bản này: chai QR-80 truy về 3 hộ, tỷ trọng 40/35/25%, tới từng ảnh và phiếu cân của hoạt động.
+Báo cáo đứng trên lõi v0.5.1 cộng phần nhãn hiển thị (Việc 1 của v0.5.2, đã xong): 114/114 ca kiểm thử và 6 kịch bản trình bày, đạt trên cả SQLite và PostgreSQL. Yêu cầu ĐACN trong mô tả đề tài (truy ngược từ lô thành phẩm về bằng chứng nguồn) đã có ở bản này: chai QR-80 truy về 3 hộ, tỷ trọng 40/35/25%, tới từng ảnh và phiếu cân của hoạt động.
 
 ## 3. Phân công
 
@@ -83,7 +83,7 @@ Mạnh Dũng là người đối chiếu các dòng trên với code trước kh
 | 5.5 Khai thác dữ liệu | Dũng (đoạn 1–2), Đan (đoạn 3–4) | `qr_sequence.mmd`; bố cục Stitch; khảo sát | Sơ đồ tuần tự tra cứu QR; bảng dữ liệu công khai; hình cấu trúc trang | Quý |
 | 5.6 Công nghệ, hiện thực | Dũng | README, `schema.sql` | Sơ đồ triển khai; bảng công nghệ và lý do; mô tả dữ liệu thử nghiệm | Quý |
 | 6.1–6.2 Phương pháp, dữ liệu | Quý | Bảng 6.1 trong outline; mô tả dữ liệu mẫu từ Dũng | Bảng tổng hợp phép đánh giá; ma trận kịch bản – mục tiêu | Dũng |
-| 6.3–6.4 Kết quả | Dũng | Log kiểm thử v0.5.1 (103/103 trên hai hệ, 6 kịch bản); kết quả nhãn nếu kịp 19/12 | Bảng kết quả theo từng phép đánh giá | Quý, Đan |
+| 6.3–6.4 Kết quả | Dũng | Nhật ký chạy 19/12 (114/114 trên hai hệ, 6 kịch bản), đã tổng hợp ở `bao_cao/bang_ket_qua_6_3_6_4.md` | Bảng kết quả theo từng phép đánh giá | Quý, Đan |
 | 6.5 Giới hạn | Quý | Outline; danh sách ở mục 4 | Bảng giới hạn | Dũng |
 | Chương 7 | Quý | `huong_mo_rong_DATN.md`; mục "Phạm vi ĐACN và ĐATN" của plan v0.5.2 | Bảng kế hoạch / Gantt; bảng rủi ro | Dũng |
 | Chương 8, tóm tắt | Quý | Viết **sau cùng**, khi chương 6 đã chốt | | Dũng, Đan |
