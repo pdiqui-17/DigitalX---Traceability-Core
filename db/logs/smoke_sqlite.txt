@@ -11,7 +11,7 @@ F · Chức năng
   [ĐẠT] F8 truy xuôi từ lô thu hoạch H-A tới các lô chai — ['PROC-01', 'QR-250', 'QR-80', 'RAW-01']
   [ĐẠT] F9 sự kiện gộp lô có trạng thái minh chứng + xác minh riêng — ('complete', 'verified')
   [ĐẠT] F10 phát hiện vi phạm cách ly (theo cây trồng) — [('th_a', 'Thuốc X', 5.0, '7')]
-  [ĐẠT] F11 kiểm tra nhất quán: thuốc Y chưa có luật cách ly cho mè — [('missing_phi_rule', 'ph_b_r1'), ('over_consumption', 'raw')]
+  [ĐẠT] F11 kiểm tra nhất quán: thuốc Y chưa có luật cách ly cho mè — [('missing_phi_rule', 'ph_b_r1')]
   [ĐẠT] F12 sửa khối lượng lô có lý do, giữ bản cũ — (2, 995, 'Cân lại sau khi sàng')
   [ĐẠT] F13 thiết bị chuyển chỗ, số đo cũ vẫn giữ vị trí lúc đo — observation ở pa, thiết bị hiện ở pb
   [ĐẠT] F14 chứng nhận hết hạn trước ngày thu hoạch

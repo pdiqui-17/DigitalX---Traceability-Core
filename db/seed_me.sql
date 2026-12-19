@@ -195,11 +195,11 @@ INSERT INTO lot_revision VALUES ('lot_raw_r2', 'lot_raw', 2, 'Hạt mè thô', 9
 -- Vận chuyển RAW-01 → nhà máy
 INSERT INTO lot_event VALUES ('ev_vc', 'transport', NULL, 'lot_raw', '2027-02-13T14:00:00', 'day', 'fac_nm', 'u_fns', 'u_fns', '2027-02-13T14:00:00', 'app', NULL);
 
--- Lô ép dầu PROC-01 (400 lít dầu mè rang từ 1000 kg hạt)
+-- Lô ép dầu PROC-01 (400 lít dầu mè rang từ 995 kg hạt)
 INSERT INTO lot          VALUES ('lot_proc', 'PROC-01', 'processed', NULL, 'u_fns', '2027-02-20T08:00:00', 'app', NULL);
 INSERT INTO lot_revision VALUES ('lot_proc_r1', 'lot_proc', 1, 'Dầu mè rang', 400, 'l', NULL, NULL, 'u_fns', '2027-02-20T08:00:00', NULL);
 INSERT INTO lot_event    VALUES ('ev_ep', 'transformation', 'lot_proc', NULL, '2027-02-20T08:00:00', 'minute', 'fac_nm', 'u_fns', 'u_fns', '2027-02-20T08:00:00', 'app', NULL);
-INSERT INTO lot_input    VALUES ('ev_ep', 'lot_raw', 1000, 'kg', 'u_fns', '2027-02-20T08:00:00');
+INSERT INTO lot_input    VALUES ('ev_ep', 'lot_raw', 995, 'kg', 'u_fns', '2027-02-20T08:00:00');
 INSERT INTO evidence     VALUES ('ev_proc_lab', 'lab_report', 's3://fac-nm/proc_lab.pdf', 'sha_proc_lab', NULL, NULL, NULL, 'u_fns', '2027-02-20T18:00:00', 'app', NULL);
 INSERT INTO evidence_link VALUES ('lk_proc_lab', 'ev_proc_lab', NULL, 'lot_proc_r1', NULL, NULL, NULL, 'u_fns', '2027-02-20T18:00:00');
 
