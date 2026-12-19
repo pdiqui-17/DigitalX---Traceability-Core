@@ -159,7 +159,7 @@ verify("ver_gop", "lot_event_id", "e_gop", "u_qa", "verified")
 event("e_vc", "transport", None, "raw", "2027-02-13", "day", None)
 new_lot("proc", "PROC-01", "processed", "Dầu mè rang", 400, "l")
 event("e_ep", "transformation", "proc", None, "2027-02-20T08:00:00", "minute", "fac_nm")
-ins("lot_input", "e_ep", "raw", 1000, "kg")
+ins("lot_input", "e_ep", "raw", 995, "kg")
 evidence("lab_report", "lot_revision_id", "proc_r1")
 for lid, code, pack, cnt, lit in [("b80", "QR-80", "chai thủy tinh 80ml", 2500, 200), ("b250", "QR-250", "chai thủy tinh 250ml", 800, 200)]:
     new_lot(lid, code, "packaged", "Dầu mè rang", cnt, "unit", pack)
