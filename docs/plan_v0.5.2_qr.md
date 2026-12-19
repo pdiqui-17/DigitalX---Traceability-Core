@@ -22,7 +22,7 @@
 | **2 · 22/12/2026 – 05/01/2027** (chuẩn bị demo) | Việc 0, Việc 1 nếu chưa làm ở mốc 1 | |
 | | **Giao diện tạm của trang QR chạy dữ liệu mẫu**: phần "Giao diện" của Việc 6 và script sinh dữ liệu mẫu | Chưa có backend, API và truy vấn một chai (Việc 5). Script sinh dữ liệu mẫu đọc thẳng các view hiện có (`v_lot_status`, `v_lot_sources`, `v_lot_timeline`, `v_record_display_state`) lọc theo mã, rồi lọc qua danh sách cột cho phép. Bỏ các cột chỉ có sau Việc 8 (`integrity_state`, `on_schedule_ratio`, `source_no`, `verifier_scope`) và các component dùng chúng |
 | | **Ngày trong dữ liệu mẫu**: làm 8I (dời ngày seed), **hoặc** lùi ngày ngay lúc sinh file mẫu | Để nhật ký trên màn demo không hiện mốc sau ngày 06/01/2027. Làm 8I thì chạy lại kiểm thử và cập nhật ngày cứng trong K1–K6; lùi khi sinh file mẫu thì không đụng seed và kiểm thử |
-| **3 · ĐATN** | Việc 2, 3, 4; Việc 5; backend và API của Việc 6; Việc 7 bản đầy đủ; toàn bộ Việc 8, kể cả sửa seed 995 kg của 8E (8I nếu chưa làm ở mốc 2) | Báo cáo ĐACN trình bày các cơ chế này là **thiết kế, chưa hiện thực** (chương 5), ghi giới hạn hiện tại (mục 6.5) và đưa vào kế hoạch (chương 7). Thứ tự khi làm ở ĐATN giữ như cũ: 2 → 3 → 4 → 8 → 5 → 6 → 7 |
+| **3 · ĐATN** | Việc 2, 3, 4; Việc 5; backend và API của Việc 6; Việc 7 bản đầy đủ; toàn bộ Việc 8, trừ phần sửa seed 995 kg của 8E đã làm ngày 19/12 (8I nếu chưa làm ở mốc 2) | Báo cáo ĐACN trình bày các cơ chế này là **thiết kế, chưa hiện thực** (chương 5), ghi giới hạn hiện tại (mục 6.5) và đưa vào kế hoạch (chương 7). Thứ tự khi làm ở ĐATN giữ như cũ: 2 → 3 → 4 → 8 → 5 → 6 → 7 |
 
 **Đạt ở ĐACN** (hết mốc 2, trước buổi 06/01/2027):
 - `smoke_test` đạt **114/114** (103 ca cũ cộng L1–L11) trên cả SQLite và PostgreSQL; K1–K6 đạt 6/6;
@@ -468,7 +468,7 @@ Lõi đã đủ điều kiện để làm: mọi bảng dữ kiện chỉ ghi th
 ### 8E · Bất thường về khối lượng phải hiện trên trạng thái lô
 
 **Vấn đề.** Tỷ trọng chỉ tính từ khối lượng đầu vào. Không có gì so khối lượng đầu ra với hiệu suất, hay sản lượng thu hoạch với diện tích. Trộn hàng không rõ nguồn vào một lô thì trang vẫn hiện "Truy được 100%". Đây là kiểu gian lận truy xuất nguồn gốc cần bắt.
-- `v_integrity_issues` có bắt một phần (`over_consumption`) nhưng **không đi vào trạng thái lô**. Chính seed đang có lỗi này: `RAW-01` sửa còn 995 kg ([seed_me.sql:193](../db/seed_me.sql#L193)) nhưng sự kiện ép dùng 1000 kg ([seed_me.sql:202](../db/seed_me.sql#L202)); view báo `over_consumption` mà QR-80 vẫn `fully_traced`, chuỗi `complete`.
+- `v_integrity_issues` có bắt một phần (`over_consumption`) nhưng **không đi vào trạng thái lô**. Seed từng có lỗi này đến ngày 19/12/2026 (nay đã sửa, sự kiện ép dùng 995 kg): `RAW-01` sửa còn 995 kg ([seed_me.sql:193](../db/seed_me.sql#L193)) nhưng sự kiện ép dùng 1000 kg ([seed_me.sql:202](../db/seed_me.sql#L202)); khi đó view báo `over_consumption` mà QR-80 vẫn `fully_traced`, chuỗi `complete`.
 - Quy cách chai là chuỗi chữ ("Chai thủy tinh 80ml"), nên không tự kiểm được 2500 chai × 80 ml = 200 l.
 
 **Cách làm.**
@@ -483,7 +483,7 @@ Lõi đã đủ điều kiện để làm: mọi bảng dữ kiện chỉ ghi th
 - **Trạng thái lô:** `v_lot_status` thêm cột `integrity_state`: `issues` nếu có ít nhất một cảnh báo gắn với lô tổ tiên, sự kiện trên chuỗi hoặc chu kỳ nguồn (trong phạm vi 8A); ngược lại `ok`. Một số cảnh báo chỉ để nội bộ, không tính vào đây (`missing_phi_rule`, `season_crop_mismatch`); danh sách ghi trong `gen_views.py`.
 - **Trên trang QR (mặc định, cần trao đổi với nhóm):** A1 trả `integrity_state`. Khi là `issues`, màn tóm tắt hiện một câu trung tính: *"Dữ liệu của chuỗi có điểm chưa nhất quán, đang được kiểm tra."* Không nói đó là lỗi gì. Không có câu này thì "Truy được 100%" nói mạnh hơn dữ liệu.
 - **`integrity_state` có thể kẹt ở `issues` vĩnh viễn.** Lỗi khối lượng đầu vào của sự kiện lô chưa sửa được (giới hạn 12), nên `over_consumption` do nhập sai sẽ nằm đó mãi. Vì vậy câu trên trang phải giữ trung tính ("đang được kiểm tra"), không được viết như kết luận gian lận. Nâng khối lượng lô để xóa cảnh báo thì bị bắt bởi `lot_quantity_raised_after_use` (8K).
-- **Sửa seed:** sửa trực tiếp trong `seed_me.sql` để sự kiện ép dùng 995 kg (`lot_input`), `RAW-01` không bị dùng quá. Seed là dữ liệu mẫu nên sửa được; trên dữ liệu thật thì không (giới hạn 12). Thêm `max_yield_kg_per_m2`, `yield_rule` (giả định nhóm) và `unit_size` cho hai lô chai.
+- **Sửa seed:** (phần 995 kg **đã làm 19/12/2026**, phần cấu hình còn lại để ĐATN) sửa trực tiếp trong `seed_me.sql` để sự kiện ép dùng 995 kg (`lot_input`), `RAW-01` không bị dùng quá. Seed là dữ liệu mẫu nên sửa được; trên dữ liệu thật thì không (giới hạn 12). Thêm `max_yield_kg_per_m2`, `yield_rule` (giả định nhóm) và `unit_size` cho hai lô chai.
 
 | Mã | Ca | Mong đợi |
 |---|---|---|
@@ -1007,7 +1007,7 @@ Nhóm duyệt bằng cách ký vào file.
 | Q12 | Chữ hiển thị dùng "bằng chứng" (15/12) | Việc 1 |
 | Q13 | Giao diện viết tay, Stitch chỉ là tham chiếu bố cục; component ba tầng; dữ liệu mẫu sinh từ view (15/12). Công nghệ frontend: chốt Vite + TypeScript + Preact (17/12) | Việc 6 |
 | Q14 | Sửa thiết kế sau đánh giá 15/12 (Việc 8A–8K), làm trước Việc 5. Câu trung tính về bất thường trên trang QR là mặc định, **cần trao đổi** với nhóm | Việc 8 |
-| Q15 | Chia ba mốc (15/12): trước 19/12 chỉ Việc 1 (nếu kịp) và Việc 0 (không bắt buộc); trước demo là giao diện tạm chạy dữ liệu mẫu (ảnh chụp từ view, không cần server) và xử lý ngày trong dữ liệu mẫu; còn lại, kể cả sửa seed 995 kg, sang ĐATN. Ghi chú dưới SD-14 | Phần 1 |
+| Q15 | Chia ba mốc (15/12): trước 19/12 chỉ Việc 1 (nếu kịp) và Việc 0 (không bắt buộc); trước demo là giao diện tạm chạy dữ liệu mẫu (ảnh chụp từ view, không cần server) và xử lý ngày trong dữ liệu mẫu; còn lại sang ĐATN (riêng sửa seed 995 kg đã làm ngày 19/12). Ghi chú dưới SD-14 | Phần 1 |
 
 ## B2. Đề xuất chưa chốt
 

@@ -25,7 +25,7 @@
 
 ## 3. Khối lượng và đáp án tham chiếu
 
-- Hộ A 400 kg, hộ B 350 kg, hộ C 250 kg. Tổng đầu vào 1.000 kg, ép được 400 lít dầu.
+- Hộ A 400 kg, hộ B 350 kg, hộ C 250 kg. Tổng đầu vào lúc gộp là 1.000 kg. Sau khi sàng, lô gộp cân lại còn 995 kg; cả 995 kg được đưa vào ép, ra 400 lít dầu.
 - 200 lít đóng 2.500 chai 80 ml, 200 lít đóng 800 chai 250 ml.
 - Nguồn của cả hai lô chai: hộ A 40%, hộ B 35%, hộ C 25%. Truy được 100%.
 - 40% khối lượng đến từ chu kỳ đủ bằng chứng (chỉ hộ A đủ).
@@ -61,4 +61,4 @@ Windows 11, Python 3.12.10, SQLite 3.49.1 (chạy trong bộ nhớ), PostgreSQL 
 - Các ngày trong dữ liệu (11/2026 đến 07/2027) là ngày giả định.
 - Yêu cầu bằng chứng và số ngày cách ly thuốc là giả định của nhóm, chưa đối chiếu nhãn thuốc.
 - Quy trình mè đã rút gọn còn 3 loại hoạt động, không đại diện cho đủ 11 mục của tài liệu quy trình. Quy trình cây lạc là giả lập.
-- Khối lượng lô hạt gộp có được đính chính từ 1.000 kg còn 995 kg sau khi cân lại, nhưng sự kiện ép vẫn ghi dùng 1.000 kg. Hệ thống phát hiện chỗ lệch này trong kiểm tra nội bộ, trạng thái của lô chai chưa phản ánh. Tỷ trọng 40/35/25% vẫn đúng theo khối lượng đầu vào đã ghi.
+- Tỷ trọng 40/35/25% tính theo khối lượng đưa vào lúc gộp (1.000 kg), không theo khối lượng sau khi sàng (995 kg).

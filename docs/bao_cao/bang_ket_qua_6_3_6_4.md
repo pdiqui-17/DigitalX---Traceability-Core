@@ -1,6 +1,6 @@
 # Bảng kết quả cho mục 6.3 và 6.4
 
-Số liệu chạy lại ngày 19/12/2026, lõi dữ liệu ở commit `53d5358`. SQLite 3.49.1 và PostgreSQL 18.0 cho cùng kết quả ở mọi dòng. Các bảng ở mục 1 đến 4 dùng lời thường, đưa thẳng vào thân báo cáo được. Mục 5 có mã ca, chỉ dùng cho phụ lục F. Phần chữ quanh bảng tự viết.
+Số liệu chạy lại ngày 19/12/2026, lõi dữ liệu ở commit `805ed24`. SQLite 3.49.1 và PostgreSQL 18.0 cho cùng kết quả ở mọi dòng. Các bảng ở mục 1 đến 4 dùng lời thường, đưa thẳng vào thân báo cáo được. Mục 5 có mã ca, chỉ dùng cho phụ lục F. Phần chữ quanh bảng tự viết.
 
 ## 1. Kết quả trên bộ dữ liệu mô phỏng (6.3)
 
@@ -25,7 +25,7 @@ Tỷ trọng nguồn của hai lô chai dầu mè:
 | Hộ C | 250 | 25% | 25% | 0 |
 | **Tổng** | **1.000** | **100%** | **100%** | **0** |
 
-Câu phải đi kèm bảng này: khối lượng lô hạt gộp đã đính chính còn 995 kg nhưng sự kiện ép vẫn ghi dùng 1.000 kg. Hệ thống phát hiện chỗ lệch trong kiểm tra nội bộ, còn trạng thái lô chai vẫn báo truy được toàn bộ. Tỷ trọng đúng theo khối lượng đầu vào đã ghi.
+Tỷ trọng tính theo khối lượng ba hộ đưa vào lúc gộp (tổng 1.000 kg). Sau khi sàng, lô hạt gộp cân lại còn 995 kg và cả 995 kg được đưa vào ép, nên tỷ trọng không đổi.
 
 Trong dữ liệu mô phỏng, sau thu hoạch chỉ sự kiện gộp có đặt yêu cầu bằng chứng (phiếu cân). Vận chuyển, ép và đóng chai chưa đặt yêu cầu, nên không viết là các công đoạn này "đủ bằng chứng".
 
