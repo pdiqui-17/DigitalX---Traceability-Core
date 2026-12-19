@@ -25,10 +25,10 @@ Chi tiết ở mục "Phạm vi ĐACN và ĐATN" của `plan_v0.5.2_qr.md`. Tóm
 | Mốc | Việc code | Ảnh hưởng tới báo cáo |
 |---|---|---|
 | Trước **12:00 thứ Bảy 19/12** | Nhãn hiển thị 4 nhãn (nếu kịp); đổi tên loại sự kiện gộp cho đúng nghĩa EPCIS (không bắt buộc) | Nếu nhãn xong: 6.3, 6.4 thêm kết quả phân loại nhãn; 7.1 bỏ phần nhãn khỏi danh sách ĐATN. Không xong thì giữ như outline |
-| 22/12 – 05/01 | Giao diện tạm của trang QR chạy dữ liệu mẫu; dời ngày dữ liệu mẫu (sửa lỗi 995/1000 kg để ĐATN) | Báo cáo đã nộp; 7.1 ghi là việc đang làm cho demo |
+| 22/12 – 05/01 | Giao diện tạm của trang QR chạy dữ liệu mẫu; dời ngày dữ liệu mẫu | Báo cáo đã nộp; 7.1 ghi là việc đang làm cho demo |
 | ĐATN | Mọi việc còn lại của plan v0.5.2 | Chương 5 trình bày là thiết kế; 6.5 ghi giới hạn; 7.1 đưa vào kế hoạch |
 
-Báo cáo đứng trên code v0.5.1: 103/103 ca kiểm thử và 6 kịch bản trình bày, đạt trên cả SQLite và PostgreSQL. Yêu cầu ĐACN trong mô tả đề tài (truy ngược từ lô thành phẩm về bằng chứng nguồn) đã có ở bản này: chai QR-80 truy về 3 hộ, tỷ trọng 40/35/25%, tới từng ảnh và phiếu cân của hoạt động.
+Báo cáo đứng trên lõi v0.5.1 cộng phần nhãn hiển thị (Việc 1 của v0.5.2, đã xong): 114/114 ca kiểm thử và 6 kịch bản trình bày, đạt trên cả SQLite và PostgreSQL. Yêu cầu ĐACN trong mô tả đề tài (truy ngược từ lô thành phẩm về bằng chứng nguồn) đã có ở bản này: chai QR-80 truy về 3 hộ, tỷ trọng 40/35/25%, tới từng ảnh và phiếu cân của hoạt động.
 
 ## 3. Phân công
 
@@ -55,7 +55,7 @@ Tổng khoảng 65–83 trang, trong mức 66–86 của outline.
 | 5.6 đoạn 6 | Phạm vi hiện thực nói cùng ý với các dòng trên |
 | 6.2 | Nếu báo cáo có bảng hoặc hình mang ngày lấy từ dữ liệu mẫu (vd nhật ký của chai QR-80, có mốc tháng 02/2027): thêm một câu "các ngày trong dữ liệu mẫu là ngày giả định" |
 | 6.3, 6.4 | Bảng số liệu đếm theo nhóm ca kiểm thử (chốt cách đếm trước 17/12): số tình huống = số ca, số đúng = số ca đạt; cột "báo nhầm" chỉ điền cho dòng có ca phải *không* báo, các dòng khác ghi "không áp dụng" |
-| 6.3 | Câu về tỷ trọng 40/35/25% phải kèm: dữ liệu mẫu có một lô hạt được ghi dùng 1000 kg trong khi khối lượng đã đính chính là 995 kg; hệ thống có phát hiện nội bộ nhưng trạng thái của chai vẫn báo truy được toàn bộ. Tỷ trọng vẫn đúng so với khối lượng đầu vào đã ghi |
+| 6.3 | Tỷ trọng 40/35/25% tính theo khối lượng đưa vào lúc gộp (1000 kg). Lô gộp cân lại còn 995 kg và cả 995 kg đưa vào ép (dữ liệu mẫu đã sửa ngày 19/12) |
 | 6.5 | Ngoài các ý đã có trong outline, **phải thêm** các giới hạn của bản hiện tại: (1) chưa dựng lại được trạng thái tại thời điểm công bố; (2) trạng thái của lô tính theo cả chu kỳ, chưa theo từng đợt thu hoạch; (3) cảnh báo bất thường về khối lượng chưa đi vào trạng thái lô; (4) chưa kiểm vai trò của người xác minh, chưa phân biệt xác minh nội bộ và độc lập; (5) bản ghi hoạt động hay sự kiện lô ghi nhầm chưa rút được; (6) ngày được so theo giờ UTC, chưa theo giờ Việt Nam |
 | 7.1 đoạn 4 | Bảng kế hoạch liệt kê các việc dời sang ĐATN: rút bằng chứng gắn nhầm, ngày hiệu lực của cấu hình, ghi thời điểm thêm quy tắc thuốc, truy vấn một chai, API, đối chiếu giao diện với lõi, đo thời gian phản hồi, các sửa đổi thiết kế ngày 15/12 |
 
@@ -83,7 +83,7 @@ Mạnh Dũng là người đối chiếu các dòng trên với code trước kh
 | 5.5 Khai thác dữ liệu | Dũng (đoạn 1–2), Đan (đoạn 3–4) | `qr_sequence.mmd`; bố cục Stitch; khảo sát | Sơ đồ tuần tự tra cứu QR; bảng dữ liệu công khai; hình cấu trúc trang | Quý |
 | 5.6 Công nghệ, hiện thực | Dũng | README, `schema.sql` | Sơ đồ triển khai; bảng công nghệ và lý do; mô tả dữ liệu thử nghiệm | Quý |
 | 6.1–6.2 Phương pháp, dữ liệu | Quý | Bảng 6.1 trong outline; mô tả dữ liệu mẫu từ Dũng | Bảng tổng hợp phép đánh giá; ma trận kịch bản – mục tiêu | Dũng |
-| 6.3–6.4 Kết quả | Dũng | Log kiểm thử v0.5.1 (103/103 trên hai hệ, 6 kịch bản); kết quả nhãn nếu kịp 19/12 | Bảng kết quả theo từng phép đánh giá | Quý, Đan |
+| 6.3–6.4 Kết quả | Dũng | Nhật ký chạy 19/12 (114/114 trên hai hệ, 6 kịch bản), đã tổng hợp ở `bao_cao/bang_ket_qua_6_3_6_4.md` | Bảng kết quả theo từng phép đánh giá | Quý, Đan |
 | 6.5 Giới hạn | Quý | Outline; danh sách ở mục 4 | Bảng giới hạn | Dũng |
 | Chương 7 | Quý | `huong_mo_rong_DATN.md`; mục "Phạm vi ĐACN và ĐATN" của plan v0.5.2 | Bảng kế hoạch / Gantt; bảng rủi ro | Dũng |
 | Chương 8, tóm tắt | Quý | Viết **sau cùng**, khi chương 6 đã chốt | | Dũng, Đan |
