@@ -43,21 +43,21 @@ export function ProductLabelArt({ code = 'QR-80' }: { code?: string }) {
       <svg viewBox="0 0 240 300" role="img" aria-labelledby="art-cap" class="q-art-svg">
         <g transform="rotate(-5 120 150)">
           {/* dây treo */}
-          <path d="M120 -4C96 10 142 22 120 40" fill="none" stroke="var(--gold-1)" stroke-width="2.5" stroke-linecap="round" />
-          <path d={TAG} fill="var(--surface)" stroke="var(--rule)" stroke-width="1.5" />
+          <path d="M120 -4C96 10 142 22 120 40" fill="none" stroke="var(--src-2)" stroke-width="2.5" stroke-linecap="round" />
+          <path d={TAG} fill="var(--bg)" stroke="var(--line)" stroke-width="1.5" />
           <circle cx="120" cy="40" r="7" fill="var(--forest)" />
           <rect x="88" y="62" width="64" height="7" rx="3.5" fill="var(--forest)" />
-          <rect x="100" y="76" width="40" height="4" rx="2" fill="var(--hull)" />
+          <rect x="100" y="76" width="40" height="4" rx="2" fill="var(--sunk)" />
           <path d={qrPath(120 - qrSize / 2, 92, cell)} fill="var(--ink)" />
           <text x="120" y="194" text-anchor="middle" class="q-art-code">{code}</text>
           {/* vòng khoanh mã chữ */}
-          <rect x="81" y="176" width="78" height="26" rx="13" fill="none" stroke="var(--gold-1)" stroke-width="2.5" />
-          <rect x="80" y="226" width="80" height="4" rx="2" fill="var(--hull)" />
-          <rect x="80" y="238" width="56" height="4" rx="2" fill="var(--hull)" />
-          <rect x="80" y="250" width="68" height="4" rx="2" fill="var(--hull)" />
+          <rect x="81" y="176" width="78" height="26" rx="13" fill="none" stroke="var(--src-2)" stroke-width="2.5" />
+          <rect x="80" y="226" width="80" height="4" rx="2" fill="var(--sunk)" />
+          <rect x="80" y="238" width="56" height="4" rx="2" fill="var(--sunk)" />
+          <rect x="80" y="250" width="68" height="4" rx="2" fill="var(--sunk)" />
         </g>
-        <path d="M168 186H204" stroke="var(--gold-2)" stroke-width="2" stroke-linecap="round" stroke-dasharray="0 6" />
-        <circle cx="212" cy="186" r="5" fill="var(--gold-2)" />
+        <path d="M168 186H204" stroke="var(--src-3)" stroke-width="2" stroke-linecap="round" stroke-dasharray="0 6" />
+        <circle cx="212" cy="186" r="5" fill="var(--src-3)" />
       </svg>
       <figcaption id="art-cap" class="q-art-cap">Mã lô in ngay dưới mã QR trên nhãn sản phẩm.</figcaption>
     </figure>

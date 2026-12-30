@@ -9,6 +9,4 @@ export { TextField } from './components/TextField';
 export { Skeleton } from './components/Skeleton';
 export { StateView } from './components/StateView';
 export { Section } from './components/Section';
-export { Card } from './components/Card';
-export { StatTile } from './components/StatTile';
-export { Stepper, type Step } from './components/Stepper';
+export { Disclosure } from './components/Disclosure';

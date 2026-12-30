@@ -1,4 +1,3 @@
-import { Card } from '@trace/ui';
 import type { ComponentChildren } from 'preact';
 import { usingSampleData } from '../api/client';
 import { APP_NAME } from '../brand';
@@ -22,13 +21,13 @@ type SectionId = (typeof SECTIONS)[number]['id'];
 function Part({ id, children }: { id: SectionId; children: ComponentChildren }) {
   const title = SECTIONS.find((s) => s.id === id)!.title;
   return (
-    <Card as="section" class="q-about-part" aria-labelledby={`${id}-title`}>
+    <section class="q-about-part" aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`} class="q-about-title">
         <span id={id} class="q-anchor" />
         {title}
       </h2>
       <div class="q-prose">{children}</div>
-    </Card>
+    </section>
   );
 }
 
@@ -36,14 +35,12 @@ export function AboutPage() {
   useTitle('Giới thiệu');
   const wide = useWide(64);
   return (
-    <>
-      <div class="q-hero q-page-hero">
-        <div class="q-wrap">
-          <h1 class="q-page-hero-title">Về {APP_NAME}</h1>
-          <p class="q-page-hero-sub">Truy xuất nguồn gốc sản phẩm của bạn.</p>
-        </div>
-      </div>
-      <div class="q-wrap q-body q-about">
+    <div class="q-wrap">
+      <header class="q-about-head">
+        <h1 class="q-about-h1">Về {APP_NAME}</h1>
+        <p class="q-about-sub">Truy xuất nguồn gốc sản phẩm của bạn.</p>
+      </header>
+      <div class="q-about">
         {wide && (
           <nav class="q-toc" aria-labelledby="toc-title">
             <p id="toc-title" class="q-toc-title">Trong trang này</p>
@@ -115,6 +112,6 @@ export function AboutPage() {
           </Part>
         </div>
       </div>
-    </>
+    </div>
   );
 }

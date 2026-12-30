@@ -16,7 +16,7 @@ const STEPS = [
 
 export function HowItWorks() {
   return (
-    <section class="q-how" aria-labelledby="how-title">
+    <section class="q-home-part" aria-labelledby="how-title">
       <h2 id="how-title" class="q-block-title">Từ nơi trồng tới tay bạn</h2>
       <ol class="q-how-list">
         {STEPS.map((s, i) => (

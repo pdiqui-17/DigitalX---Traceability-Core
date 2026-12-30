@@ -5,22 +5,27 @@ import { SourceBar } from '../../components/lot/SourceBar';
 import { SourceList } from '../../components/lot/SourceList';
 import { UntraceableNotice } from '../../components/lot/UntraceableNotice';
 
+/** Màn nguồn: khối tô nền là thanh tỷ lệ (điểm nhấn của màn), bên dưới là từng nguồn. */
 export function SourcesPage({ data }: { data: LotBundle }) {
   const { lot, sources } = data;
   return (
     <div class="q-page">
-      <div class="q-page-head">
-        <h2 class="q-page-title">{originTitle(lot, sources)}</h2>
-        <p class="q-page-intro">Xếp theo phần góp vào lô, nhiều nhất trước.</p>
-        <div class="q-page-bar"><SourceBar sources={sources} /></div>
-      </div>
+      <UntraceableNotice lot={lot} />
+      <section class="q-answer q-answer-bar" aria-labelledby="sources-title">
+        <h2 id="sources-title" class="q-answer-title">{originTitle(lot, sources)}</h2>
+        <p class="q-answer-sub">Xếp theo phần góp vào lô, nhiều nhất trước.</p>
+        <SourceBar sources={sources} size="l" />
+      </section>
       <SourceList sources={sources} />
-      <div class="q-stack">
-        <UntraceableNotice lot={lot} />
-        <Notice tone="plain" icon="info" title="Tên nông hộ không được hiển thị">
-          Trang chỉ ghi xã và tỉnh để bảo vệ thông tin cá nhân của người trồng.
-        </Notice>
-      </div>
+      {sources.some((s) => s.source_status === 'harvest' && s.completeness_ratio !== null) && (
+        <p class="q-note">
+          Thanh dưới mỗi nơi trồng là phần việc canh tác bắt buộc của vụ đã có đủ ảnh, phiếu. Đủ ảnh, phiếu chưa có
+          nghĩa là đã được người khác kiểm tra; việc nào đã được kiểm tra có ghi trong nhật ký.
+        </p>
+      )}
+      <Notice tone="plain" icon="info" title="Tên nông hộ không được hiển thị">
+        Trang chỉ ghi xã và tỉnh để bảo vệ thông tin cá nhân của người trồng.
+      </Notice>
     </div>
   );
 }

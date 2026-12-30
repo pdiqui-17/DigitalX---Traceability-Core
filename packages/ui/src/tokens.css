@@ -1,86 +1,83 @@
 /*
- * Token thiết kế TerraTrace, hướng "Hồ sơ xanh nông trại" (cập nhật 17/12/2026).
+ * Token thiết kế TerraTrace, hướng "Dòng truy xuất" (bản E, duyệt 28/12/2026; xem apps/qr-web/DESIGN.md).
  * Mọi màu, cỡ chữ, khoảng cách lấy từ đây; component không viết mã màu.
  *
- *  - Nền sáng thoáng (#f6f7f4), phân tầng bằng đường kẻ mảnh và nền phụ nhẹ.
- *  - Xanh rừng: màu nhấn có chủ đích (thương hiệu, nút chính, chỉ số đạt chuẩn).
- *  - Vàng hạt chín: màu riêng của từng nguồn trên thanh nguồn gốc.
- *  - Bốn tông trạng thái: chỉ dùng để nói nhãn và trạng thái.
+ *  - Nền trắng. Chỉ khối trả lời chính của mỗi màn được tô nền (--panel); còn lại phân tầng bằng khoảng trắng và đường kẻ.
+ *  - Xanh rừng: thương hiệu, tab đang chọn, nút chính, viền focus. Không dùng làm trang trí.
+ *  - Vàng nâu: chỉ cho các nguồn trên thanh tỷ lệ (đậm → nhạt theo phần góp).
+ *  - Bốn tông trạng thái: chỉ dùng cho nhãn và trạng thái, luôn đi cùng icon và chữ.
+ *  - Cỡ chữ, khoảng cách co giãn liên tục theo bề ngang (clamp), không nhảy theo mốc màn hình.
  */
 :root {
   /* Nền và bề mặt */
-  --bg: #f6f7f4;
-  --surface: #ffffff;
-  --surface-subtle: #edf1eb;
-  --hull: #e5ebe3;         /* rãnh thanh tỷ lệ */
-  --rule: #dce3da;         /* đường kẻ mảnh */
+  --bg: #ffffff;
+  --panel: #f3f5f1;        /* khối trả lời chính, một chỗ mỗi màn */
+  --sunk: #e9ece6;         /* rãnh thanh tỷ lệ, khối chờ */
+  --line: #e3e6e0;         /* đường kẻ mảnh */
+  --line-panel: #d8ddd5;   /* đường kẻ đặt trên --panel */
+  --line-strong: #858e88;  /* viền ô nhập (≥ 3:1 trên nền) */
 
-  /* Chữ */
-  --ink: #152018;
-  --ink-soft: #455449;
-  --ink-faint: #5a685e;    /* chú thích, ngày (≥ 4,5:1 trên trắng và trên --bg) */
+  /* Chữ: ba mức, đều ≥ 4,5:1 trên --bg và --panel */
+  --ink: #1c231f;
+  --ink-2: #4b5650;        /* chữ phụ */
+  --ink-3: #5f6963;        /* chú thích, ngày */
 
-  /* Xanh rừng: điểm nhấn thương hiệu & trạng thái đạt */
-  --forest: #1e4a2b;
-  --forest-deep: #163a21;
-  --forest-wash: #ebf3ed;
-  --on-forest: #f4f8f2;
-  --on-forest-soft: #c3d6c6;
-  --on-forest-line: rgb(255 255 255 / 0.16);
+  /* Xanh rừng */
+  --forest: #244b3a;
+  --forest-deep: #1a392b;
+  --forest-wash: #e7efea;
+  --on-forest: #ffffff;
 
-  /* Vàng hạt chín: các nguồn trên thanh nguồn gốc (đậm → nhạt theo thứ tự góp) */
-  --gold-1: #e2a12b;
-  --gold-2: #ecbc5a;
-  --gold-3: #f3d48f;
-  --gold-4: #f8e6bc;
-  --on-gold: #3a2905;
+  /* Vàng nâu: nguồn 1 → 4 (đậm → nhạt). Chữ trắng trên 1, chữ đậm trên 2–4 (đều ≥ 4,5:1). */
+  --src-1: #8a6224;
+  --src-2: #c09050;
+  --src-3: #dcc08a;
+  --src-4: #ecdcb8;
+  --on-src-dark: #ffffff;
+  --on-src-light: #2e2410;
 
   /* Bốn tông trạng thái: chữ / nền */
-  --positive: #1d6440;
-  --positive-bg: #ddf0e3;
-  --neutral: #4d535c;
-  --neutral-bg: #eaedf0;
-  --caution: #8a4f00;
-  --caution-bg: #fcebcf;
-  --negative: #9f2a1f;
-  --negative-bg: #f9e1dd;
+  --positive: #176548;
+  --positive-bg: #e6f2ea;
+  --neutral: #4f5d68;
+  --neutral-bg: #edf0f3;
+  --caution: #8c5a13;
+  --caution-bg: #fff1db;
+  --negative: #a43f36;
+  --negative-bg: #fceae8;
 
-  --focus: #1d4ed8;
+  --focus: #244b3a;
 
-  /* Chữ */
-  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-serif: 'Literata', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
-  /* Thang chữ tỷ lệ 1,25 trên nền 16 px */
-  --fs-1: 0.8125rem;   /* 13 */
-  --fs-2: 0.875rem;    /* 14 */
-  --fs-3: 1rem;        /* 16 */
-  --fs-4: 1.25rem;     /* 20 */
-  --fs-5: 1.5625rem;   /* 25 */
-  --fs-6: 2rem;        /* 32 */
+  /* Thang chữ co giãn (nhỏ nhất ở 320 px, lớn nhất từ khoảng 1280 px) */
+  --fs-cap: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);    /* 13 → 14: chú thích, ngày */
+  --fs-body: clamp(0.9375rem, 0.92rem + 0.1vw, 1rem);       /* 15 → 16: nội dung */
+  --fs-h3: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);         /* 16 → 18 */
+  --fs-lead: clamp(1.0625rem, 0.98rem + 0.45vw, 1.3125rem); /* 17 → 21: câu kết luận */
+  --fs-h2: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);        /* 20 → 26 */
+  --fs-h1: clamp(2rem, 1.6rem + 2vw, 3rem);                 /* 32 → 48: tên sản phẩm */
+  --fs-num: clamp(2.25rem, 1.75rem + 2.2vw, 3.5rem);        /* 36 → 56: con số chính */
+  --fs-num-s: clamp(1.375rem, 1.25rem + 0.6vw, 1.75rem);    /* 22 → 28: con số phụ */
 
-  --lh-tight: 1.2;
+  --lh-tight: 1.15;
   --lh-body: 1.55;
 
-  /* Khoảng cách theo bội 4 */
+  /* Khoảng cách theo bội 4; hai khoảng lớn co giãn */
   --sp-1: 0.25rem;
   --sp-2: 0.5rem;
   --sp-3: 0.75rem;
   --sp-4: 1rem;
   --sp-5: 1.5rem;
   --sp-6: 2rem;
-  --sp-7: 3rem;
+  --gutter: clamp(1rem, 0.5rem + 2.2vw, 2rem);     /* lề trang, khoảng giữa hai cột */
+  --section: clamp(2.25rem, 1.5rem + 3vw, 4rem);   /* khoảng giữa các phần */
+  --wrap: 72.5rem;
 
-  /* Bo góc tiết chế theo cấp */
-  --r-s: 8px;
-  --r-m: 12px;
-  --r-l: 16px;
+  /* Bo góc: mỗi mức một nghĩa */
+  --r-s: 8px;     /* thanh tỷ lệ, ô nhập, nút */
+  --r-l: 20px;    /* khối trả lời chính */
   --r-pill: 999px;
 
-  /* Bóng rất nhẹ, ưu tiên đường kẻ mảnh */
-  --shadow-card: 0 1px 2px rgb(21 32 24 / 0.04);
-  --shadow-float: 0 4px 16px rgb(21 32 24 / 0.08);
-
-  --gutter: 1rem;
   --ease: cubic-bezier(0.2, 0, 0, 1);
 }

@@ -1,67 +1,39 @@
 import type { LotSource } from '@trace/contracts';
-import { Icon } from '@trace/ui';
-import { place } from '../../format/location';
-import { percent } from '../../format/number';
+import { integer, percent } from '../../format/number';
 
-/** Lớp màu của nguồn thứ i (vàng đậm → nhạt theo thứ tự góp); nguồn không truy được dùng vạch chéo. */
-export function srcClass(s: LotSource, i: number): string {
-  return s.source_status === 'untraceable' ? 'q-src-unknown' : `q-src-${(i % 4) + 1}`;
-}
-
-/** Tên ngắn của một nguồn để đọc to và chú thích. */
-export function sourceName(s: LotSource): string {
-  return s.source_status === 'untraceable' ? 'Không rõ nguồn' : (place(s) ?? 'Nơi trồng chưa ghi địa chỉ');
-}
-
-/** Gắn chỉ số màu cho từng nguồn: chỉ nguồn truy được mới đếm. */
-export function indexed(sources: LotSource[]): { s: LotSource; cls: string }[] {
-  let h = 0;
-  return sources.map((s) => ({ s, cls: srcClass(s, s.source_status === 'harvest' ? h++ : 0) }));
+export interface IndexedSource {
+  s: LotSource;
+  /** Lớp màu: q-src-1..4 theo số thứ tự nguồn, q-src-unknown cho phần không rõ nguồn */
+  cls: string;
 }
 
 /**
- * Thanh tỷ lệ nguồn gốc: hình ảnh chính của khối hồ sơ lô.
- * Đủ dày để hiển thị rõ tỷ lệ vàng mè và phần vạch chéo không rõ nguồn.
+ * Gắn màu cho từng nguồn theo source_no của lõi (cùng số với nhật ký), không tự đếm lại.
+ * Dữ liệu đã sắp theo phần góp giảm dần.
  */
-export function SourceBar({ sources }: { sources: LotSource[] }) {
+export function indexed(sources: LotSource[]): IndexedSource[] {
+  return sources.map((s) => ({
+    s,
+    cls: s.source_no === null ? 'q-src-unknown' : `q-src-${((s.source_no - 1) % 4) + 1}`,
+  }));
+}
+
+/** Tên một nguồn: "Nơi trồng 1"; không hiện tên nông hộ. */
+export function sourceName({ s }: IndexedSource): string {
+  return s.source_no === null ? 'Không rõ nguồn' : `Nơi trồng ${integer(s.source_no)}`;
+}
+
+/** Thanh tỷ lệ nguồn gốc: mỗi đoạn dài theo phần góp, ghi phần trăm khi đoạn đủ rộng. */
+export function SourceBar({ sources, size = 'm' }: { sources: LotSource[]; size?: 'm' | 'l' }) {
   const parts = indexed(sources);
-  const spoken = parts.map(({ s }) => `${percent(s.share)} ${sourceName(s)}`).join('; ');
+  const spoken = parts.map((p) => `${sourceName(p)} ${percent(p.s.share)}`).join('; ');
   return (
-    <div class="q-bar" role="img" aria-label={`Tỷ lệ nguyên liệu: ${spoken}`}>
-      {parts.map(({ s, cls }, i) => (
-        <span key={i} class={`q-bar-seg ${cls}`} style={{ flexGrow: s.share }}>
-          {s.share >= 0.12 && <span class="q-bar-pct t-num">{percent(s.share)}</span>}
+    <div class={`q-bar q-bar-${size}`} role="img" aria-label={`Tỷ lệ nguyên liệu: ${spoken}`}>
+      {parts.map((p, i) => (
+        <span key={i} class={`q-bar-seg ${p.cls}`} style={{ flexGrow: p.s.share }}>
+          {p.s.share >= 0.12 && <span class="q-bar-pct t-num">{percent(p.s.share)}</span>}
         </span>
       ))}
     </div>
-  );
-}
-
-/** Chú thích dưới thanh. Mọi nơi trồng cùng địa chỉ thì gom thành một câu. */
-export function SourceLegend({ sources }: { sources: LotSource[] }) {
-  const harvest = sources.filter((s) => s.source_status === 'harvest');
-  const places = new Set(harvest.map((s) => place(s)));
-  const samePlace = harvest.length > 1 && places.size === 1 ? [...places][0] : null;
-  const shown = indexed(sources).filter(({ s }) => !samePlace || s.source_status !== 'harvest');
-  return (
-    <>
-      {samePlace && (
-        <p class="q-legend-same">
-          <Icon name="pin" size={16} />
-          <span>Cả {harvest.length} nơi trồng đều ở {samePlace}</span>
-        </p>
-      )}
-      {shown.length > 0 && (
-        <ul class="q-legend">
-          {shown.map(({ s, cls }, i) => (
-            <li key={i} class="q-legend-item">
-              <span class={`q-swatch ${cls}`} aria-hidden="true" />
-              <span class="q-legend-pct t-num">{percent(s.share)}</span>
-              <span class="q-legend-name">{sourceName(s)}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </>
   );
 }

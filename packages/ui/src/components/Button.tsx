@@ -9,7 +9,7 @@ export function Button({ href, onClick, onNavigate, type = 'button', variant = '
   onClick?: () => void;
   onNavigate?: (href: string) => void;
   type?: 'button' | 'submit';
-  variant?: 'primary' | 'quiet' | 'gold';
+  variant?: 'primary' | 'quiet';
   children: ComponentChildren;
 }) {
   const cls = `t-button t-button-${variant}`;

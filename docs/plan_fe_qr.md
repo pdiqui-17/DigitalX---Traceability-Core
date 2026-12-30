@@ -14,7 +14,9 @@
 
 **Mở rộng (17/12, làm trước cho ĐATN):** đầu trang, chân trang, trang chủ tra cứu, trang giới thiệu, trang "không có trang này". Xem `plan_fe_web.md`.
 
-**Không làm (ĐATN):** backend, API, truy vấn một chai (Việc 5), `integrity_state`, `on_schedule_ratio` theo đợt thu hoạch, `source_no`, `verifier_scope` (Việc 8), kết luận cách ly (P1).
+**Không làm (ĐATN):** backend, API, truy vấn một chai (Việc 5), `integrity_state`, `on_schedule_ratio` theo đợt thu hoạch, `verifier_scope` (Việc 8), kết luận cách ly (P1).
+
+**Làm sớm (30/12):** `source_no` của Việc 8J, để nhật ký nói được dòng nào của nơi trồng nào (hai lần bón thúc cùng ngày ở hai nơi trồng, khác nhãn, trước đây không phân biệt được). `v_lot_timeline` thêm cột `cycle_id` (nội bộ); `make_mocks.py` đánh `source_no` cho `/sources` và `/timeline` như tầng API sẽ làm; smoke_test thêm T1–T2.
 
 **Đạt khi** (trích `plan_v0.5.2_qr.md`, "Đạt ở ĐACN"): ba màn và các màn lỗi chạy trên dữ liệu mẫu sinh từ view, bản 390 px; điện thoại quét được mã in ra và mở được trang.
 
@@ -76,7 +78,7 @@ Stitch chỉ là tham chiếu bố cục (Q13). Không chép HTML: HTML của St
 | Trên Stitch | Xử lý |
 |---|---|
 | Mỗi dòng có câu mô tả ("Ghi nhận diện tích và giống…") | Bỏ. Lõi chỉ trả loại việc; tên việc lấy từ tên loại hoạt động |
-| "(Nguồn 1, 2)" sau tên việc | Bỏ (`source_no` là Việc 8J, ĐATN) |
+| "(Nguồn 1, 2)" sau tên việc | Có, theo `source_no` (làm sớm 30/12): "ở nơi trồng 1 và 3", "ở cả 3 nơi trồng"; lô một nơi trồng thì không ghi |
 | "Kỹ thuật viên, 01/10/2026" | Giữ: vai trò người xác minh và ngày xác minh |
 | Chip lọc theo nhãn có số đếm | Giữ được nếu chữ chip lấy từ `label_text` và số đếm tính từ dữ liệu; không bắt buộc |
 | Băng "Việc không công khai: 1 …" | Giữ (dòng `private` chỉ trả số đếm) |
@@ -92,7 +94,7 @@ QR-80, Dầu mè rang, chai thủy tinh 80 ml, 2.500 chai:
 Hệ quả cho giao diện và demo:
 - **Tỷ lệ đã xác minh luôn 0%** trong khi nhật ký có dòng "Đã xác minh" (đã ghi ở Việc 8J). Câu giải thích dưới chỉ số phải nói rõ nghĩa: "phần nguyên liệu mà mọi hoạt động bắt buộc đều đã được xác minh".
 - **Không có nhãn "Bị từ chối"** trong seed; ca này chỉ có trong kịch bản K4. Đã quyết (17/12): sinh thêm một bộ mẫu **chỉ để kiểm thử giao diện** (mục 5), không in QR cho bộ này.
-- Ba dòng "Thu hoạch" giống hệt nhau vì chưa có `source_no`. Giao diện gộp thành một dòng "Thu hoạch · 3 nguồn" khi trùng loại, trùng ngày, trùng nhãn.
+- Ba dòng "Thu hoạch" giống hệt nhau trước khi có `source_no`. Nay giao diện vẫn gộp khi trùng loại, trùng ngày, trùng nhãn, và ghi rõ của nơi trồng nào ("Thu hoạch, ở cả 3 nơi trồng"); khác nhãn thì tách dòng, mỗi dòng một nơi trồng.
 - Người xác minh sự kiện gộp có vai trò `company` (QA F&S). Trang hiện đúng vai trò này; sửa vai trò là Việc 8F (ĐATN).
 - Ngày trong seed kéo tới 02/2027: xử lý ở bước 2 (mục 9).
 
@@ -114,43 +116,9 @@ Hệ quả cho giao diện và demo:
   - `untraceable.json`: chuỗi riêng `QR-T1` gộp 400 kg hạt hộ A với 600 kg hạt không rõ nguồn (giống ca R1 của smoke_test). Mở bằng `/q/QR-T1?mock=untraceable`. Kiểm cách hiện phần không truy được. Không gộp thêm vào QR-80 được vì trigger chặn thêm đầu vào cho sự kiện gộp đã có đầu ra dùng tiếp.
 - Các cờ khác của chế độ mẫu: `?mock=busy`, `?mock=offline`, `?mock=slow` giả lập hệ thống bận, mất kết nối, tải chậm để chụp màn lỗi và màn đang tải.
 
-## 6. Hướng thiết kế "Hồ sơ xanh nông trại" (cập nhật 17/12, cân bằng cả Web máy tính & điện thoại)
+## 6. Hướng thiết kế
 
-**Chủ đề, người xem, việc chính.** Người mua cầm sản phẩm trong tay (dữ liệu mẫu hiện có dầu mè, lạc; sản phẩm sẽ mở rộng), quét mã ở cửa hàng trên điện thoại hoặc tra cứu trên máy tính. Chữ và hình của giao diện không gắn với một sản phẩm; tên sản phẩm chỉ đến từ dữ liệu. Việc chính: trong khoảng 10–30 giây biết được sản phẩm này từ đâu và dữ liệu đáng tin tới mức nào. Giọng: trung thực, bình tĩnh, không quảng cáo.
-
-**Vì sao tinh chỉnh từ bản cũ.** Bản cũ dùng hai khối xanh rừng đặc bo góc 28 px ở đầu và cuối trang ("kẹp bánh mì"), còn phần thân toàn thẻ trắng đổ bóng giống hệt nhau, và coi bản máy tính chỉ là "không vỡ". Bản cập nhật:
-- **Giữ khối hồ sơ xanh rừng (`#1e4a2b`) làm điểm nhấn đặc trưng**, bỏ chân trang xanh đậm và đầu trang chung nặng nề: thanh đầu trang trên nền trắng sạch, chân trang nền sáng dịu với đường kẻ mảnh (`#dce3da`).
-- **Bố cục Web máy tính (≥ 1024 px) dùng dạng Hồ sơ 2 cột bất đối xứng (Split Dossier)**: cột trái cố định giữ thẻ hồ sơ xanh rừng (tên sản phẩm đứng đầu, quy cách, huy hiệu truy nguồn, thanh tỷ lệ nguồn dày rõ) và thanh tab chuyển màn; cột phải rộng rãi hiển thị nội dung màn đang chọn.
-- **Đặt đúng trọng tâm chỉ số và làm gọn Nhật ký**: trong "Dữ liệu tin được tới đâu", đưa `Đủ bằng chứng` và `Được xác minh` (những chỉ số phân biệt giữa các lô) làm chính, `Truy được nguồn` đặt thành dòng phụ; thu gọn giải thích nhãn và bộ lọc Nhật ký thành một hàng gọn.
-
-**Token** (`packages/ui/src/tokens.css`):
-
-| Nhóm | Giá trị |
-|---|---|
-| Nền, chữ | nền `#f6f7f4`; thẻ `#ffffff`; nền phụ `#edf1eb`; rãnh `#e5ebe3`; kẻ `#dce3da`; chữ `#152018`; chữ phụ `#455449`; chú thích `#5a685e` (≥ 4,5:1 trên cả nền và thẻ) |
-| Xanh rừng (điểm nhấn) | `#1e4a2b` (nhãn nhận diện, tab đang chọn, nút chính, thanh tiến độ chính); `#163a21` (hover); nền xanh nhạt nhấn `#ebf3ed` |
-| Vàng mè (nguồn 1→4) | `#e2a12b`, `#ecbc5a`, `#f3d48f`, `#f8e6bc`, chữ trên vàng `#3a2905`; nguồn không truy được: vạch chéo |
-| Bốn tông trạng thái | đạt `#1d6440` / `#ddf0e3`; tự khai `#4d535c` / `#eaedf0`; thiếu `#8a4f00` / `#fcebcf`; từ chối `#9f2a1f` / `#f9e1dd` |
-| Chữ | Literata 600 cho tên sản phẩm, tiêu đề mục, con số chủ đạo; Be Vietnam Pro 400/500/600 cho nội dung. Cả hai OFL, tự đóng gói (latin, latin-ext, vietnamese; 242 KB) |
-| Thang chữ | tỷ lệ 1,25 trên nền 16 px: 13, 14, 16, 20, 25, 32; tên sản phẩm co giãn 30 → 44 px |
-| Khoảng cách, bo góc | bội 4 px; bo góc tiết chế: 16 px (khối hồ sơ / thẻ chính), 12 px (khối nội dung), 8 px (thanh nguồn, ô phần trăm); huy hiệu, tab, nút bo tròn hoặc 10 px |
-
-**Hình ảnh chính:** thanh tỷ lệ nguồn gốc màu vàng mè đi cùng kết luận truy xuất ngay trong khối nhận diện lô.
-
-**Co giãn theo cỡ màn:**
-
-| Cỡ màn | Bố cục |
-|---|---|
-| Dưới 768 px (điện thoại) | Một cột, lề 16 px. Phần đầu gọn (không mảng xanh khổng lồ), thanh tab dính đầu trang, các khối xếp dọc có phân cấp rõ |
-| 768–1023 px (máy tính bảng) | Lề 24–32 px. Tóm tắt chia lưới hợp lý; danh sách nguồn 2 cột |
-| Từ 1024 px (máy tính) | Khung 74rem. Trang lô dùng bố cục 2 cột bất đối xứng: cột trái hồ sơ lô (sticky), cột phải nội dung chi tiết. Trang chủ chia 2 cột cân đối với lô mẫu truy cập nhanh |
-
-**Component so với danh sách ở plan v0.5.2 Việc 6:**
-- Tầng 1 (`packages/ui`): `Badge` (có biến thể trên nền tối), `Meter` (thay `ProgressBar`), `Tabs` (có biến thể trên nền tối), `Notice`, `Button`, `Skeleton`, `StateView`, `Card`, `Section` (thẻ có tiêu đề, thay `SectionHeader`), `StatTile`, `Stepper`, `Icon`.
-- Tầng 2 (`apps/qr-web/src/components/lot`): `LabelBadge`, `StateBadge`, `Hero` (thay `ProductHeader`), `SourceBar` + `SourceLegend`, `TrustStats` (thay `ShareStats`), `ChainSummary` (thay `ChainStateCard`), `JourneyCard` (mới), `UntraceableNotice`, `SourceList` (gộp `SourceCard`), `TimelineView` (gộp `TimelineGroup`, `TimelineRow`, `PrivateCountRow`, `ObservationRow`), `LabelLegend`. Chưa có `IntegrityNotice`, `VerifierScope`, `SourceTag` (cần cột của Việc 8, ĐATN).
-- Logic nhật ký (chia giai đoạn, nhóm theo ngày, gộp dòng trùng) là hàm thuần ở `format/timeline.ts`, không nằm trong component.
-
-**Icon:** mười icon SVG viết tay trong `Icon.tsx`. **Chuyển động:** chỉ khi người dùng bấm (đổi tab, mở phần giải thích); khối chờ nhấp nháy khi đang tải; tôn trọng `prefers-reduced-motion`.
+> Từ 28/12/2026 thay bằng `apps/qr-web/DESIGN.md` (hướng "Dòng truy xuất", bản mẫu E được duyệt). Các quy tắc không đổi theo thiết kế (nhãn, dữ liệu, kỹ thuật) và danh sách kiểm ở `apps/qr-web/UI_GUIDELINES.md`. Hướng cũ "Hồ sơ xanh nông trại" (17/12) xem trong lịch sử git.
 
 ## 7. Nguyên tắc lấy từ taste-skill (đã lọc)
 
