@@ -128,4 +128,8 @@ L · Nhãn hiển thị v0.5.2 (SD-13, v_record_display_state)
   [ĐẠT] L10 4 chữ nhãn chỉ xuất hiện một lần, trong định nghĩa v_record_display_state — Bị từ chối: 1; Thiếu bằng chứng: 1; Đã xác minh: 1; Tự khai, chưa xác minh: 1
   [ĐẠT] L11 đổi vai trò agent đã xác minh bị chặn đúng lý do; agent chưa xác minh đổi được; sửa tên vẫn được — agent: đã xác minh bản ghi, không đổi vai trò (tạo agent mới); lần sau được
 
-Tổng (postgres): 114/114 đạt
+T · Nguồn của từng dòng nhật ký (plan v0.5.2, Việc 8J)
+  [ĐẠT] T1 dòng mốc / hoạt động / số đo mang chu kỳ nguồn có trong v_lot_sources của đúng lô gốc; dòng chuỗi lô không có — 158 dòng nguồn, sai [], dòng chuỗi lô có chu kỳ []
+  [ĐẠT] T2 hoạt động của lô b80 tách được theo từng chu kỳ nguồn (không còn dòng không biết của nơi nào) — 3 chu kỳ trong nhật ký / 3 nguồn
+
+Tổng (postgres): 116/116 đạt

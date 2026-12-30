@@ -3,7 +3,7 @@
 > Đề tài #6 · ĐACN · chuỗi mè → dầu mè · 25/11/2026
 > Trạng thái: bản để nhóm và bên đánh giá phản biện.
 > Cập nhật 30/11/2026: rà soát giới hạn K6 và cách diễn đạt phạm vi dữ liệu quốc gia; không đổi schema hay quyết định thiết kế.
-> **Đã kiểm:** log ngày 28/11 ghi nhận 103 kiểm tra hồi quy (`smoke_test.py`) **103/103 đạt** và 6 kịch bản K1–K6 (`run_scenarios.py`) **6/6 đạt** trên SQLite và PostgreSQL 18. Chạy lại SQLite ngày 30/11: hồi quy **103/103**, K1–K6 **6/6**. (v0.5 trước đó đạt 87/87 trên SQLite 3.53 và PostgreSQL 16; v0.5.1 thêm W1–W16 cho các phát hiện RV, mục 0a.) **v0.5.2 (16/12):** thêm view nhãn hiển thị và L1–L11 → hồi quy **114/114** trên cả hai hệ, K1–K6 vẫn 6/6, `review_tests` không đổi. Ngoài ra một agent đánh giá độc lập (không viết schema) chạy bộ ca thử phá riêng — xem mục 0. Mỗi ca "bị chặn" phải khớp đúng loại lỗi mong đợi (CHECK / UNIQUE / khóa ngoại / thông báo của trigger) — tránh đạt giả do sai số cột hay sai cú pháp.
+> **Đã kiểm:** log ngày 28/11 ghi nhận 103 kiểm tra hồi quy (`smoke_test.py`) **103/103 đạt** và 6 kịch bản K1–K6 (`run_scenarios.py`) **6/6 đạt** trên SQLite và PostgreSQL 18. Chạy lại SQLite ngày 30/11: hồi quy **103/103**, K1–K6 **6/6**. (v0.5 trước đó đạt 87/87 trên SQLite 3.53 và PostgreSQL 16; v0.5.1 thêm W1–W16 cho các phát hiện RV, mục 0a.) **v0.5.2 (16/12):** thêm view nhãn hiển thị và L1–L11 → hồi quy **114/114** trên cả hai hệ, K1–K6 vẫn 6/6, `review_tests` không đổi. **30/12:** `v_lot_timeline` thêm cột `cycle_id` (nguồn của từng dòng nhật ký) và T1–T2 → hồi quy **116/116** trên cả hai hệ, K1–K6 vẫn 6/6, `review_tests` không đổi (log ở `db/logs/`). Ngoài ra một agent đánh giá độc lập (không viết schema) chạy bộ ca thử phá riêng — xem mục 0. Mỗi ca "bị chặn" phải khớp đúng loại lỗi mong đợi (CHECK / UNIQUE / khóa ngoại / thông báo của trigger) — tránh đạt giả do sai số cột hay sai cú pháp.
 
 ## Các file
 
@@ -14,7 +14,7 @@
 | `views_sqlite.sql` / `views_postgres.sql` | **Sinh bởi `gen_views.py`.** 6 view có phép so ngày: lịch dự kiến, độ đầy đủ chu kỳ, trạng thái lô, vi phạm cách ly, kiểm nhất quán, digital timeline |
 | `run_scenarios.py` | **Bản chính cho K1–K6** (minh chứng E3, E4): `python run_scenarios.py lac` (SQLite) hoặc `lac --pg` (PostgreSQL); `--log <file>` ghi log UTF-8 |
 | `seed_me.sql`, `seed_lac.sql` | Bộ mock cho K1–K6: 3 hộ mè + chu kỳ chưa có ngày gieo; hộ D trồng lạc (chỉ INSERT) |
-| `smoke_test.py` | 114 kiểm tra hồi quy: `python smoke_test.py sqlite` hoặc `postgres` |
+| `smoke_test.py` | 116 kiểm tra hồi quy: `python smoke_test.py sqlite` hoặc `postgres` |
 | `dbtools.py` | Kết nối dùng chung SQLite / PostgreSQL (qua `psql`, cấu hình `db/.env`, mẫu `db/.env.example`) và ghi log UTF-8 |
 | `logs/` | Log kết quả chạy thật — Evidence Board dẫn thẳng tới đây |
 | `gen_diagram.py` | Sinh `class_diagram.mmd` tự động từ `schema.sql`. Đây là **bản đối chiếu**, dùng để kiểm sơ đồ có lệch SQL không |
@@ -260,7 +260,7 @@ Công khai `province`, `commune` (từ 7/2025 không còn cấp huyện); riêng
 `season` thuộc một tổ chức (vd chương trình Đông Xuân của F&S), có cây trồng và khoảng thời gian; `cultivation_cycle` là một lô đất trong vụ đó. Tách hai khái niệm để: hỏi được "toàn bộ vụ Đông Xuân" bằng khóa ngoại; cây lâu năm vẫn có chu kỳ mà không cần vụ.
 
 ### QĐ19. Digital timeline là một view dùng chung → đề bài *(mới ở v0.4)*
-`v_lot_timeline(root_lot_id, at, time_precision, kind, ref_id, detail, actor_id, evidence_state, verification_state, source_channel, kind_rank)`. Sắp xếp: `ORDER BY at, kind_rank` (v0.5.1). Mốc `lot_created` lấy thời điểm của sự kiện / hoạt động thu hoạch tạo ra lô, không lấy giờ nạp dữ liệu. Một nguồn duy nhất cho mọi màn hình — nếu mỗi API tự ghép, các màn hình sẽ lệch nhau. Số đo cảm biến chỉ lấy tại lô đất nguồn và trong khoảng thời gian của chu kỳ.
+`v_lot_timeline(root_lot_id, at, time_precision, kind, ref_id, detail, actor_id, evidence_state, verification_state, source_channel, kind_rank, cycle_id)`. Sắp xếp: `ORDER BY at, kind_rank` (v0.5.1). `cycle_id` (30/12/2026) là chu kỳ nguồn của dòng mốc, hoạt động, số đo và xác minh hoạt động, NULL với dòng của chuỗi lô; khóa nội bộ, tầng API đổi thành `source_no` theo thứ tự của `/sources` (Việc 8J). Mốc `lot_created` lấy thời điểm của sự kiện / hoạt động thu hoạch tạo ra lô, không lấy giờ nạp dữ liệu. Một nguồn duy nhất cho mọi màn hình — nếu mỗi API tự ghép, các màn hình sẽ lệch nhau. Số đo cảm biến chỉ lấy tại lô đất nguồn và trong khoảng thời gian của chu kỳ.
 
 ### QĐ20. Kênh nguồn và mã ngoài → mapping dữ liệu hiện có *(mới ở v0.4)*
 Mỗi bản ghi nhập vào biết đến từ đâu (`source_channel`) và mã của nó ở hệ thống cũ (`external_ref`). UNIQUE (kênh, mã ngoài) để import chạy lại nhiều lần mà không nạp trùng.
@@ -461,17 +461,17 @@ Trang QR là **bắt buộc** cho ĐACN. Thứ tự làm, vì trang đọc từ 
 
 *Màn đầu là tóm tắt, thời gian đọc ~30 giây và vị trí đến cấp tỉnh/xã là **giả định thiết kế UX** của nhóm, suy ra từ đặc tả, không phải yêu cầu người dùng. Thứ tự hiển thị, thời gian đọc mục tiêu và mức công khai vị trí chờ trao đổi với thầy / F&S (mục 3A).*
 
-## 7. Kết quả kiểm tra (114/114 hồi quy + K1–K6 6/6, trên SQLite và PostgreSQL)
+## 7. Kết quả kiểm tra (116/116 hồi quy + K1–K6 6/6, trên SQLite và PostgreSQL)
 
 | Bộ | Lệnh | SQLite | PostgreSQL 18 | Log |
 |---|---|---|---|---|
 | Kịch bản K1–K6 (minh chứng E3, E4) | `python run_scenarios.py lac [--pg]` | 6/6 | 6/6 | `db/logs/k1_k6_sqlite.txt`, `k1_k6_postgres.txt`, `k1_k6_sqlite_raw.txt` (kèm SQL + dữ liệu thô) |
-| Hồi quy schema | `python smoke_test.py sqlite\|postgres` | 114/114 | 114/114 | `db/logs/smoke_sqlite.txt`, `smoke_postgres.txt` |
+| Hồi quy schema | `python smoke_test.py sqlite\|postgres` | 116/116 | 116/116 | `db/logs/smoke_sqlite.txt`, `smoke_postgres.txt` |
 | Ca phản biện độc lập (phát hiện / đứng vững) | `python ../review/review_tests.py [pg]` | 6 / 48 | 6 / 57 | `db/logs/review_sqlite.txt`, `review_postgres.txt` — 0 chưa xử lý; 6 phát hiện còn lại (G2, G4, RV5, RV8, RV14, RV15) là giới hạn đã ghi ở mục 8 |
 
 **K6 duy nhất** là hộ D trong `run_scenarios.py` / `seed_lac.sql` (mốc gieo → bón lót, phun thuốc → thu hoạch → rang → vận chuyển → đóng gói → truy ngược QR-LAC-200). Phần canh tác mô phỏng hai hoạt động bắt buộc (bón lót, thu hoạch) và một hoạt động có điều kiện (phun thuốc), không bao phủ đủ quy trình lạc thực tế. `F15` (hộ E) trong `smoke_test.py` chỉ là hồi quy cấu hình lạc, không dùng làm bằng chứng K6.
 
-v0.5 thêm nhóm **N1–N30** (hồi quy cho các phát hiện của đánh giá độc lập, mục 0). v0.4 thêm nhóm **V1–V11** (chuỗi sau thu hoạch, timeline, vụ, kênh nguồn, đúng hạn, lịch sử mốc gieo) và **C14–C20**. Phần dưới mô tả 39 kiểm tra từ v0.3, vẫn giữ nguyên.
+30/12 thêm **T1–T2** (mỗi dòng mốc, hoạt động, số đo của `v_lot_timeline` mang đúng chu kỳ nguồn của lô gốc; dòng chuỗi lô không có). v0.5.2 thêm **L1–L11** (nhãn hiển thị, mục 6A). v0.5 thêm nhóm **N1–N30** (hồi quy cho các phát hiện của đánh giá độc lập, mục 0). v0.4 thêm nhóm **V1–V11** (chuỗi sau thu hoạch, timeline, vụ, kênh nguồn, đúng hạn, lịch sử mốc gieo) và **C14–C20**. Phần dưới mô tả 39 kiểm tra từ v0.3, vẫn giữ nguyên.
 
 
 Dữ liệu: 3 hộ ở Tây Ninh (400/350/250 kg) + một chu kỳ chưa có ngày gieo; gộp tại điểm thu mua (có phiếu cân, QA xác minh); vận chuyển (mốc); ép dầu; 2 lô chai; 1 cảm biến chuyển chỗ; 1 chứng nhận hết hạn; thuốc X (có luật cách ly 7 ngày cho mè, phun 5 ngày trước thu hoạch); thuốc Y (chưa có luật cho mè).

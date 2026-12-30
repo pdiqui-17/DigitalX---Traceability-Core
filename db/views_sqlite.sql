@@ -211,18 +211,21 @@ FROM v_lot_sources s WHERE s.source_status = 'depth_limit_reached';
 -- So ngày bằng kiểu DATE (không so chuỗi) để không phụ thuộc DateStyle của phiên PostgreSQL (v0.5.1, P8).
 -- 'lot_created' lấy thời điểm nghiệp vụ (sự kiện / hoạt động thu hoạch tạo ra lô), không lấy giờ nạp (v0.5.1, RV13).
 -- kind_rank: thứ tự khi trùng thời điểm — ORDER BY at, kind_rank (mốc 1, hoạt động 2, số đo 3, sự kiện lô 4, bản ghi lô 5, xác minh 6).
+-- cycle_id: chu kỳ nguồn của dòng (mốc, hoạt động, số đo và xác minh hoạt động); NULL với dòng của chuỗi lô.
+--   Khóa nội bộ, không trả ra: tầng API đổi thành source_no theo đúng thứ tự của /sources (plan v0.5.2, Việc 8J).
 CREATE VIEW v_lot_timeline AS
 WITH src_cycle AS (
   SELECT DISTINCT root_lot_id, cycle_id FROM v_lot_sources WHERE source_status = 'harvest'
 )
 SELECT sc.root_lot_id, ca.anchor_date AS at, 'day' AS time_precision, 'cycle_anchor' AS kind,
        ca.cycle_anchor_id AS ref_id, sc.cycle_id AS detail, ca.recorded_by AS actor_id,
-       NULL AS evidence_state, NULL AS verification_state, 'app' AS source_channel, 1 AS kind_rank
+       NULL AS evidence_state, NULL AS verification_state, 'app' AS source_channel, 1 AS kind_rank,
+       sc.cycle_id AS cycle_id
 FROM src_cycle sc JOIN v_cycle_anchor_current ca ON ca.cycle_id = sc.cycle_id
 UNION ALL
 SELECT sc.root_lot_id, r.performed_at, r.time_precision, 'activity',
        a.activity_id, t.code, r.performed_by,
-       st.evidence_completeness, st.verification_state, a.source_channel, 2
+       st.evidence_completeness, st.verification_state, a.source_channel, 2, sc.cycle_id
 FROM src_cycle sc
 JOIN activity a            ON a.cycle_id = sc.cycle_id
 JOIN v_activity_status st  ON st.activity_id = a.activity_id
@@ -231,7 +234,7 @@ JOIN activity_type t       ON t.activity_type_id = a.activity_type_id
 UNION ALL
 SELECT sc.root_lot_id, o.observed_at, 'minute', 'observation',
        o.observation_id, d.sensor_type, d.agent_id,
-       NULL, NULL, o.source_channel, 3
+       NULL, NULL, o.source_channel, 3, sc.cycle_id
 FROM src_cycle sc
 JOIN cultivation_cycle c ON c.cycle_id = sc.cycle_id
 JOIN observation o       ON o.plot_id = c.plot_id
@@ -241,14 +244,14 @@ JOIN device d            ON d.device_id = o.device_id
 UNION ALL
 SELECT ce.root_lot_id, e.occurred_at, e.time_precision, 'lot_event',
        e.event_id, e.event_type, e.performed_by,
-       ce.evidence_completeness, ce.verification_state, e.source_channel, 4
+       ce.evidence_completeness, ce.verification_state, e.source_channel, 4, NULL
 FROM v_lot_chain_events ce JOIN lot_event e ON e.event_id = ce.event_id
 UNION ALL
 SELECT sc.root_lot_id, v.verified_at, 'minute', 'verification',
        v.verification_id,
        CASE WHEN r.revision_id <> st.revision_id THEN 'activity (bản ghi cũ)'
             WHEN v.supersedes_verification_id IS NULL THEN 'activity' ELSE 'activity (thay thế lần trước)' END,
-       v.verifier_id, NULL, v.result, 'app', 6
+       v.verifier_id, NULL, v.result, 'app', 6, sc.cycle_id
 FROM src_cycle sc
 JOIN activity a          ON a.cycle_id = sc.cycle_id
 JOIN activity_revision r ON r.activity_id = a.activity_id
@@ -258,7 +261,7 @@ UNION ALL
 SELECT ce.root_lot_id, v.verified_at, 'minute', 'verification',
        v.verification_id,
        CASE WHEN v.supersedes_verification_id IS NULL THEN 'lot_event' ELSE 'lot_event (thay thế lần trước)' END,
-       v.verifier_id, NULL, v.result, 'app', 6
+       v.verifier_id, NULL, v.result, 'app', 6, NULL
 FROM v_lot_chain_events ce JOIN verification v ON v.lot_event_id = ce.event_id
 UNION ALL
 SELECT x.root_lot_id,
@@ -267,14 +270,14 @@ SELECT x.root_lot_id,
             WHEN r.revision_no = 1 AND ha.revision_id IS NOT NULL THEN ha.time_precision ELSE 'minute' END,
        'lot_revision',
        r.lot_revision_id, CASE WHEN r.revision_no = 1 THEN 'lot_created' ELSE 'lot_corrected' END,
-       r.recorded_by, NULL, NULL, 'app', 5
+       r.recorded_by, NULL, NULL, 'app', 5, NULL
 FROM v_lot_ancestors x JOIN lot_revision r ON r.lot_id = x.lot_id
 JOIN lot l                     ON l.lot_id = r.lot_id
 LEFT JOIN lot_event ce         ON ce.output_lot_id = r.lot_id
 LEFT JOIN v_activity_current ha ON ha.activity_id = l.harvest_activity_id
 UNION ALL
 SELECT x.root_lot_id, v.verified_at, 'minute', 'verification',
-       v.verification_id, 'lot_revision', v.verifier_id, NULL, v.result, 'app', 6
+       v.verification_id, 'lot_revision', v.verifier_id, NULL, v.result, 'app', 6, NULL
 FROM v_lot_ancestors x JOIN lot_revision r ON r.lot_id = x.lot_id
 JOIN verification v ON v.lot_revision_id = r.lot_revision_id;
 

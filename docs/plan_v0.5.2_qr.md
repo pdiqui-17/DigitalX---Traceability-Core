@@ -544,7 +544,7 @@ Cả hai tính vào `integrity_state` (8E).
 ### 8J · Nhỏ, làm cùng đợt
 
 - **Ghi lệch lịch:** A2 và danh sách cột của `/sources` thêm `on_schedule_ratio` (từ `v_harvest_completeness`); Việc 7 thêm dòng đánh giá. Outline 4.4 và câu hỏi truy vết ở 4.3 có hỏi "đúng hạn chưa".
-- **Nguồn của từng dòng nhật ký:** `/timeline` thêm `source_no` (cùng cách đánh số với `/sources`) cho dòng thuộc một nguồn (mốc chu kỳ, hoạt động, số đo); dòng sự kiện lô thì NULL. Không trả mã định danh. Chạy seed hiện thấy 3 dòng "Thu hoạch" giống hệt nhau.
+- **Nguồn của từng dòng nhật ký:** `/timeline` thêm `source_no` (cùng cách đánh số với `/sources`) cho dòng thuộc một nguồn (mốc chu kỳ, hoạt động, số đo); dòng sự kiện lô thì NULL. Không trả mã định danh. Chạy seed hiện thấy 3 dòng "Thu hoạch" giống hệt nhau. **Đã làm sớm (30/12/2026):** `v_lot_timeline` thêm `cycle_id` (nội bộ), `make_mocks.py` đánh `source_no` cho `/sources` và `/timeline`, smoke_test T1–T2; khi có API thì chuyển đúng logic này sang tầng API.
 - **`conditional`:** hiện chạy giống `optional` (chỉ loại `mandatory` được xét thiếu, [gen_views.py:48](../db/gen_views.py#L48)). Không thêm điều kiện kích hoạt ở đợt này. Ghi rõ nghĩa vào `D1_D2` mục 3: `conditional` là "làm khi phát sinh; không xét thiếu; khi đã ghi thì xét bằng chứng như mọi hoạt động". Thêm vào bảng giới hạn.
 - **Dữ liệu demo cho tỷ lệ "Đã xác minh":** seed chưa xác minh hoạt động thu hoạch nào nên tỷ lệ đã xác minh luôn 0%, trong khi nhật ký có dòng "Đã xác minh". Thêm xác minh thu hoạch cho hộ A (`u_ktv`) để QR-80 có tỷ lệ khác 0. Giao diện có câu giải thích: "phần nguyên liệu mà mọi hoạt động bắt buộc đều đã được xác minh". Cập nhật đáp án của K1–K6 nếu có ca đọc tỷ lệ này.
 
