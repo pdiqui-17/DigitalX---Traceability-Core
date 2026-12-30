@@ -17,6 +17,24 @@ Kiểm tra: <số đạt>/<tổng> trên SQLite và PostgreSQL
 
 ---
 
+## [v0.5.2] — 2026-12-30 — giao diện trang QR bản E; nơi trồng của từng dòng nhật ký (Việc 8J làm sớm); mã QR để in và trang Mã QR mẫu
+Kiểm tra: smoke_test **116/116** (114 + T1–T2) và K1–K6 6/6, trên SQLite và PostgreSQL 18; `review_tests` không đổi — log ở `db/logs/`. `npm run typecheck` và `npm run build` qua; chụp 35 màn từ 320 đến 1440 px bằng `apps/qr-web/screenshot.mjs`, không màn nào tràn ngang hay có lỗi console. Bảng và trigger không đổi; `v_lot_timeline` thêm một cột.
+### Thay đổi thiết kế
+- **Giao diện bản E** (duyệt 28/12), thay hướng "Xanh nông trại" của mục 17/12:
+  - nền trắng; mỗi màn chỉ một khối tô nền làm điểm nhìn chính;
+  - font Manrope tự đóng gói (giấy phép OFL), bỏ Be Vietnam Pro và Literata; co giãn 320–1440 px bằng `clamp` và container query;
+  - màn tóm tắt có câu kết luận nêu rõ phạm vi vụ trồng, ba tỷ lệ theo khối lượng nói riêng từng cái, nguồn (thanh tỷ lệ cộng danh sách, không dùng hình dòng chảy) và các khâu sau thu hoạch kèm nhãn của từng bản ghi;
+  - quy tắc và ngôn ngữ hình ảnh tách thành `apps/qr-web/UI_GUIDELINES.md` (bất biến) và `apps/qr-web/DESIGN.md` (thay mục 6 của `plan_fe_qr.md`); thêm agent `visual-reviewer`; `screenshot.mjs` báo cả lỗi console.
+- **Nơi trồng của từng dòng nhật ký** (Việc 8J, làm sớm): `v_lot_timeline` thêm cột nội bộ `cycle_id`, là chu kỳ nguồn của dòng mốc, hoạt động, số đo và xác minh hoạt động (NULL với dòng của chuỗi lô). `make_mocks.py` đổi cột này thành `source_no` theo thứ tự của `/sources`, như tầng API sẽ làm; contracts thêm `source_no`. Trước đây hai lần bón cùng ngày ở hai nơi trồng hiện thành hai dòng không rõ của nơi nào. Kiểm: T1–T2.
+- **`tools/make_codes.py`**: sinh mã QR trỏ tới `<địa chỉ gốc>/q/<mã>`, mã chữ in đậm ngay dưới mã QR, mức sửa lỗi M, kèm trang in A4. Địa chỉ gốc là tham số: `--lan` lấy IP của máy, cổng 8000; `--base https://<tên miền>` khi triển khai thật. Kết quả ở `tools/out/qr/`, không đưa vào git.
+- **Trang Mã QR mẫu `/ma-qr`**: hiện mã QR của các lô mẫu để quét bằng điện thoại; chỉ có khi chạy dữ liệu mẫu (ngoài chế độ đó đường dẫn ra trang "không có trang này" và liên kết ở đầu, chân trang ẩn đi). Mã vẽ ngay trên trình duyệt bằng gói `uqr` 0.1.3 (giấy phép MIT, tải riêng khi mở trang) từ địa chỉ đang mở. Cả hai công cụ mã hóa địa chỉ thành một đoạn nên mã trên trang giống từng ô với mã in.
+- Bỏ hai icon không dùng (`dot`, `refresh`).
+### Hoãn / giới hạn
+- Hai mục "chưa có" của mục 17/12 đã làm: `make_codes.py` và cột `source_no`. Ba cột còn lại của Việc 8 (`integrity_state`, `on_schedule_ratio`, `verifier_scope`) vẫn để ĐATN.
+- Mã in chứa địa chỉ của máy lúc sinh mã; địa chỉ đổi thì phải sinh và in lại. Trang `/ma-qr` không bị ảnh hưởng.
+### Còn mở
+- Hai câu hỏi ở mục 17/12 (câu chữ phần "trang không cho biết gì" của trang giới thiệu; có đưa trang chủ và trang giới thiệu vào báo cáo hay không) vẫn mở.
+
 ## [v0.5.2] — 2026-12-17 — Việc 6 của plan v0.5.2 (giao diện trang QR trên dữ liệu mẫu) và khung website công khai
 Kiểm tra: smoke_test **114/114** trên SQLite và PostgreSQL 18, gồm L10 nay quét cả `apps/`, `packages/`, `tools/`; `npm run typecheck` và `npm run build` qua; chụp 28 màn ở 390, 768, 1280 px bằng `apps/qr-web/screenshot.mjs`, không màn nào tràn ngang. Lõi (bảng, view, trigger) không đổi.
 ### Thay đổi thiết kế

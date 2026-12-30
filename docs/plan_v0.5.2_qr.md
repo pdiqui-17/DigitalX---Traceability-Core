@@ -25,7 +25,7 @@
 | **3 · ĐATN** | Việc 2, 3, 4; Việc 5; backend và API của Việc 6; Việc 7 bản đầy đủ; toàn bộ Việc 8, trừ phần sửa seed 995 kg của 8E đã làm ngày 19/12 (8I nếu chưa làm ở mốc 2) | Báo cáo ĐACN trình bày các cơ chế này là **thiết kế, chưa hiện thực** (chương 5), ghi giới hạn hiện tại (mục 6.5) và đưa vào kế hoạch (chương 7). Thứ tự khi làm ở ĐATN giữ như cũ: 2 → 3 → 4 → 8 → 5 → 6 → 7 |
 
 **Đạt ở ĐACN** (hết mốc 2, trước buổi 06/01/2027):
-- `smoke_test` đạt **114/114** (103 ca cũ cộng L1–L11) trên cả SQLite và PostgreSQL; K1–K6 đạt 6/6;
+- `smoke_test` đạt **116/116** (103 ca cũ cộng L1–L11, và T1–T2 của 8J làm sớm ngày 30/12) trên cả SQLite và PostgreSQL; K1–K6 đạt 6/6;
 - giao diện tạm chạy đủ ba màn (tóm tắt, nguồn, nhật ký) và các màn lỗi trên dữ liệu mẫu sinh từ view, bản điện thoại 390 px;
 - điện thoại quét được mã QR in ra và mở được trang (dữ liệu mẫu).
 
