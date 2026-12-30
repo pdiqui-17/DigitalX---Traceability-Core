@@ -544,7 +544,7 @@ Cả hai tính vào `integrity_state` (8E).
 ### 8J · Nhỏ, làm cùng đợt
 
 - **Ghi lệch lịch:** A2 và danh sách cột của `/sources` thêm `on_schedule_ratio` (từ `v_harvest_completeness`); Việc 7 thêm dòng đánh giá. Outline 4.4 và câu hỏi truy vết ở 4.3 có hỏi "đúng hạn chưa".
-- **Nguồn của từng dòng nhật ký:** `/timeline` thêm `source_no` (cùng cách đánh số với `/sources`) cho dòng thuộc một nguồn (mốc chu kỳ, hoạt động, số đo); dòng sự kiện lô thì NULL. Không trả mã định danh. Chạy seed hiện thấy 3 dòng "Thu hoạch" giống hệt nhau.
+- **Nguồn của từng dòng nhật ký:** `/timeline` thêm `source_no` (cùng cách đánh số với `/sources`) cho dòng thuộc một nguồn (mốc chu kỳ, hoạt động, số đo); dòng sự kiện lô thì NULL. Không trả mã định danh. Chạy seed hiện thấy 3 dòng "Thu hoạch" giống hệt nhau. **Đã làm sớm (30/12/2026):** `v_lot_timeline` thêm `cycle_id` (nội bộ), `make_mocks.py` đánh `source_no` cho `/sources` và `/timeline`, smoke_test T1–T2; khi có API thì chuyển đúng logic này sang tầng API.
 - **`conditional`:** hiện chạy giống `optional` (chỉ loại `mandatory` được xét thiếu, [gen_views.py:48](../db/gen_views.py#L48)). Không thêm điều kiện kích hoạt ở đợt này. Ghi rõ nghĩa vào `D1_D2` mục 3: `conditional` là "làm khi phát sinh; không xét thiếu; khi đã ghi thì xét bằng chứng như mọi hoạt động". Thêm vào bảng giới hạn.
 - **Dữ liệu demo cho tỷ lệ "Đã xác minh":** seed chưa xác minh hoạt động thu hoạch nào nên tỷ lệ đã xác minh luôn 0%, trong khi nhật ký có dòng "Đã xác minh". Thêm xác minh thu hoạch cho hộ A (`u_ktv`) để QR-80 có tỷ lệ khác 0. Giao diện có câu giải thích: "phần nguyên liệu mà mọi hoạt động bắt buộc đều đã được xác minh". Cập nhật đáp án của K1–K6 nếu có ca đọc tỷ lệ này.
 
@@ -725,7 +725,7 @@ package.json       gốc workspaces: "apps/*", "packages/*"
 | `packages/contracts/src/schemas.ts` | Schema `zod` của ba phản hồi JSON. Backend dùng để lọc cột; giao diện dùng để lấy kiểu (`z.infer`) |
 | `apps/qr-web/` | Giao diện trang QR, viết tay, chia component (xem phần Giao diện). Build ra file tĩnh |
 | `tools/make_mocks.py` | Chạy A1–A3 trên CSDL demo, lọc theo danh sách cột cho phép, ghi `apps/qr-web/src/mocks/<mã>.json`. Chạy lại mỗi khi seed hoặc truy vấn đổi. Trước khi có backend, script tự làm các bước của tầng API (đánh số nguồn, gộp `observation`, đếm `private`). Đây là bản sao tạm của logic API: khi backend chạy được thì script chuyển sang gọi thẳng API, và W-QR1 bắt mọi chỗ lệch giữa hai bản |
-| `tools/make_codes.py` | Sinh ảnh QR cho QR-80, QR-250, QR-LAC-200, trỏ tới `http://<IP-LAN>:8000/q/<mã>`. Cần gói `qrcode` |
+| `tools/make_codes.py` | Sinh ảnh QR cho QR-80, QR-250, QR-LAC-200, trỏ tới `http://<IP-LAN>:8000/q/<mã>`. Cần gói `qrcode`. Đã làm 30/12/2026: địa chỉ gốc là tham số (`--lan` hoặc `--base`), nên khi triển khai thật chỉ đổi tham số |
 | `tests/api/test_api.py` | Kiểm thử API qua HTTP, dùng thư viện chuẩn Python (`urllib`); so số liệu với view trên cùng CSDL qua `dbtools` |
 
 **Đường dẫn.** `GET /q/{mã}` trả trang. `GET /v1/lots/{mã}`, `/v1/lots/{mã}/sources`, `/v1/lots/{mã}/timeline` trả JSON.

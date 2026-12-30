@@ -14,7 +14,7 @@ Lõi dữ liệu truy xuất **có minh chứng** cho chuỗi mè → dầu mè:
 | `apps/qr-web/` | Website công khai TerraTrace (Vite + TypeScript + Preact): trang chủ tra cứu, ba màn của một lô (tóm tắt, nguồn, nhật ký), trang giới thiệu |
 | `packages/ui/` | Token thiết kế, font tự đóng gói, component dùng chung |
 | `packages/contracts/` | Kiểu dữ liệu các phản hồi mà trang QR nhận |
-| `tools/` | Script hỗ trợ: `make_mocks.py` sinh dữ liệu mẫu cho trang QR từ view của lõi |
+| `tools/` | Script hỗ trợ: `make_mocks.py` sinh dữ liệu mẫu cho trang QR từ view của lõi; `make_codes.py` sinh mã QR để in |
 
 ## Chạy kiểm tra
 
@@ -33,7 +33,7 @@ python run_scenarios.py            # chỉ mè: K1–K5
 Output in ra bảng có ✅/❌. Dùng `--raw` để xem nguyên văn câu SQL và từng dòng dữ liệu thật do DB trả về.  
 Xem giải thích luồng K6 tại [`docs/K6_lac_test_flow.md`](docs/K6_lac_test_flow.md).
 
-### 2. Bộ kiểm tra hồi quy đầy đủ (114 kiểm tra)
+### 2. Bộ kiểm tra hồi quy đầy đủ (116 kiểm tra)
 
 ```bash
 cd db
@@ -41,7 +41,7 @@ python smoke_test.py sqlite      # SQLite ≥ 3.35, không cần cài thêm
 python smoke_test.py postgres    # PostgreSQL (xem mục "Cấu hình PostgreSQL")
 ```
 
-Mỗi dòng in `[ĐẠT]` hoặc `[LỖI]` kèm chi tiết. Dòng cuối tổng kết `x/114 đạt`. Bộ này giữ các kiểm tra mà sổ quyết định trích dẫn cho tiêu chí O1/O2 (F1–F7, R1, R4, N1, N2, N9, N17, V9, V10, C1, C6…).
+Mỗi dòng in `[ĐẠT]` hoặc `[LỖI]` kèm chi tiết. Dòng cuối tổng kết `x/116 đạt`. Bộ này giữ các kiểm tra mà sổ quyết định trích dẫn cho tiêu chí O1/O2 (F1–F7, R1, R4, N1, N2, N9, N17, V9, V10, C1, C6…).
 
 ### 3. Xem trực tiếp dữ liệu thô từ SQLite CLI (100% không qua Python)
 
@@ -74,12 +74,12 @@ python ../review/review_tests.py --log logs/review_sqlite.txt
 python ../review/review_tests.py pg --log logs/review_postgres.txt
 ```
 
-Kết quả hiện tại (28/11/2026), log ở [`db/logs/`](db/logs/):
+Kết quả hiện tại (30/12/2026), log ở [`db/logs/`](db/logs/):
 
 | Bộ | SQLite | PostgreSQL 18 |
 |---|---|---|
 | Kịch bản K1–K6 (`run_scenarios.py lac`) | 6/6 | 6/6 |
-| Hồi quy (`smoke_test.py`) | 114/114 | 114/114 |
+| Hồi quy (`smoke_test.py`) | 116/116 | 116/116 |
 | Ca phản biện độc lập (`review/review_tests.py [pg]`) — phát hiện / đứng vững | 6 / 48 | 6 / 57 (thêm 9 ca trigger PG) |
 
 6 phát hiện còn lại của bộ phản biện (G2, G4, RV5, RV8; RV14, RV15 do nhóm tự phát hiện) là giới hạn đã ghi trong `docs/D1_D2_schema_design.md` mục 8; script in riêng chúng ở dòng "Đã ghi giới hạn".
@@ -105,6 +105,7 @@ Các đường dẫn để thử:
 | `/q/QR-T1?mock=untraceable` | Bộ kiểm thử: 60% nguyên liệu không rõ nguồn |
 | thêm `?mock=busy`, `?mock=offline`, `?mock=slow` | Giả lập hệ thống bận, mất kết nối, tải chậm |
 | `/gioi-thieu` | Trang giới thiệu |
+| `/ma-qr` | Mã QR của các lô mẫu để quét thử (chỉ khi chạy dữ liệu mẫu); mở bằng địa chỉ IP của máy để điện thoại vào được |
 
 Lệnh khác:
 
@@ -112,7 +113,10 @@ Lệnh khác:
 npm run typecheck                         # kiểm tra kiểu TypeScript
 npm run mocks                             # sinh lại dữ liệu mẫu (chạy mỗi khi seed hoặc view đổi)
 npm run screenshots -w @trace/qr-web      # chụp các màn ở 390, 768, 1280 px vào apps/qr-web/screenshots/
+python tools/make_codes.py --lan         # sinh mã QR trỏ tới IP của máy này, cổng 8000, vào tools/out/qr/
 ```
+
+`make_codes.py` cần gói `qrcode` (`python -m pip install qrcode`). Mở `tools/out/qr/in.html` để in, giữ tỉ lệ 100%. Điện thoại quét mã mở trang trên máy đang chạy `npm run preview`. Khi triển khai thật, thay `--lan` bằng `--base https://<tên miền>`; mã đã in thì không sửa được, nên mã cho sản phẩm thật chỉ in khi tên miền đã cố định.
 
 `screenshots` cần đang chạy `npm run preview` và có Microsoft Edge (đổi trình duyệt bằng biến `QR_BROWSER`). Ảnh chụp không đưa vào git.
 

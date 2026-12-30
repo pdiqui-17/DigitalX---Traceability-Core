@@ -1,5 +1,5 @@
 import type { ApiErrorCode } from '@trace/contracts';
-import { Button, Card, StateView } from '@trace/ui';
+import { Button, StateView } from '@trace/ui';
 import { useNav } from '../../nav';
 
 function ErrorContent({ error, code, onRetry }: { error: ApiErrorCode; code: string; onRetry: () => void }) {
@@ -41,5 +41,5 @@ function ErrorContent({ error, code, onRetry }: { error: ApiErrorCode; code: str
 }
 
 export function ErrorPage(props: { error: ApiErrorCode; code: string; onRetry: () => void }) {
-  return <Card class="q-state-card"><ErrorContent {...props} /></Card>;
+  return <div class="q-state-wrap"><ErrorContent {...props} /></div>;
 }

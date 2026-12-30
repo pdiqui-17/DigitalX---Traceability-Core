@@ -15,6 +15,7 @@
   },
   "sources": [
     {
+      "source_no": null,
       "province": null,
       "commune": null,
       "share": 0.6,
@@ -23,6 +24,7 @@
       "completeness_ratio": null
     },
     {
+      "source_no": 1,
       "province": "Tây Ninh",
       "commune": "Lương Hòa",
       "share": 0.4,
@@ -37,6 +39,7 @@
       "time_precision": "day",
       "kind": "cycle_anchor",
       "detail": null,
+      "source_no": 1,
       "label_code": null,
       "label_text": null,
       "verifier_role": null,
@@ -46,6 +49,7 @@
       "at": "2025-12-01",
       "kind": "observation",
       "detail": "soil_moisture",
+      "source_no": 1,
       "count": 1
     },
     {
@@ -53,6 +57,7 @@
       "time_precision": "day",
       "kind": "activity",
       "detail": "Bón thúc lần 1",
+      "source_no": 1,
       "label_code": "verified",
       "label_text": "Đã xác minh",
       "verifier_role": "technician",
@@ -62,12 +67,14 @@
       "at": "2025-12-08",
       "kind": "observation",
       "detail": "soil_moisture",
+      "source_no": 1,
       "count": 1
     },
     {
       "at": "2026-01-05",
       "kind": "observation",
       "detail": "soil_moisture",
+      "source_no": 1,
       "count": 1
     },
     {
@@ -75,6 +82,7 @@
       "time_precision": "day",
       "kind": "activity",
       "detail": "Phun thuốc BVTV",
+      "source_no": 1,
       "label_code": "self_declared",
       "label_text": "Tự khai, chưa xác minh",
       "verifier_role": null,
@@ -85,6 +93,7 @@
       "time_precision": "day",
       "kind": "activity",
       "detail": "Thu hoạch",
+      "source_no": 1,
       "label_code": "self_declared",
       "label_text": "Tự khai, chưa xác minh",
       "verifier_role": null,
@@ -95,6 +104,7 @@
       "time_precision": "day",
       "kind": "lot_revision",
       "detail": "lot_created",
+      "source_no": null,
       "label_code": null,
       "label_text": null,
       "verifier_role": null,
@@ -105,6 +115,7 @@
       "time_precision": "minute",
       "kind": "lot_revision",
       "detail": "lot_created",
+      "source_no": null,
       "label_code": null,
       "label_text": null,
       "verifier_role": null,
@@ -115,6 +126,7 @@
       "time_precision": "minute",
       "kind": "lot_event",
       "detail": "commingling",
+      "source_no": null,
       "label_code": "incomplete",
       "label_text": "Thiếu bằng chứng",
       "verifier_role": null,
@@ -125,6 +137,7 @@
       "time_precision": "minute",
       "kind": "lot_revision",
       "detail": "lot_created",
+      "source_no": null,
       "label_code": null,
       "label_text": null,
       "verifier_role": null,

@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { usingSampleData } from '../api/client';
 import { APP_NAME } from '../brand';
 import { Link, useNav } from '../nav';
 import { isValidCode, lotPath, normalizeCode, type Route } from '../router';
@@ -52,6 +53,11 @@ export function SiteHeader({ route }: { route: Route }) {
         <nav aria-label="Trang chính">
           <ul class="q-site-nav">
             <li><Link to="/" class="q-site-link" current={route.name === 'home'}>Tra cứu</Link></li>
+            {usingSampleData() && (
+              <li class="q-site-nav-wide">
+                <Link to="/ma-qr" class="q-site-link" current={route.name === 'codes'}>Mã QR mẫu</Link>
+              </li>
+            )}
             <li><Link to="/gioi-thieu" class="q-site-link" current={route.name === 'about'}>Giới thiệu</Link></li>
           </ul>
         </nav>

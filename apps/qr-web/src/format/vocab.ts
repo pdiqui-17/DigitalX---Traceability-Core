@@ -81,16 +81,24 @@ export const TRACE: Record<TraceState, StateText> = {
   cycle_detected: { text: 'Dữ liệu nguồn có lỗi', tone: 'negative', icon: 'cross' },
 };
 
+/**
+ * Tình trạng bằng chứng của chuỗi sau thu hoạch, viết thành câu (không phải nhãn, không đặt trong huy hiệu).
+ * Đủ ảnh, phiếu chưa phải là đã kiểm tra: dùng icon tờ phiếu, dấu tích chỉ dành cho nhãn đã xác minh.
+ */
 export const CHAIN: Record<ChainEvidenceState, StateText> = {
-  complete: { text: 'Đủ bằng chứng', tone: 'positive', icon: 'check' },
-  incomplete: { text: 'Còn khâu thiếu', tone: 'caution', icon: 'alert' },
-  rejected: { text: 'Có khâu không đạt', tone: 'negative', icon: 'cross' },
-  no_source_event: { text: 'Chưa ghi khâu nhận nguyên liệu', tone: 'caution', icon: 'alert' },
-  no_post_harvest_events: { text: 'Chưa có khâu sau thu hoạch', tone: 'neutral', icon: 'dash' },
+  complete: {
+    text: 'Các khâu sau thu hoạch đã nộp đủ ảnh, phiếu. Việc kiểm tra ghi riêng ở từng khâu bên dưới.',
+    tone: 'positive',
+    icon: 'doc',
+  },
+  incomplete: { text: 'Có khâu sau thu hoạch còn thiếu ảnh hoặc phiếu', tone: 'caution', icon: 'alert' },
+  rejected: { text: 'Có khâu sau thu hoạch không được chấp nhận', tone: 'negative', icon: 'cross' },
+  no_source_event: { text: 'Chưa ghi khâu nhận nguyên liệu từ nơi trồng', tone: 'caution', icon: 'alert' },
+  no_post_harvest_events: { text: 'Chưa có khâu nào được ghi sau thu hoạch', tone: 'neutral', icon: 'dash' },
 };
 
 export const CYCLE: Record<CycleState, StateText> = {
-  complete: { text: 'Đủ bằng chứng canh tác', tone: 'positive', icon: 'check' },
+  complete: { text: 'Đủ bằng chứng canh tác', tone: 'positive', icon: 'doc' },
   incomplete: { text: 'Chưa đủ bằng chứng canh tác', tone: 'caution', icon: 'alert' },
   undetermined: { text: 'Chưa xác định được lịch canh tác', tone: 'neutral', icon: 'dash' },
 };

@@ -1,14 +1,16 @@
-import type { LabelCode, TimePrecision, TimelineRow, VerifierRole } from '@trace/contracts';
+import type { LabelCode, LotSource, SourceNo, TimePrecision, TimelineRow, VerifierRole } from '@trace/contracts';
 import { dayKey } from './date';
+import { integer } from './number';
 import { EVENT, REVISION, sensor } from './vocab';
 
 /*
  * Biến danh sách dòng nhật ký thành các nhóm để hiển thị:
  *  - chia hai giai đoạn: canh tác (mốc gieo, hoạt động, số đo) và sau thu hoạch (sự kiện lô, bản ghi lô);
  *  - trong mỗi giai đoạn, nhóm theo ngày;
- *  - gộp các dòng giống hệt nhau trong cùng ngày (cùng loại, cùng việc, cùng nhãn, cùng người xác minh).
- *    Ở ĐACN chưa có số thứ tự nguồn, nên 3 lần thu hoạch ở 3 nơi trồng là 3 dòng giống nhau:
- *    hiện một dòng "ở 3 nơi trồng" thay vì lặp lại.
+ *  - gộp các dòng giống hệt nhau trong cùng ngày (cùng loại, cùng việc, cùng nhãn, cùng người xác minh)
+ *    và nói rõ của nơi trồng nào theo source_no: "ở cả 3 nơi trồng", "ở nơi trồng 1 và 3", "ở nơi trồng 2".
+ *    Hai việc cùng tên, cùng ngày nhưng khác nhãn thì tách dòng, mỗi dòng ghi nơi trồng của nó.
+ *    Lô chỉ có một nơi trồng thì không ghi gì thêm.
  */
 
 export type Phase = 'farm' | 'post';
@@ -18,10 +20,8 @@ export interface Entry {
   title: string;
   /** Dòng phụ (số đo cảm biến, bản ghi lô): hiện nhạt hơn việc chính */
   quiet: boolean;
-  /** Số dòng đã gộp (≥ 1) */
-  n: number;
-  /** Chữ nói số lượng sau khi gộp, vd "ở 3 nơi trồng"; null khi n = 1 */
-  multiple: string | null;
+  /** Chữ phụ sau tên việc: nơi trồng của dòng ("ở nơi trồng 1 và 3") hoặc số lô đã gộp ("3 lô"); null khi không cần */
+  extra: string | null;
   at: string;
   precision: TimePrecision;
   label_code: LabelCode | null;
@@ -55,15 +55,24 @@ function phaseOf(kind: TimelineRow['kind']): Phase {
   return kind === 'lot_event' || kind === 'lot_revision' ? 'post' : 'farm';
 }
 
-function multipleText(kind: TimelineRow['kind'], n: number): string | null {
-  if (n <= 1) return null;
-  if (kind === 'cycle_anchor' || kind === 'activity') return `ở ${n} nơi trồng`;
-  if (kind === 'lot_revision') return `${n} lô`;
-  return `${n} lần`;
+/** "1", "1 và 3", "1, 2 và 4" */
+function joinNumbers(nos: SourceNo[]): string {
+  const t = nos.map((n) => integer(n));
+  return t.length <= 1 ? (t[0] ?? '') : `${t.slice(0, -1).join(', ')} và ${t.at(-1)}`;
 }
 
-export function buildTimeline(rows: TimelineRow[]): TimelineModel {
-  const byPhase = new Map<Phase, Map<string, Entry[]>>();
+/** Nơi trồng của một dòng đã gộp; sourceCount là số nguồn truy được của lô. */
+function whereText(nos: SourceNo[], sourceCount: number): string | null {
+  if (nos.length === 0 || sourceCount <= 1) return null;
+  if (nos.length >= sourceCount) return `ở cả ${integer(sourceCount)} nơi trồng`;
+  return `ở nơi trồng ${joinNumbers(nos)}`;
+}
+
+/** Dòng đang gộp: giữ loại dòng, các nơi trồng, số lần đo và số dòng đã gộp để dựng chữ phụ sau cùng. */
+type Draft = Entry & { kind: Exclude<TimelineRow['kind'], 'private'>; nos: Set<SourceNo>; count: number; n: number };
+
+export function buildTimeline(rows: TimelineRow[], sourceCount: number): TimelineModel {
+  const byPhase = new Map<Phase, Map<string, Draft[]>>();
   const privateCounts: PrivateCount[] = [];
 
   for (const r of rows) {
@@ -73,15 +82,15 @@ export function buildTimeline(rows: TimelineRow[]): TimelineModel {
     }
     const phase = phaseOf(r.kind);
     const day = dayKey(r.at);
-    const days = byPhase.get(phase) ?? new Map<string, Entry[]>();
+    const days = byPhase.get(phase) ?? new Map<string, Draft[]>();
     byPhase.set(phase, days);
     const list = days.get(day) ?? [];
     days.set(day, list);
 
     let title: string;
-    let entry: Omit<Entry, 'key' | 'title' | 'n' | 'multiple' | 'quiet'>;
+    let entry: Omit<Entry, 'key' | 'title' | 'extra' | 'quiet'>;
     if (r.kind === 'observation') {
-      title = `Đo ${sensor(r.detail)}, ${r.count} lần`;
+      title = sensor(r.detail);
       entry = { at: r.at, precision: 'day', label_code: null, label_text: null, verifier_role: null, verified_at: null };
     } else {
       title =
@@ -100,14 +109,40 @@ export function buildTimeline(rows: TimelineRow[]): TimelineModel {
     }
 
     const key = [r.kind, title, entry.at, entry.label_code, entry.verifier_role, entry.verified_at?.slice(0, 10)].join('|');
-    const same = r.kind === 'observation' ? undefined : list.find((e) => e.key === key);
-    if (same) {
-      same.n += 1;
-      same.multiple = multipleText(r.kind, same.n);
-    } else {
-      list.push({ key, title, n: 1, multiple: null, quiet: r.kind === 'observation' || r.kind === 'lot_revision', ...entry });
+    let draft = list.find((e) => e.key === key);
+    if (!draft) {
+      draft = {
+        key,
+        title,
+        extra: null,
+        quiet: r.kind === 'observation' || r.kind === 'lot_revision',
+        kind: r.kind,
+        nos: new Set(),
+        count: 0,
+        n: 0,
+        ...entry,
+      };
+      list.push(draft);
     }
+    draft.n += 1;
+    if (r.kind === 'observation') draft.count += r.count;
+    if (r.source_no !== null) draft.nos.add(r.source_no);
   }
+
+  /** Chữ cuối cùng của một dòng sau khi đã gộp xong. */
+  const finish = ({ kind, nos, count, n, ...e }: Draft): Entry => {
+    const where = whereText([...nos].sort((a, b) => a - b), sourceCount);
+    switch (kind) {
+      case 'observation':
+        return { ...e, title: `Đo ${e.title}, ${integer(count)} lần`, extra: where };
+      case 'lot_revision':
+        return { ...e, extra: n > 1 ? `${integer(n)} lô` : null };
+      case 'lot_event':
+        return { ...e, extra: n > 1 ? `${integer(n)} lần` : null };
+      default:
+        return { ...e, extra: where };
+    }
+  };
 
   const phases: PhaseGroup[] = (['farm', 'post'] as Phase[])
     .filter((p) => byPhase.has(p))
@@ -115,7 +150,7 @@ export function buildTimeline(rows: TimelineRow[]): TimelineModel {
       phase,
       days: [...byPhase.get(phase)!.entries()]
         .sort(([a], [b]) => a.localeCompare(b))
-        .map(([day, entries]) => ({ day, entries })),
+        .map(([day, drafts]) => ({ day, entries: drafts.map(finish) })),
     }));
 
   return {
@@ -123,6 +158,11 @@ export function buildTimeline(rows: TimelineRow[]): TimelineModel {
     privateCounts,
     privateTotal: privateCounts.reduce((s, p) => s + p.count, 0),
   };
+}
+
+/** Số nguồn truy được của lô (các nguồn có source_no), để biết một dòng là của mọi nơi trồng hay một phần. */
+export function numberedSources(sources: LotSource[]): number {
+  return sources.filter((s) => s.source_no !== null).length;
 }
 
 /** Tên của từng nhãn có trong dữ liệu (label_code → label_text), theo thứ tự xuất hiện. */

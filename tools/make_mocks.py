@@ -28,13 +28,15 @@ LOAD = ["schema.sql", "triggers_sqlite.sql", "views_sqlite.sql", "seed_me.sql", 
 DEMO_DAY = "2027-01-06"  # ngày hội đồng: dữ liệu mẫu không được có mốc sau ngày này
 
 # Danh sách cột cho phép ở mốc 2: bảng của Việc 6, bỏ các cột chỉ có sau Việc 8
-# (integrity_state, on_schedule_ratio, source_no, verifier_scope).
+# (integrity_state, on_schedule_ratio, verifier_scope). Riêng source_no (Việc 8J) làm sớm (30/12/2026)
+# để nhật ký nói được dòng nào của nơi trồng nào.
 ALLOW_LOT = ["product_name", "quantity", "unit", "packaging_spec", "traced_share", "untraceable_share",
              "complete_share", "verified_share", "undetermined_share", "trace_state", "chain_evidence_state"]
-ALLOW_SOURCE = ["province", "commune", "share", "source_status", "cycle_state", "completeness_ratio"]
-ALLOW_ROW = ["at", "time_precision", "kind", "detail", "label_code", "label_text", "verifier_role", "verified_at"]
+ALLOW_SOURCE = ["source_no", "province", "commune", "share", "source_status", "cycle_state", "completeness_ratio"]
+ALLOW_ROW = ["at", "time_precision", "kind", "detail", "source_no", "label_code", "label_text", "verifier_role",
+             "verified_at"]
 ALLOW_PRIVATE = ["kind", "label_code", "count"]
-ALLOW_OBS = ["at", "kind", "detail", "count"]
+ALLOW_OBS = ["at", "kind", "detail", "source_no", "count"]
 
 # Bộ mẫu chỉ để kiểm thử giao diện (không in QR): tên → (mã gốc, câu SQL thêm vào sau seed)
 VARIANTS = {
@@ -97,9 +99,12 @@ def build(con: sqlite3.Connection, code: str, months: int) -> dict:
     lot = pick({**current, **status}, ALLOW_LOT)
 
     # Nguồn: sắp theo tỷ lệ góp giảm dần, hòa thì theo source_lot_id (chỉ để sắp, không trả ra).
-    sources = []
+    # source_no: số thứ tự 1, 2, 3… của các nguồn truy được theo đúng thứ tự này (Việc 8J); nguồn không
+    # truy được thì NULL. Chu kỳ nguồn → source_no dùng để gắn nguồn cho dòng nhật ký; một chu kỳ góp
+    # nhiều lô thu hoạch thì lấy số nhỏ nhất.
+    sources, cycle_no = [], {}
     for r in con.execute("""
-        SELECT s.source_lot_id, s.share, s.source_status, f.province, f.commune,
+        SELECT s.source_lot_id, s.cycle_id, s.share, s.source_status, f.province, f.commune,
                cc.cycle_state, cc.completeness_ratio
         FROM v_lot_sources s
         LEFT JOIN cultivation_cycle c ON c.cycle_id = s.cycle_id
@@ -108,12 +113,17 @@ def build(con: sqlite3.Connection, code: str, months: int) -> dict:
         LEFT JOIN v_cycle_completeness cc ON cc.cycle_id = s.cycle_id
         WHERE s.root_lot_id = ?
         ORDER BY s.share DESC, s.source_lot_id""", (lot_id,)):
-        sources.append(pick(dict(r), ALLOW_SOURCE))
+        r = dict(r)
+        r["source_no"] = None
+        if r["source_status"] == "harvest":
+            r["source_no"] = sum(1 for x in sources if x["source_no"] is not None) + 1
+            cycle_no.setdefault(r["cycle_id"], r["source_no"])
+        sources.append(pick(r, ALLOW_SOURCE))
 
     # Nhật ký
     rows, private, obs = [], Counter(), Counter()
     for r in con.execute("""
-        SELECT t.at, t.time_precision, t.kind, t.detail, t.kind_rank,
+        SELECT t.at, t.time_precision, t.kind, t.detail, t.kind_rank, t.cycle_id,
                d.label_code, d.label_text, d.verifier_role, d.verified_at, d.public_level,
                at2.name AS activity_name
         FROM v_lot_timeline t
@@ -124,22 +134,24 @@ def build(con: sqlite3.Connection, code: str, months: int) -> dict:
         ORDER BY t.at, t.kind_rank""", (lot_id,)):
         r = dict(r)
         kind = r["kind"]
+        r["source_no"] = cycle_no.get(r["cycle_id"])      # NULL với dòng của chuỗi lô
         if kind == "verification":
             continue                                    # lịch sử xác minh là thông tin nội bộ
         if kind == "activity" and r["public_level"] == "private":
             private[r["label_code"]] += 1               # chỉ trả số đếm theo nhãn
             continue
         if kind == "observation":
-            obs[(r["at"][:10], r["detail"])] += 1       # gộp theo ngày và loại cảm biến
+            obs[(r["at"][:10], r["detail"], r["source_no"])] += 1   # gộp theo ngày, loại cảm biến, nguồn
             continue
         if kind == "cycle_anchor":
             r["detail"] = None                          # detail đang là cycle_id (khóa nội bộ)
         if kind == "activity":
             r["detail"] = r["activity_name"]            # mã loại hoạt động là nội bộ; trả tên
         rows.append((r["at"], r["kind_rank"], pick(r, ALLOW_ROW)))
-    for (day, sensor), n in obs.items():
-        rows.append((day, 3, pick({"at": day, "kind": "observation", "detail": sensor, "count": n}, ALLOW_OBS)))
-    rows.sort(key=lambda x: (x[0], x[1]))
+    for (day, sensor, no), n in obs.items():
+        rows.append((day, 3, pick({"at": day, "kind": "observation", "detail": sensor, "source_no": no, "count": n},
+                                  ALLOW_OBS)))
+    rows.sort(key=lambda x: (x[0], x[1], x[2].get("source_no") or 0))
     timeline = [x[2] for x in rows]
     timeline += [pick({"kind": "private", "label_code": k, "count": n}, ALLOW_PRIVATE)
                  for k, n in sorted(private.items(), key=lambda kv: str(kv[0]))]

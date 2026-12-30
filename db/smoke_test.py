@@ -1,4 +1,4 @@
-"""Bộ kiểm tra hồi quy schema v0.5.2 (114 kiểm tra: 87 của v0.5 + W1–W16 của v0.5.1 + L1–L11 của v0.5.2) — cùng một bộ dữ liệu trên SQLite và PostgreSQL.
+"""Bộ kiểm tra hồi quy schema v0.5.2 (116 kiểm tra: 87 của v0.5 + W1–W16 của v0.5.1 + L1–L11 và T1–T2 của v0.5.2) — cùng một bộ dữ liệu trên SQLite và PostgreSQL.
 
 Kịch bản trình bày K1–K6 (minh chứng E3, E4) nằm ở run_scenarios.py. File này giữ các
 kiểm tra mà sổ quyết định trích dẫn cho tiêu chí O1/O2 (F1–F7, R1, R4, N1, N2, N9, N17, V9,
@@ -614,6 +614,20 @@ except DBError as e:
     l11b = False; print("   ", e)
 check("L11", "đổi vai trò agent đã xác minh bị chặn đúng lý do; agent chưa xác minh đổi được; sửa tên vẫn được",
       "không đổi vai trò" in l11a and l11b, f"{l11a[:80]}; lần sau {'được' if l11b else 'LỖI'}")
+
+print("\nT · Nguồn của từng dòng nhật ký (plan v0.5.2, Việc 8J)")
+n_src_rows = db.run("SELECT COUNT(*) FROM v_lot_timeline WHERE kind IN ('cycle_anchor','activity','observation')")[0][0]
+bad_src = db.run("SELECT t.kind, t.ref_id FROM v_lot_timeline t WHERE t.kind IN ('cycle_anchor','activity','observation') "
+                 "AND (t.cycle_id IS NULL OR NOT EXISTS (SELECT 1 FROM v_lot_sources s WHERE s.root_lot_id = t.root_lot_id "
+                 "AND s.cycle_id = t.cycle_id AND s.source_status = 'harvest'))")
+bad_chain = db.run("SELECT kind, ref_id FROM v_lot_timeline WHERE kind IN ('lot_event','lot_revision') AND cycle_id IS NOT NULL")
+check("T1", "dòng mốc / hoạt động / số đo mang chu kỳ nguồn có trong v_lot_sources của đúng lô gốc; dòng chuỗi lô không có",
+      int(n_src_rows) > 0 and not bad_src and not bad_chain,
+      f"{n_src_rows} dòng nguồn, sai {bad_src[:3]}, dòng chuỗi lô có chu kỳ {bad_chain[:3]}")
+n_cyc_tl = db.run("SELECT COUNT(DISTINCT cycle_id) FROM v_lot_timeline WHERE root_lot_id = 'b80' AND kind = 'activity'")[0][0]
+n_cyc_src = db.run("SELECT COUNT(DISTINCT cycle_id) FROM v_lot_sources WHERE root_lot_id = 'b80' AND source_status = 'harvest'")[0][0]
+check("T2", "hoạt động của lô b80 tách được theo từng chu kỳ nguồn (không còn dòng không biết của nơi nào)",
+      int(n_cyc_src) > 1 and int(n_cyc_tl) == int(n_cyc_src), f"{n_cyc_tl} chu kỳ trong nhật ký / {n_cyc_src} nguồn")
 
 ok = sum(1 for _, o in results if o)
 print(f"\nTổng ({DIALECT}): {ok}/{len(results)} đạt")

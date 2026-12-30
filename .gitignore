@@ -10,3 +10,6 @@ dist/
 
 # Ảnh chụp giao diện để tự soát; tạo lại bằng npm run screenshots
 apps/qr-web/screenshots/
+
+# Mã QR để in: chứa địa chỉ của máy đang chạy, tạo lại bằng python tools/make_codes.py
+tools/out/

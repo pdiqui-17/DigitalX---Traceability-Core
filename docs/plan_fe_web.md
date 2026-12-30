@@ -45,6 +45,7 @@ Plan này biến trang QR thành một website công khai nhỏ cho người mua
 | `/tra-cuu?ma=qr-80` | Không có giao diện riêng | Chuẩn hóa mã (bỏ khoảng trắng, viết hoa) rồi thay địa chỉ bằng `/q/QR-80`. Mã sai dạng thì về `/` kèm thông báo |
 | `/q/{mã}`, `/q/{mã}/nguon`, `/q/{mã}/nhat-ky` | Ba màn của lô | Giữ nguyên |
 | `/gioi-thieu` | Giới thiệu | Mới; có mốc `#du-lieu` cho phần dữ liệu và quyền riêng tư |
+| `/ma-qr` | Mã QR mẫu | Thêm 30/12/2026, xem mục 11b. Chỉ có khi chạy dữ liệu mẫu; nối hệ thống thật thì thành "không có trang này" |
 | đường dẫn khác | Không có trang này | Mới |
 
 Chế độ dữ liệu mẫu (`?mock=…`) đi theo mọi liên kết như hiện nay. Server của ĐATN trả `index.html` cho mọi đường dẫn không phải API; `vite preview` đã làm như vậy.
@@ -53,7 +54,7 @@ Chế độ dữ liệu mẫu (`?mock=…`) đi theo mọi liên kết như hi�
 
 **Đầu trang** (`SiteHeader`):
 - Nằm trên nền xanh rừng, liền với khối xanh của từng trang. Bên trái là chữ TerraTrace (về `/`); bên phải hai liên kết "Tra cứu" và "Giới thiệu", mục đang mở có `aria-current`.
-- Chỉ có hai mục nên không cần nút menu trên điện thoại.
+- Chỉ có hai mục nên không cần nút menu trên điện thoại. (30/12/2026: khi chạy dữ liệu mẫu có thêm mục thứ ba "Mã QR mẫu", ẩn khi đầu trang hẹp hơn 30rem và vẫn có ở chân trang, nên vẫn không cần nút menu.)
 - Đầu trang không dính khi cuộn. Ở trang lô, thanh tab vẫn dính như hiện tại, để điện thoại không bị hai thanh chiếm chỗ.
 - Chip "Mã lô QR-80" đang nằm ở góc phải chuyển vào khối sản phẩm, dưới dòng quy cách.
 
@@ -212,8 +213,16 @@ Thứ tự này để bước 1 xong là trang lô vẫn chạy, các trang mớ
 - Đã kiểm `/tra-cuu?ma= qr-80 ` → trang lô QR-80; mã sai dạng → trang chủ giữ chữ đã gõ, báo lỗi dưới ô.
 - Hình nhãn sản phẩm: trên điện thoại thu nhỏ nằm cạnh lời chú thích, để không đẩy nội dung xuống.
 
+## 11b. Thêm 30/12/2026: trang Mã QR mẫu `/ma-qr`
+
+- Để quét thử khi trình bày: mỗi lô mẫu một mã QR cỡ lớn, mã chữ ngay dưới, tên sản phẩm và quy cách lấy từ dữ liệu, nút "Mở trang lô".
+- Chỉ có khi chạy dữ liệu mẫu, giống phần "Thử với lô mẫu" ở trang chủ. Liên kết ở đầu trang (ẩn khi hẹp hơn 30rem) và ở chân trang.
+- Mã chứa địa chỉ đang mở trang cộng `/q/<mã>`, vẽ bằng thư viện `uqr` (MIT, tự đóng gói, chỉ tải khi mở trang này). Mức chịu hỏng M, mã hóa cả chuỗi một kiểu, giống hệt từng ô với mã in của `tools/make_codes.py` khi cùng địa chỉ (đã so 30/12).
+- Mở trang bằng địa chỉ điện thoại vào được (dòng Network của `npm run preview`, chọn card Wi-Fi), không phải localhost.
+- Dòng mô tả lô mẫu tách thành `format/sample.ts`, dùng chung với trang chủ. Class đầu trang Giới thiệu đổi thành `.q-head*` để hai trang dùng chung.
+
 ## 12. Cần trao đổi
 
-- **Mã chữ in dưới mã QR:** trang chủ hướng dẫn "nhập mã lô in ngay dưới mã QR", nên `tools/make_codes.py` phải in mã chữ dưới ảnh QR. Cần chốt cùng lúc làm script đó.
+- **Mã chữ in dưới mã QR:** trang chủ hướng dẫn "nhập mã lô in ngay dưới mã QR", nên `tools/make_codes.py` phải in mã chữ dưới ảnh QR. Cần chốt cùng lúc làm script đó. Đã làm 30/12/2026: script in mã chữ ngay dưới mã QR, chữ đậm, số 0 có gạch chéo để không lẫn với chữ O.
 - **Câu chữ trang giới thiệu:** phần "không cho biết gì" phải khớp với giới hạn ghi trong báo cáo.
 - **Báo cáo:** có đưa trang chủ và trang giới thiệu vào phần mô tả giao diện không. Plan này không tự thêm.

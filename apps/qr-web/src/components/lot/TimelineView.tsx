@@ -1,16 +1,16 @@
-import type { LabelCode, TimelineRow } from '@trace/contracts';
+import type { LabelCode, LotSource, TimelineRow } from '@trace/contracts';
 import { Section } from '@trace/ui';
 import { useState } from 'preact/hooks';
 import { day, machine, time } from '../../format/date';
-import { buildTimeline, labelsInData, type Phase } from '../../format/timeline';
+import { buildTimeline, labelsInData, numberedSources, type Phase } from '../../format/timeline';
 import { LABEL_ORDER, LABEL_STYLE, ROLE } from '../../format/vocab';
 import { LabelBadge } from './LabelBadge';
 
 const PHASE_TITLE: Record<Phase, string> = { farm: 'Canh tác', post: 'Sau thu hoạch' };
 
 /** Nhật ký: thanh lọc một hàng gọn (công tắc ẩn ghi nhận phụ + ô chọn nhãn lấy động từ dữ liệu). */
-export function TimelineView({ timeline }: { timeline: TimelineRow[] }) {
-  const model = buildTimeline(timeline);
+export function TimelineView({ timeline, sources }: { timeline: TimelineRow[]; sources: LotSource[] }) {
+  const model = buildTimeline(timeline, numberedSources(sources));
   const names = labelsInData(timeline);
   const [mainOnly, setMainOnly] = useState(false);
   const [labelFilter, setLabelFilter] = useState<LabelCode | 'all'>('all');
@@ -78,11 +78,11 @@ export function TimelineView({ timeline }: { timeline: TimelineRow[] }) {
         <p class="q-note">Không có dòng nào khớp bộ lọc đang chọn.</p>
       ) : (
         visiblePhases.map((p) => (
-          <Section key={p.phase} id={`phase-${p.phase}`} title={PHASE_TITLE[p.phase]}>
+          <Section key={p.phase} id={`phase-${p.phase}`} title={PHASE_TITLE[p.phase]} level={3} class="q-phase">
             <ol class="q-rail">
               {p.days.map((d) => (
                 <li key={d.day} class="q-rail-day">
-                  <time class="q-rail-date t-num" dateTime={d.day}>{day(d.day)}</time>
+                  <time class="q-rail-date" dateTime={d.day}>{day(d.day)}</time>
                   <ul class="q-rail-items">
                     {d.entries.map((e) => {
                       const t = time(e.at, e.precision);
@@ -92,15 +92,15 @@ export function TimelineView({ timeline }: { timeline: TimelineRow[] }) {
                           <span class="q-rail-dot" aria-hidden="true" />
                           <p class="q-rail-title">
                             {e.title}
-                            {e.multiple && <span class="q-rail-sub">, {e.multiple}</span>}
-                            {t && <> <time class="q-rail-sub q-nowrap t-num" dateTime={machine(e.at)}>lúc {t}</time></>}
+                            {e.extra && <span class="q-rail-sub">, {e.extra}</span>}
+                            {t && <> <time class="q-rail-sub q-nowrap" dateTime={machine(e.at)}>lúc {t}</time></>}
                           </p>
                           {(e.label_code || e.verifier_role) && (
                             <div class="q-rail-meta">
                               <LabelBadge code={e.label_code} text={e.label_text} />
                               {e.verifier_role && e.verified_at && (
                                 <span class="q-rail-verifier">
-                                  {ROLE[e.verifier_role]} kiểm tra ngày <span class="t-num">{day(e.verified_at)}</span>
+                                  {ROLE[e.verifier_role]} kiểm tra ngày {day(e.verified_at)}
                                 </span>
                               )}
                             </div>

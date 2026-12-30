@@ -2,6 +2,8 @@ export interface TabItem {
   href: string;
   label: string;
   current: boolean;
+  /** Số mục trong màn đó (vd số nguồn); không có thì không hiện. */
+  count?: number;
 }
 
 /**
@@ -28,6 +30,7 @@ export function Tabs({ items, label, onNavigate }: {
           }}
         >
           {it.label}
+          {it.count !== undefined && <span class="t-tab-count t-num">{it.count}</span>}
         </a>
       ))}
     </nav>

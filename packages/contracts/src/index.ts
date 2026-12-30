@@ -4,9 +4,12 @@
  *
  * Mốc 2 (ĐACN): chỉ là kiểu TypeScript, dữ liệu lấy từ file mẫu do tools/make_mocks.py sinh.
  * ĐATN: chuyển thành schema zod; backend dùng để lọc cột, giao diện lấy kiểu bằng z.infer.
- * Các cột chỉ có sau Việc 8 (integrity_state, on_schedule_ratio, source_no, verifier_scope)
- * chưa có ở đây.
+ * Các cột chỉ có sau Việc 8 (integrity_state, on_schedule_ratio, verifier_scope) chưa có ở đây.
+ * Riêng source_no (Việc 8J) đã có từ 30/12/2026: số thứ tự nguồn, không phải mã định danh.
  */
+
+/** Số thứ tự của một nguồn truy được (1, 2, 3…), theo thứ tự của A2; trang hiện là "Nơi trồng n". */
+export type SourceNo = number;
 
 /** Tỷ lệ trong khoảng 0..1. */
 export type Share = number;
@@ -74,6 +77,8 @@ export interface LotSummary {
 
 /** A2 · GET /v1/lots/{mã}/sources, đã sắp theo share giảm dần. */
 export interface LotSource {
+  /** NULL với nguồn không truy được (không có nơi trồng để đánh số) */
+  source_no: SourceNo | null;
   province: string | null;
   commune: string | null;
   share: Share;
@@ -95,30 +100,36 @@ interface RowBase {
 export interface CycleAnchorRow extends RowBase {
   kind: 'cycle_anchor';
   detail: null;
+  source_no: SourceNo;
 }
 
 /** Hoạt động canh tác; detail là tên loại hoạt động (mã loại là nội bộ). */
 export interface ActivityRow extends RowBase {
   kind: 'activity';
   detail: string;
+  source_no: SourceNo;
 }
 
+/** Sự kiện trên chuỗi lô: không thuộc riêng nguồn nào. */
 export interface LotEventRow extends RowBase {
   kind: 'lot_event';
   detail: LotEventType;
+  source_no: null;
 }
 
 /** Bản ghi lô. Ở ĐACN không có nhãn (label_code luôn NULL). */
 export interface LotRevisionRow extends RowBase {
   kind: 'lot_revision';
   detail: 'lot_created' | 'lot_corrected';
+  source_no: null;
 }
 
-/** Số đo cảm biến, gộp theo ngày và loại cảm biến; không có giá trị đo, không có thiết bị. */
+/** Số đo cảm biến, gộp theo ngày, loại cảm biến và nguồn; không có giá trị đo, không có thiết bị. */
 export interface ObservationRow {
   kind: 'observation';
   at: IsoDateTime;
   detail: string;
+  source_no: SourceNo;
   count: number;
 }
 

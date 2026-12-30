@@ -1,40 +1,57 @@
 import type { LotSource } from '@trace/contracts';
-import { Card, Meter } from '@trace/ui';
+import { Icon, Meter } from '@trace/ui';
+import { place } from '../../format/location';
 import { percent } from '../../format/number';
+import { sharedPlace } from '../../format/summary';
 import { CYCLE } from '../../format/vocab';
 import { indexed, sourceName } from './SourceBar';
-import { StateBadge } from './StateBadge';
 
-/** Mỗi nguồn một thẻ dữ liệu gọn: chấm màu gắn với thanh tỷ lệ, phần trăm rõ nét, trạng thái và thanh mức độ. */
-export function SourceList({ sources }: { sources: LotSource[] }) {
+/** Câu về bằng chứng canh tác của một nguồn: tỷ lệ việc canh tác bắt buộc của vụ đã đủ ảnh, phiếu. */
+function evidenceText(s: LotSource): string | null {
+  if (s.completeness_ratio !== null) return `${percent(s.completeness_ratio)} việc canh tác bắt buộc của vụ đã có đủ ảnh, phiếu`;
+  return s.cycle_state ? CYCLE[s.cycle_state].text : null;
+}
+
+/**
+ * Danh sách nguồn, mỗi nguồn một hàng ngăn bằng đường kẻ (không thẻ).
+ * compact: bản rút gọn ở màn tóm tắt, bỏ thanh mức độ và địa chỉ trùng nhau.
+ */
+export function SourceList({ sources, compact = false }: { sources: LotSource[]; compact?: boolean }) {
+  const same = compact ? sharedPlace(sources) : null;
   return (
-    <ul class="q-sources">
-      {indexed(sources).map(({ s, cls }, i) => (
-        <Card as="li" key={i} class="q-source">
-          <div class="q-source-head">
-            <div class="q-source-title-wrap">
-              <span class={`q-swatch ${cls}`} aria-hidden="true" />
-              <p class="q-source-name">{sourceName(s)}</p>
+    <ul class={compact ? 'q-sources q-sources-compact' : 'q-sources'}>
+      {indexed(sources).map((p, i) => {
+        const { s } = p;
+        const where = s.source_status === 'harvest' && !same ? place(s) : null;
+        const evidence = s.source_status === 'harvest' ? evidenceText(s) : null;
+        return (
+          <li key={i} class="q-source">
+            <span class={`q-swatch ${p.cls}`} aria-hidden="true" />
+            <div class="q-source-main">
+              <p class="q-source-name">{sourceName(p)}</p>
+              {where && <p class="q-source-place">{where}</p>}
             </div>
             <span class="q-source-share t-num">{percent(s.share)}</span>
-          </div>
-          {s.source_status === 'untraceable' ? (
-            <p class="q-source-note">Không có ghi chép vụ trồng cho phần nguyên liệu này.</p>
-          ) : (
-            <>
-              {s.cycle_state && <div class="q-source-state"><StateBadge state={CYCLE[s.cycle_state]} /></div>}
-              {s.completeness_ratio !== null && (
-                <div class="q-source-meter">
-                  <Meter value={s.completeness_ratio} tone={s.completeness_ratio >= 1 ? 'positive' : 'plain'} />
-                  <p class="q-source-note">
-                    <span class="t-num">{percent(s.completeness_ratio)}</span> việc bắt buộc đã có đủ ảnh, phiếu
-                  </p>
-                </div>
+            <div class="q-source-detail">
+              {s.source_status === 'untraceable' ? (
+                <p class="q-source-note">Không có ghi chép vụ trồng cho phần nguyên liệu này.</p>
+              ) : (
+                <>
+                  {!compact && s.completeness_ratio !== null && (
+                    <Meter value={s.completeness_ratio} tone={s.completeness_ratio >= 1 ? 'positive' : 'plain'} />
+                  )}
+                  {evidence && (
+                    <p class="q-source-note">
+                      {s.cycle_state === 'undetermined' && <Icon name="dash" size={16} />}
+                      {evidence}
+                    </p>
+                  )}
+                </>
               )}
-            </>
-          )}
-        </Card>
-      ))}
+            </div>
+          </li>
+        );
+      })}
     </ul>
   );
 }
