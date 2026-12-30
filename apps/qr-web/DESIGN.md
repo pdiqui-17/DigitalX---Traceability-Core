@@ -33,6 +33,7 @@ Mức 1 của từng màn:
 - **Nguồn:** tiêu đề nguồn gốc và thanh tỷ lệ lớn.
 - **Nhật ký:** không có khối tô nền; dòng thời gian là nội dung chính.
 - **Trang chủ:** ô tra cứu mã lô.
+- **Mã QR mẫu** (chỉ khi chạy dữ liệu mẫu): các mã QR; không có khối tô nền.
 
 Không làm: thẻ cho từng mục, thẻ lồng thẻ, bóng đổ, gradient, nhiều khối cùng tô nền.
 
@@ -94,6 +95,7 @@ Khung rộng tối đa 72,5rem, lề `--gutter` (16 → 32 px). Mọi thứ căn
 - Hai cột "Từ nơi trồng đến sản phẩm" dùng `flex-wrap` tỷ lệ 5/7, tự xuống hàng khi hẹp.
 - Các khâu: nhãn nằm dưới tên khi hẹp, dồn thành một cột bên phải khi khối rộng từ 30rem.
 - Nhật ký: ngày nằm trên khi hẹp, thành cột trái 8,5rem khi khối rộng từ 40rem.
+- Đầu trang: khi chạy dữ liệu mẫu có thêm mục "Mã QR mẫu" giữa hai mục; ẩn khi đầu trang hẹp hơn 30rem (vẫn có ở chân trang).
 
 ## 6. Thành phần
 
@@ -107,5 +109,6 @@ Khung rộng tối đa 72,5rem, lề `--gutter` (16 → 32 px). Mọi thứ căn
 | Phần mở rộng | `<details>` có mũi tên xoay; đường kẻ trên và dưới |
 | Nút | Cao 48 px, bo 8 px; nút chính xanh rừng, nút phụ viền |
 | Ô nhập | Cao 48 px, viền `--line-strong` (≥ 3:1), chữ ≥ 16 px để iOS không tự phóng to |
+| Mã QR (`QrCode`) | SVG màu `--ink` trên nền trắng, rộng tối đa 18rem, căn trái thẳng hàng với chữ. Không vẽ viền trong SVG; vùng trắng 4 ô theo chuẩn QR lấy bằng khoảng cách. Mã chữ đậm ngay dưới |
 
 **Chuyển động:** chỉ khi người dùng bấm (mũi tên phần mở rộng xoay, đổi màu khi rê chuột); khối chờ nhấp nháy khi đang tải. Không hiệu ứng tự chạy khi mở trang.

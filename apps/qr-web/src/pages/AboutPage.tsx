@@ -36,9 +36,9 @@ export function AboutPage() {
   const wide = useWide(64);
   return (
     <div class="q-wrap">
-      <header class="q-about-head">
-        <h1 class="q-about-h1">Về {APP_NAME}</h1>
-        <p class="q-about-sub">Truy xuất nguồn gốc sản phẩm của bạn.</p>
+      <header class="q-head">
+        <h1 class="q-head-title">Về {APP_NAME}</h1>
+        <p class="q-head-sub">Truy xuất nguồn gốc sản phẩm của bạn.</p>
       </header>
       <div class="q-about">
         {wide && (

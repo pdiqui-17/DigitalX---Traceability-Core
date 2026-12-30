@@ -22,6 +22,7 @@ export function SiteFooter() {
             <h2 id="footer-pages" class="q-footer-head">Trang</h2>
             <ul class="q-footer-links">
               <li><Link to="/">Tra cứu mã lô</Link></li>
+              {usingSampleData() && <li><Link to="/ma-qr">Mã QR mẫu</Link></li>}
               <li><Link to="/gioi-thieu">Giới thiệu</Link></li>
               <li><Link to="/gioi-thieu#du-lieu">Dữ liệu và quyền riêng tư</Link></li>
             </ul>

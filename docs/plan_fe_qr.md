@@ -138,7 +138,7 @@ Không lấy: ảnh minh họa lớn, hiệu ứng shader, hiệu ứng "chào s
 - Bố cục repo theo `plan_v0.5.2_qr.md` Việc 6 ("Bố cục repo", chốt 17/12): monorepo npm workspaces gồm `apps/`, `packages/`, `tools/`. Cấu trúc component ba tầng giữ như Việc 6, nhưng tầng 1 nằm ở gói `packages/ui` ngay từ đầu. Chế độ dữ liệu mẫu `?mock=1`; ở mốc 2 chỉ có chế độ này.
 - `packages/contracts/src/schemas.ts`: kiểu dữ liệu của ba phản hồi, viết theo danh sách cột cho phép (chưa cần `zod` khi chưa có API).
 - Phục vụ trang bằng `vite preview --host` (hoặc một server tĩnh nhỏ), cổng 8000. Đường dẫn `/q/{mã}`.
-- `tools/make_codes.py`: sinh ảnh QR trỏ tới `http://<IP-LAN>:8000/q/<mã>` (gói `qrcode`).
+- `tools/make_codes.py` (đã làm 30/12/2026): sinh mã QR trỏ tới `<địa chỉ gốc>/q/<mã>`, in mã chữ ngay dưới mã (gói `qrcode`). Địa chỉ gốc là tham số: `--lan` lấy IP của máy, cổng 8000, để demo; `--base https://<tên miền>` khi triển khai thật. Không truyền mã thì lấy các lô có dữ liệu mẫu. Kết quả ở `tools/out/qr/` (không đưa vào git): mỗi lô một file SVG và `in.html` để in.
 
 **Phần tạo ở mốc 2:**
 

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { listSamples, type SampleLot } from '../../api/client';
-import { integer } from '../../format/number';
-import { UNIT } from '../../format/vocab';
+import { sampleLine } from '../../format/sample';
 import { Link } from '../../nav';
 import { lotPath } from '../../router';
 
@@ -26,10 +25,7 @@ export function SampleLots() {
           <li key={code} class="q-sample">
             <Link to={lotPath(code)} class="q-sample-link">
               <span class="q-sample-name">{lot.product_name}</span>
-              <span class="q-sample-spec">
-                {lot.packaging_spec ?? `Lô ${integer(lot.quantity)} ${UNIT[lot.unit]}`},{' '}
-                {sourceCount > 0 ? `${integer(sourceCount)} nơi trồng` : 'chưa rõ nơi trồng'}
-              </span>
+              <span class="q-sample-spec">{sampleLine(lot, sourceCount)}</span>
               <span class="q-sample-code t-num">{code}</span>
             </Link>
           </li>

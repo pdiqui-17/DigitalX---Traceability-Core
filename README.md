@@ -14,7 +14,7 @@ Lõi dữ liệu truy xuất **có minh chứng** cho chuỗi mè → dầu mè:
 | `apps/qr-web/` | Website công khai TerraTrace (Vite + TypeScript + Preact): trang chủ tra cứu, ba màn của một lô (tóm tắt, nguồn, nhật ký), trang giới thiệu |
 | `packages/ui/` | Token thiết kế, font tự đóng gói, component dùng chung |
 | `packages/contracts/` | Kiểu dữ liệu các phản hồi mà trang QR nhận |
-| `tools/` | Script hỗ trợ: `make_mocks.py` sinh dữ liệu mẫu cho trang QR từ view của lõi |
+| `tools/` | Script hỗ trợ: `make_mocks.py` sinh dữ liệu mẫu cho trang QR từ view của lõi; `make_codes.py` sinh mã QR để in |
 
 ## Chạy kiểm tra
 
@@ -105,6 +105,7 @@ Các đường dẫn để thử:
 | `/q/QR-T1?mock=untraceable` | Bộ kiểm thử: 60% nguyên liệu không rõ nguồn |
 | thêm `?mock=busy`, `?mock=offline`, `?mock=slow` | Giả lập hệ thống bận, mất kết nối, tải chậm |
 | `/gioi-thieu` | Trang giới thiệu |
+| `/ma-qr` | Mã QR của các lô mẫu để quét thử (chỉ khi chạy dữ liệu mẫu); mở bằng địa chỉ IP của máy để điện thoại vào được |
 
 Lệnh khác:
 
@@ -112,7 +113,10 @@ Lệnh khác:
 npm run typecheck                         # kiểm tra kiểu TypeScript
 npm run mocks                             # sinh lại dữ liệu mẫu (chạy mỗi khi seed hoặc view đổi)
 npm run screenshots -w @trace/qr-web      # chụp các màn ở 390, 768, 1280 px vào apps/qr-web/screenshots/
+python tools/make_codes.py --lan         # sinh mã QR trỏ tới IP của máy này, cổng 8000, vào tools/out/qr/
 ```
+
+`make_codes.py` cần gói `qrcode` (`python -m pip install qrcode`). Mở `tools/out/qr/in.html` để in, giữ tỉ lệ 100%. Điện thoại quét mã mở trang trên máy đang chạy `npm run preview`. Khi triển khai thật, thay `--lan` bằng `--base https://<tên miền>`; mã đã in thì không sửa được, nên mã cho sản phẩm thật chỉ in khi tên miền đã cố định.
 
 `screenshots` cần đang chạy `npm run preview` và có Microsoft Edge (đổi trình duyệt bằng biến `QR_BROWSER`). Ảnh chụp không đưa vào git.
 

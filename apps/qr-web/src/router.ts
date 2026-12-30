@@ -6,6 +6,7 @@ import { PUBLIC_CODE_RE } from '@trace/contracts';
  *   /tra-cuu?ma=…           chuẩn hóa mã rồi chuyển sang trang lô
  *   /q/{mã}[/nguon|/nhat-ky] ba màn của một lô
  *   /gioi-thieu             giới thiệu
+ *   /ma-qr                  mã QR của các lô mẫu (chỉ hiện khi chạy dữ liệu mẫu, xem app.tsx)
  *   còn lại                 không có trang này
  */
 
@@ -16,6 +17,7 @@ export const VIEW_TITLES: Record<LotView, string> = { 'tom-tat': 'Tóm tắt', n
 export type Route =
   | { name: 'home'; typed: string | null }
   | { name: 'about' }
+  | { name: 'codes' }
   | { name: 'lookup'; typed: string }
   | { name: 'lot'; code: string; view: LotView }
   | { name: 'notFound' };
@@ -34,6 +36,7 @@ export function parse(pathname: string, search: string): Route {
   const q = new URLSearchParams(search);
   if (path === '/') return { name: 'home', typed: q.get('ma') };
   if (path === '/gioi-thieu') return { name: 'about' };
+  if (path === '/ma-qr') return { name: 'codes' };
   if (path === '/tra-cuu') return { name: 'lookup', typed: q.get('ma') ?? '' };
   const m = path.match(/^\/q\/([^/]+)(?:\/(nguon|nhat-ky))?$/);
   if (m) {

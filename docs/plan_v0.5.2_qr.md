@@ -725,7 +725,7 @@ package.json       gốc workspaces: "apps/*", "packages/*"
 | `packages/contracts/src/schemas.ts` | Schema `zod` của ba phản hồi JSON. Backend dùng để lọc cột; giao diện dùng để lấy kiểu (`z.infer`) |
 | `apps/qr-web/` | Giao diện trang QR, viết tay, chia component (xem phần Giao diện). Build ra file tĩnh |
 | `tools/make_mocks.py` | Chạy A1–A3 trên CSDL demo, lọc theo danh sách cột cho phép, ghi `apps/qr-web/src/mocks/<mã>.json`. Chạy lại mỗi khi seed hoặc truy vấn đổi. Trước khi có backend, script tự làm các bước của tầng API (đánh số nguồn, gộp `observation`, đếm `private`). Đây là bản sao tạm của logic API: khi backend chạy được thì script chuyển sang gọi thẳng API, và W-QR1 bắt mọi chỗ lệch giữa hai bản |
-| `tools/make_codes.py` | Sinh ảnh QR cho QR-80, QR-250, QR-LAC-200, trỏ tới `http://<IP-LAN>:8000/q/<mã>`. Cần gói `qrcode` |
+| `tools/make_codes.py` | Sinh ảnh QR cho QR-80, QR-250, QR-LAC-200, trỏ tới `http://<IP-LAN>:8000/q/<mã>`. Cần gói `qrcode`. Đã làm 30/12/2026: địa chỉ gốc là tham số (`--lan` hoặc `--base`), nên khi triển khai thật chỉ đổi tham số |
 | `tests/api/test_api.py` | Kiểm thử API qua HTTP, dùng thư viện chuẩn Python (`urllib`); so số liệu với view trên cùng CSDL qua `dbtools` |
 
 **Đường dẫn.** `GET /q/{mã}` trả trang. `GET /v1/lots/{mã}`, `/v1/lots/{mã}/sources`, `/v1/lots/{mã}/timeline` trả JSON.

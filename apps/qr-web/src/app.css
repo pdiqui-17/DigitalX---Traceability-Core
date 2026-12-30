@@ -93,6 +93,11 @@
 }
 .q-site-link:hover { background: var(--panel); color: var(--ink); }
 .q-site-link[aria-current='page'] { color: var(--ink); font-weight: 700; }
+/* Mục chỉ có khi chạy dữ liệu mẫu (Mã QR mẫu): màn hẹp không đủ chỗ cho ba mục, vẫn còn liên kết ở chân trang. */
+.q-site-nav-wide { display: none; }
+@container (min-width: 30rem) {
+  .q-site-nav-wide { display: block; }
+}
 
 /* ---------- Chân trang ---------- */
 .q-site-footer { margin-top: auto; padding-block: var(--sp-5); border-top: 1px solid var(--line); }
@@ -417,9 +422,10 @@
 .q-how-text { grid-column: 2; margin-top: var(--sp-1); color: var(--ink-2); }
 
 /* ---------- Giới thiệu ---------- */
-.q-about-head { padding-block: var(--section) var(--sp-5); }
-.q-about-h1 { font-size: var(--fs-h1); font-weight: 800; letter-spacing: -0.035em; }
-.q-about-sub { margin-top: var(--sp-2); color: var(--ink-2); font-size: var(--fs-lead); }
+/* Đầu của trang đứng riêng (Giới thiệu, Mã QR mẫu) */
+.q-head { padding-block: var(--section) var(--sp-5); }
+.q-head-title { font-size: var(--fs-h1); font-weight: 800; letter-spacing: -0.035em; }
+.q-head-sub { margin-top: var(--sp-2); max-width: 62ch; color: var(--ink-2); font-size: var(--fs-lead); }
 .q-about { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--section); padding-bottom: var(--section); }
 .q-toc { position: sticky; top: var(--sp-5); flex: 0 0 14rem; }
 .q-toc-title { color: var(--ink-3); font-size: var(--fs-cap); font-weight: 800; }
@@ -438,3 +444,19 @@
 .q-roles { display: grid; gap: var(--sp-4); }
 .q-role dt { font-weight: 800; }
 .q-role dd { color: var(--ink-2); }
+
+/* ---------- Mã QR mẫu ---------- */
+.q-codes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 18rem));
+  gap: var(--section);
+  margin-block: var(--sp-5) var(--section);
+}
+.q-qr { display: block; width: 100%; aspect-ratio: 1; color: var(--ink); background: var(--bg); }
+/* Vùng trắng 4 ô dưới mã theo chuẩn QR: lề % tính theo bề ngang khối chứa, cũng là bề ngang mã (--n ô). */
+svg.q-qr { margin-bottom: calc(100% * 4 / var(--n)); }
+.q-qr.t-skeleton { margin-bottom: var(--sp-6); background: var(--sunk); }
+.q-qr-failed { color: var(--negative); font-weight: 600; }
+.q-code-text { font-size: var(--fs-h2); font-weight: 800; letter-spacing: 0.02em; }
+.q-code-name { margin-top: var(--sp-2); font-size: var(--fs-h3); font-weight: 800; }
+.q-code-spec { margin-top: var(--sp-1); color: var(--ink-2); font-size: var(--fs-cap); }

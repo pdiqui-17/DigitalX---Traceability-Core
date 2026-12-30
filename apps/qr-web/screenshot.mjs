@@ -31,6 +31,7 @@ const DEFAULT = [
   ['home-390', '/'],
   ['home-invalid-390', '/?ma=qr%2080%21'],
   ['about-390', '/gioi-thieu'],
+  ['codes-390', '/ma-qr'],
   ['notfound-390', '/khong-co'],
   ['loading-390', '/q/QR-80?mock=slow', 390, 'loading'],
   ['home-768', '/', 768],
@@ -49,6 +50,8 @@ const DEFAULT = [
   ['error-notfound-1280', '/q/QR-999?mock=1', 1280],
   ['home-1280', '/', 1280],
   ['about-1280', '/gioi-thieu', 1280],
+  ['codes-768', '/ma-qr', 768],
+  ['codes-1280', '/ma-qr', 1280],
 ];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

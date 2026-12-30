@@ -1,10 +1,12 @@
 import { useEffect } from 'preact/hooks';
+import { usingSampleData } from './api/client';
 import { Layout } from './layout/Layout';
 import { NavProvider, useNav } from './nav';
 import { AboutPage } from './pages/AboutPage';
 import { HomePage } from './pages/HomePage';
 import { LotPage } from './pages/lot/LotPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { SampleCodesPage } from './pages/SampleCodesPage';
 import { isValidCode, lotPath, normalizeCode } from './router';
 
 export function App() {
@@ -32,6 +34,10 @@ function Site() {
       break;
     case 'about':
       page = <AboutPage />;
+      break;
+    case 'codes':
+      // Trang để quét thử khi trình bày: chỉ có khi chạy dữ liệu mẫu, nối hệ thống thật thì thành không có trang này.
+      page = usingSampleData() ? <SampleCodesPage /> : <NotFoundPage />;
       break;
     case 'lot':
       page = <LotPage key={route.code} code={route.code} view={route.view} />;

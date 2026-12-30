@@ -19,6 +19,7 @@ npm run preview                           phục vụ bản build ở cổng 800
 node apps/qr-web/screenshot.mjs           chụp bộ ảnh mặc định (cần preview đang chạy)
 python db/smoke_test.py [postgres]        kiểm thử lõi, gồm L10 (chữ nhãn)
 npm run mocks                             sinh lại dữ liệu mẫu khi seed đổi
+python tools/make_codes.py --lan          sinh mã QR để in (tools/out/qr/), cần gói qrcode
 ```
 
 Trên Git Bash, chạy `screenshot.mjs` với một đường dẫn riêng thì đặt `MSYS_NO_PATHCONV=1`, nếu không Git Bash đổi `/q/...` thành đường dẫn Windows.
