@@ -17,6 +17,26 @@ Kiểm tra: <số đạt>/<tổng> trên SQLite và PostgreSQL
 
 ---
 
+## [v0.5.2] — 2026-12-31 — giao diện "Tờ ghi chép"; nút xem bằng chứng; ảnh minh họa cho dữ liệu mẫu
+Kiểm tra: smoke_test **116/116** trên SQLite và PostgreSQL 18 (lõi không đổi nên log ở `db/logs/` giữ nguyên); `npm run typecheck` và `npm run build` qua; `npm run mocks` chạy hai lần cho cùng kết quả; chụp 37 màn từ 320 đến 1440 px bằng `apps/qr-web/screenshot.mjs`, không màn nào tràn ngang hay có lỗi console. Bảng, view, trigger và seed không đổi.
+### Thay đổi thiết kế
+- **Giao diện "Tờ ghi chép"**, sửa tiếp bản E (giữ font Manrope, màu nâu vàng của các nguồn và header):
+  - nền trang ngả màu (`--page`), dữ liệu đặt trong các tờ trắng có viền và bóng nhẹ; bo góc theo thứ bậc: tờ 12 px, nút và ô nhập 8 px, ghi chú trong tờ 4 px, nhãn và thanh tỷ lệ 2 px;
+  - một kiểu dòng ghi chép dùng chung cho các khâu sau thu hoạch ở màn Tóm tắt và các ngày ở màn Nhật ký (`LogEntry`): cột ngày bên trái, rồi tên việc, nhãn, người kiểm tra; ghi chép bị từ chối có vạch đỏ ở lề trái;
+  - màn Nguồn: thanh tỷ lệ và danh sách nơi trồng gộp vào một tờ;
+  - tờ trả lời: tên tỷ lệ và con số cùng đường chân chữ, con số nhỏ lại (32–44 px);
+  - ghi chú trung tính thành đoạn có vạch trái, không nền; `--line-strong` đậm lên để vẫn đạt 3:1 trên nền mới;
+  - câu "chuỗi đã đủ ảnh, phiếu" nói rõ chỉ xét các khâu có yêu cầu, đúng với cách `v_lot_status` tính.
+- **Nút "Xem bằng chứng"** ở dòng hoạt động và dòng sự kiện lô có yêu cầu bằng chứng: mỗi yêu cầu một câu (cần bao nhiêu, đã nộp bao nhiêu), mỗi file một dòng (loại file, ngày nộp); dòng gộp nhiều nơi trồng thì tách theo nơi trồng. Contracts thêm `evidence`; `make_mocks.py` đếm theo mã băm khác nhau của bản ghi hiện hành như `v_activity_status`, không trả đường dẫn trong kho, mã băm hay người nộp. Danh sách cột cho phép ở plan Việc 6 ghi thêm cột này.
+- **Ảnh minh họa cho dữ liệu mẫu**: 6 ảnh từ Wikimedia Commons (3 ảnh sản phẩm; 3 ảnh bằng chứng cho bón phân, phun thuốc, phiếu cân), thu nhỏ thành WebP, tổng 774 KB, ở `apps/qr-web/public/anh-mau/`. `tools/mock_media.json` gán ảnh theo tên sản phẩm và theo loại việc cộng loại bằng chứng, kèm tác giả và giấy phép; `make_mocks.py` kiểm ảnh nào được dùng cũng có file và có ghi nguồn, rồi sinh `apps/qr-web/src/mock-media.json`. Contracts thêm `product_image` của lô và `url` của file bằng chứng, NULL khi không có. Giao diện: ảnh sản phẩm ở đầu trang lô và ở danh sách lô mẫu; file có `url` hiện ảnh nhỏ, bấm để mở ảnh lớn. Khi chạy dữ liệu mẫu, dưới ảnh sản phẩm ghi "Ảnh minh họa", phần bằng chứng ghi đây không phải file thật của lô, và trang Giới thiệu có mục nguồn ảnh (giấy phép CC BY, CC BY-SA yêu cầu ghi tác giả).
+- `screenshot.mjs`: thêm 2 màn chụp với phần bằng chứng mở sẵn (tổng 37); đợi phần mở ra và ảnh tải xong rồi mới chụp.
+- Dọn phần thừa: CSS của kiểu khâu và đường kẻ dọc cũ (`.q-step*`, `.q-rail*`), token `--line-panel`, 5 tên class không có CSS nào dùng, 2 export không nơi nào dùng. README sửa dòng lệnh chụp màn (37 màn, 320–1440 px) và ghi nguồn ảnh.
+### Hoãn / giới hạn
+- Lõi chưa có ảnh sản phẩm và chưa có cách đưa file bằng chứng ra trang công khai, nên `product_image` và `url` hiện chỉ có trong dữ liệu mẫu. Chọn chỗ lưu ảnh và cách phục vụ file để ĐATN, làm cùng backend (đã ghi ở plan Việc 6).
+- Ảnh bằng chứng là ảnh minh họa chung theo loại việc, không khớp với từng lần làm; ảnh cân bao đứng thay cho phiếu cân.
+### Còn mở
+- Không có câu hỏi mới; hai câu hỏi ở mục 17/12 vẫn mở.
+
 ## [v0.5.2] — 2026-12-30 — giao diện trang QR bản E; nơi trồng của từng dòng nhật ký (Việc 8J làm sớm); mã QR để in và trang Mã QR mẫu
 Kiểm tra: smoke_test **116/116** (114 + T1–T2) và K1–K6 6/6, trên SQLite và PostgreSQL 18; `review_tests` không đổi — log ở `db/logs/`. `npm run typecheck` và `npm run build` qua; chụp 35 màn từ 320 đến 1440 px bằng `apps/qr-web/screenshot.mjs`, không màn nào tràn ngang hay có lỗi console. Bảng và trigger không đổi; `v_lot_timeline` thêm một cột.
 ### Thay đổi thiết kế
