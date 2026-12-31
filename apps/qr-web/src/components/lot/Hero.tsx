@@ -1,5 +1,6 @@
 import type { LotSource, LotSummary, TimelineRow } from '@trace/contracts';
 import { Icon } from '@trace/ui';
+import { usingSampleData } from '../../api/client';
 import { day, dayKey } from '../../format/date';
 import { integer, percent } from '../../format/number';
 import { daysBetween, journeySpan, originFact } from '../../format/summary';
@@ -39,8 +40,9 @@ function spanText(sown: string | null, packed: string | null) {
 }
 
 /**
- * Danh tính lô: mã, tên sản phẩm, quy cách và hai thông tin gốc (nơi trồng, mốc thời gian).
- * Không đặt trong thẻ, không tô nền: phần được nhấn là khối trả lời ngay bên dưới.
+ * Danh tính lô: mã, tên sản phẩm, quy cách và hai thông tin gốc (nơi trồng, mốc thời gian); ảnh sản phẩm bên phải
+ * khi dữ liệu có ảnh (dữ liệu mẫu: ảnh minh họa, có ghi chú dưới ảnh).
+ * Đứng trực tiếp trên nền trang, không đặt trong tờ: phần được nhấn là tờ trả lời ngay bên dưới.
  */
 export function Hero({ lot, sources, timeline, code }: {
   lot: LotSummary;
@@ -54,14 +56,22 @@ export function Hero({ lot, sources, timeline, code }: {
   const span = spanText(sown, packed);
   return (
     <header class="q-lot-head">
-      <p class="q-lot-code">Mã lô <span class="t-num">{code}</span></p>
-      <h1 class="q-lot-name">{lot.product_name}</h1>
-      <p class="q-lot-spec">{lot.packaging_spec ? `${lot.packaging_spec}, lô gồm ${amount}` : `Lô gồm ${amount}`}</p>
-      {(origin || span) && (
-        <ul class="q-facts">
-          {origin && <li><Icon name="pin" size={18} /><span>{origin}</span></li>}
-          {span && <li><Icon name="calendar" size={18} /><span>{span}</span></li>}
-        </ul>
+      <div class="q-lot-id">
+        <p class="q-lot-code">Mã lô <span class="t-num">{code}</span></p>
+        <h1 class="q-lot-name">{lot.product_name}</h1>
+        <p class="q-lot-spec">{lot.packaging_spec ? `${lot.packaging_spec}, lô gồm ${amount}` : `Lô gồm ${amount}`}</p>
+        {(origin || span) && (
+          <ul class="q-facts">
+            {origin && <li><Icon name="pin" size={18} /><span>{origin}</span></li>}
+            {span && <li><Icon name="calendar" size={18} /><span>{span}</span></li>}
+          </ul>
+        )}
+      </div>
+      {lot.product_image && (
+        <figure class="q-lot-photo">
+          <img src={lot.product_image} alt="" />
+          {usingSampleData() && <figcaption>Ảnh minh họa</figcaption>}
+        </figure>
       )}
     </header>
   );

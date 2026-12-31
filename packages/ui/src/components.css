@@ -12,36 +12,41 @@
 .t-tone-negative { --tone-fg: var(--negative); --tone-bg: var(--negative-bg); }
 .t-tone-plain    { --tone-fg: var(--ink);      --tone-bg: var(--sunk); }
 
-/* Huy hiệu nhãn: icon + chữ, không chỉ dựa vào màu */
+/*
+ * Nhãn: chữ nhật gần vuông, icon + chữ. Bốn nhãn khác nhau cả ở kiểu viền, không chỉ ở màu
+ * (Badge chỉ dùng cho bốn nhãn, mỗi tông ứng với một nhãn, xem format/vocab.ts LABEL_STYLE):
+ * chưa ai kiểm tra thì viền nét đứt, không tô; đã xác minh viền liền tô nhạt; thiếu bằng chứng viền liền
+ * màu hổ phách; bị từ chối tô đặc để không chìm giữa các dòng.
+ */
 .t-badge {
   display: inline-flex;
   align-items: center;
   gap: 0.3125rem;
   max-width: 100%;
-  padding: 0.1875rem 0.625rem 0.1875rem 0.5rem;
-  border-radius: var(--r-pill);
+  padding: 0.125rem 0.5rem 0.125rem 0.375rem;
+  border: 1px solid var(--tone-fg);
+  border-radius: var(--r-xs);
   background: var(--tone-bg);
   color: var(--tone-fg);
   font-size: var(--fs-cap);
   font-weight: 700;
   line-height: 1.3;
 }
+.t-badge.t-tone-neutral { border-style: dashed; background: transparent; }
+.t-badge.t-tone-negative { background: var(--negative); color: var(--on-negative); }
 
-/* Thanh tỷ lệ mảnh: chỉ để nhìn, con số luôn có ở chữ bên cạnh */
+/* Thanh mức độ mảnh: chỉ để nhìn, con số luôn có ở chữ bên cạnh. Luôn màu mực, không mang tông trạng thái. */
 .t-meter {
   display: block;
   height: 6px;
-  border-radius: var(--r-pill);
   background: var(--sunk);
   overflow: hidden;
 }
 .t-meter-fill {
   display: block;
   height: 100%;
-  border-radius: inherit;
-  background: var(--forest);
+  background: var(--ink-2);
 }
-.t-meter.t-tone-positive .t-meter-fill { background: var(--positive); }
 
 /* Thanh tab: gạch chân, cuộn ngang khi hẹp */
 .t-tabs {
@@ -67,21 +72,16 @@
 .t-tab[aria-current='page'] {
   color: var(--ink);
   font-weight: 700;
-  border-bottom-color: var(--forest);
+  border-bottom-color: var(--ink);
 }
 .t-tab-count {
-  min-width: 1.5rem;
-  padding: 0 0.4375rem;
-  border-radius: var(--r-pill);
-  background: var(--panel);
-  color: var(--ink-2);
-  font-size: 0.75rem;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
   font-weight: 700;
-  line-height: 1.375rem;
-  text-align: center;
 }
 
-/* Ghi chú: nền tông nhạt, không viền */
+/* Ghi chú: nền tông nhạt, không viền. Ghi chú trung tính (plain) chỉ là một đoạn chú thích có vạch trái,
+   đứng trên nền trang, để không ngang hàng với các tờ dữ liệu. */
 .t-notice {
   display: flex;
   gap: var(--sp-3);
@@ -93,7 +93,12 @@
 .t-notice > .t-icon { color: var(--tone-fg); margin-top: 0.125rem; }
 .t-notice-title { font-weight: 700; color: var(--tone-fg); }
 .t-notice-body { margin-top: var(--sp-1); color: var(--ink-2); }
-.t-tone-plain.t-notice { background: var(--panel); }
+.t-tone-plain.t-notice {
+  padding: var(--sp-1) 0 var(--sp-1) var(--sp-4);
+  border-left: 2px solid var(--line-strong);
+  border-radius: 0;
+  background: none;
+}
 .t-tone-plain.t-notice .t-notice-title { color: var(--ink); }
 .t-tone-plain.t-notice > .t-icon { color: var(--ink-2); }
 
@@ -106,15 +111,15 @@
   min-height: 48px;
   padding: 0 1.25rem;
   border: 1px solid transparent;
-  border-radius: var(--r-s);
+  border-radius: var(--r-m);
   font: inherit;
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
   transition: background-color 0.15s var(--ease);
 }
-.t-button-primary { background: var(--forest); color: var(--on-forest); }
-.t-button-primary:hover { background: var(--forest-deep); }
+.t-button-primary { background: var(--ink); color: var(--on-ink); }
+.t-button-primary:hover { background: var(--ink-hover); }
 .t-button-quiet { background: var(--bg); color: var(--ink); border-color: var(--line-strong); }
 .t-button-quiet:hover { background: var(--panel); }
 
@@ -126,7 +131,7 @@
   min-height: 48px;
   padding: 0 var(--sp-4);
   border: 1px solid var(--line-strong);
-  border-radius: var(--r-s);
+  border-radius: var(--r-m);
   background: var(--bg);
   color: var(--ink);
   font: inherit;
@@ -134,7 +139,7 @@
 }
 .t-field-input::placeholder { color: var(--ink-3); }
 .t-field-input:hover { border-color: var(--ink-2); }
-.t-field-input:focus-visible { outline-offset: 0; border-color: var(--forest); }
+.t-field-input:focus-visible { outline-offset: 0; border-color: var(--ink); }
 .t-field-invalid .t-field-input { border-color: var(--negative); }
 .t-field-hint { color: var(--ink-3); font-size: var(--fs-cap); }
 .t-field-error { color: var(--negative); font-size: var(--fs-cap); font-weight: 600; }
@@ -158,7 +163,7 @@
   place-items: center;
   width: 3rem;
   height: 3rem;
-  border-radius: var(--r-pill);
+  border-radius: var(--r-s);
   background: var(--panel);
   color: var(--ink-2);
 }

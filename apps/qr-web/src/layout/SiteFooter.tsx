@@ -10,7 +10,7 @@ export function SiteFooter() {
       <div class="q-wrap">
         <div class="q-footer-grid">
           <div class="q-footer-about">
-            <p class="q-brand q-footer-brand">
+            <p class="q-brand">
               <BrandMark />
               <span>{APP_NAME}</span>
             </p>

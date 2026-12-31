@@ -45,13 +45,13 @@ export function ProductLabelArt({ code = 'QR-80' }: { code?: string }) {
           {/* dây treo */}
           <path d="M120 -4C96 10 142 22 120 40" fill="none" stroke="var(--src-2)" stroke-width="2.5" stroke-linecap="round" />
           <path d={TAG} fill="var(--bg)" stroke="var(--line)" stroke-width="1.5" />
-          <circle cx="120" cy="40" r="7" fill="var(--forest)" />
-          <rect x="88" y="62" width="64" height="7" rx="3.5" fill="var(--forest)" />
+          <circle cx="120" cy="40" r="7" fill="var(--ink)" />
+          <rect x="88" y="62" width="64" height="7" rx="1" fill="var(--ink)" />
           <rect x="100" y="76" width="40" height="4" rx="2" fill="var(--sunk)" />
           <path d={qrPath(120 - qrSize / 2, 92, cell)} fill="var(--ink)" />
           <text x="120" y="194" text-anchor="middle" class="q-art-code">{code}</text>
           {/* vòng khoanh mã chữ */}
-          <rect x="81" y="176" width="78" height="26" rx="13" fill="none" stroke="var(--src-2)" stroke-width="2.5" />
+          <rect x="81" y="176" width="78" height="26" rx="3" fill="none" stroke="var(--src-2)" stroke-width="2.5" />
           <rect x="80" y="226" width="80" height="4" rx="2" fill="var(--sunk)" />
           <rect x="80" y="238" width="56" height="4" rx="2" fill="var(--sunk)" />
           <rect x="80" y="250" width="68" height="4" rx="2" fill="var(--sunk)" />

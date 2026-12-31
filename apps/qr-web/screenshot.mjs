@@ -21,6 +21,7 @@ const DEFAULT = [
   ['sources-390', '/q/QR-80/nguon?mock=1'],
   ['timeline-390', '/q/QR-80/nhat-ky?mock=1'],
   ['k4-timeline-390', '/q/QR-80/nhat-ky?mock=k4'],
+  ['evidence-timeline-390', '/q/QR-80/nhat-ky?mock=k4', 390, 'expand'],
   ['untraceable-summary-390', '/q/QR-T1?mock=untraceable'],
   ['untraceable-sources-390', '/q/QR-T1/nguon?mock=untraceable'],
   ['lac-summary-390', '/q/QR-LAC-200?mock=1'],
@@ -46,6 +47,7 @@ const DEFAULT = [
   ['sources-1024', '/q/QR-80/nguon?mock=1', 1024],
   ['sources-1280', '/q/QR-80/nguon?mock=1', 1280],
   ['timeline-1280', '/q/QR-80/nhat-ky?mock=k4', 1280],
+  ['evidence-summary-1280', '/q/QR-80?mock=1', 1280, 'expand'],
   ['untraceable-summary-1280', '/q/QR-T1?mock=untraceable', 1280],
   ['error-notfound-1280', '/q/QR-999?mock=1', 1280],
   ['home-1280', '/', 1280],
@@ -87,8 +89,8 @@ function cdp(wsUrl) {
 }
 
 async function main() {
-  const [, , name, path, width] = process.argv;
-  const shots = name ? [[name, path, Number(width ?? 390)]] : DEFAULT;
+  const [, , name, path, width, mode] = process.argv;
+  const shots = name ? [[name, path, Number(width ?? 390), mode]] : DEFAULT;
   await mkdir(OUT, { recursive: true });
 
   // Hồ sơ trình duyệt riêng, tạm thời: không đụng Edge người dùng đang mở.
@@ -139,6 +141,22 @@ async function main() {
         await sleep(150); // ?mock=slow chờ 1,5 s: chụp lúc còn đang tải
       } else {
         await s.send('Runtime.evaluate', { expression: 'document.fonts.ready.then(() => 1)', awaitPromise: true });
+        if (mode === 'expand') {
+          // Mở mọi nút "Xem bằng chứng" để chụp phần mở ra. Dữ liệu lô tải sau khi trang dựng xong,
+          // nên đợi nút xuất hiện (tối đa 3 s) rồi mới bấm.
+          await s.send('Runtime.evaluate', {
+            expression: `new Promise((done) => {
+              const start = Date.now();
+              const tick = () => {
+                const shut = document.querySelectorAll('.q-ev-toggle[aria-expanded="false"]');
+                if (shut.length || Date.now() - start > 3000) { shut.forEach((b) => b.click()); done(shut.length); }
+                else setTimeout(tick, 50);
+              };
+              tick();
+            })`,
+            awaitPromise: true,
+          });
+        }
         await sleep(300);
       }
       const { result } = await s.send('Runtime.evaluate', {
@@ -149,6 +167,21 @@ async function main() {
       const fullHeight = mode === 'loading' ? height : Math.max(height, sh);
       await s.send('Emulation.setDeviceMetricsOverride', { width: w, height: fullHeight, deviceScaleFactor: mobile ? 2 : 1, mobile });
       await sleep(100);
+      if (mode !== 'loading') {
+        // Đợi các ảnh đang hiện tải xong (tối đa 3 s); ảnh trong phần đang đóng không tính
+        await s.send('Runtime.evaluate', {
+          expression: `new Promise((done) => {
+            const start = Date.now();
+            const tick = () => {
+              const shown = [...document.images].filter((i) => i.getClientRects().length > 0);
+              if (shown.every((i) => i.complete) || Date.now() - start > 3000) done(shown.length);
+              else setTimeout(tick, 50);
+            };
+            tick();
+          })`,
+          awaitPromise: true,
+        });
+      }
       const shot = await s.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
       await writeFile(`${OUT}${n}.png`, Buffer.from(shot.data, 'base64'));
       const notes = [];

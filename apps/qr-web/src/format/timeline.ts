@@ -1,5 +1,6 @@
 import type { LabelCode, LotSource, SourceNo, TimePrecision, TimelineRow, VerifierRole } from '@trace/contracts';
 import { dayKey } from './date';
+import type { EvidenceGroup } from './evidence';
 import { integer } from './number';
 import { EVENT, REVISION, sensor } from './vocab';
 
@@ -28,6 +29,8 @@ export interface Entry {
   label_text: string | null;
   verifier_role: VerifierRole | null;
   verified_at: string | null;
+  /** Bằng chứng của các dòng gốc có yêu cầu bằng chứng, theo nơi trồng; rỗng khi việc không có yêu cầu. */
+  evidence: EvidenceGroup[];
 }
 
 export interface DayGroup {
@@ -88,7 +91,7 @@ export function buildTimeline(rows: TimelineRow[], sourceCount: number): Timelin
     days.set(day, list);
 
     let title: string;
-    let entry: Omit<Entry, 'key' | 'title' | 'extra' | 'quiet'>;
+    let entry: Omit<Entry, 'key' | 'title' | 'extra' | 'quiet' | 'evidence'>;
     if (r.kind === 'observation') {
       title = sensor(r.detail);
       entry = { at: r.at, precision: 'day', label_code: null, label_text: null, verifier_role: null, verified_at: null };
@@ -120,9 +123,14 @@ export function buildTimeline(rows: TimelineRow[], sourceCount: number): Timelin
         nos: new Set(),
         count: 0,
         n: 0,
+        evidence: [],
         ...entry,
       };
       list.push(draft);
+    }
+    if ((r.kind === 'activity' || r.kind === 'lot_event') && r.evidence) {
+      draft.evidence.push({ source_no: r.source_no, info: r.evidence });
+      draft.evidence.sort((a, b) => (a.source_no ?? 0) - (b.source_no ?? 0));
     }
     draft.n += 1;
     if (r.kind === 'observation') draft.count += r.count;

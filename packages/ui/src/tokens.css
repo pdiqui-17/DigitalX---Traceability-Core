@@ -1,32 +1,35 @@
 /*
- * Token thiết kế TerraTrace, hướng "Dòng truy xuất" (bản E, duyệt 28/12/2026; xem apps/qr-web/DESIGN.md).
+ * Token thiết kế TerraTrace, hướng "Tờ ghi chép" (duyệt 31/12/2026, thay bản E "Dòng truy xuất"; xem apps/qr-web/DESIGN.md).
  * Mọi màu, cỡ chữ, khoảng cách lấy từ đây; component không viết mã màu.
  *
- *  - Nền trắng. Chỉ khối trả lời chính của mỗi màn được tô nền (--panel); còn lại phân tầng bằng khoảng trắng và đường kẻ.
- *  - Xanh rừng: thương hiệu, tab đang chọn, nút chính, viền focus. Không dùng làm trang trí.
+ *  - Nền trang ngả ấm nhẹ (--page), đủ khác tờ trắng để còn thấy khi xem ngoài nắng. Mỗi khối nội dung là
+ *    một tờ trắng: viền mảnh, bóng nhẹ, bo 12px. Trong tờ, mỗi bản ghi là một dòng có cột ngày, ngăn bằng đường kẻ mảnh.
+ *  - Bo góc theo thứ bậc: tờ và ghi chú cảnh báo đứng trên nền trang 12px, ô nhập và nút 8px (ở header và trong trang
+ *    như nhau), nhãn và đoạn thanh tỷ lệ 2px. Khung ngoài tròn hơn phần tử bên trong; không dùng viên thuốc.
+ *  - Mực: chữ, nút chính, liên kết, tab đang chọn, viền focus. Xanh rừng (--brand) chỉ ở chữ TerraTrace.
  *  - Vàng nâu: chỉ cho các nguồn trên thanh tỷ lệ (đậm → nhạt theo phần góp).
- *  - Bốn tông trạng thái: chỉ dùng cho nhãn và trạng thái, luôn đi cùng icon và chữ.
+ *  - Bốn tông trạng thái chỉ dùng cho nhãn và trạng thái, luôn đi cùng icon và chữ. Xanh lá (--positive)
+ *    chỉ dành cho nhãn đã xác minh: đủ ảnh, phiếu không được tô xanh.
  *  - Cỡ chữ, khoảng cách co giãn liên tục theo bề ngang (clamp), không nhảy theo mốc màn hình.
  */
 :root {
   /* Nền và bề mặt */
-  --bg: #ffffff;
-  --panel: #f3f5f1;        /* khối trả lời chính, một chỗ mỗi màn */
-  --sunk: #e9ece6;         /* rãnh thanh tỷ lệ, khối chờ */
-  --line: #e3e6e0;         /* đường kẻ mảnh */
-  --line-panel: #d8ddd5;   /* đường kẻ đặt trên --panel */
-  --line-strong: #858e88;  /* viền ô nhập (≥ 3:1 trên nền) */
+  --page: #f1f0ea;         /* nền trang: tên lô, tab, tiêu đề phần, ghi chú đứng trực tiếp trên nền này */
+  --bg: #ffffff;           /* tờ nội dung, header */
+  --line-sheet: #dcdbd1;   /* viền của tờ */
+  --shadow-sheet: 0 1px 2px rgb(28 35 31 / 0.04), 0 6px 20px rgb(28 35 31 / 0.05);
+  --panel: #f3f5f1;        /* nền khi rê chuột lên liên kết, nút phụ */
+  --sunk: #e9ece6;         /* rãnh thanh mức độ, khối chờ */
+  --line: #e3e6e0;         /* đường kẻ mảnh giữa các dòng */
+  --line-strong: #7f8882;  /* viền ô nhập, vạch trái của ghi chú và phần bằng chứng (≥ 3:1 trên nền) */
 
-  /* Chữ: ba mức, đều ≥ 4,5:1 trên --bg và --panel */
+  /* Mực: ba mức chữ, đều ≥ 4,5:1 trên --bg và --page */
   --ink: #1c231f;
   --ink-2: #4b5650;        /* chữ phụ */
   --ink-3: #5f6963;        /* chú thích, ngày */
-
-  /* Xanh rừng */
-  --forest: #244b3a;
-  --forest-deep: #1a392b;
-  --forest-wash: #e7efea;
-  --on-forest: #ffffff;
+  --ink-hover: #36403a;    /* nút chính khi rê chuột */
+  --on-ink: #ffffff;
+  --brand: #244b3a;        /* chữ TerraTrace ở header và footer */
 
   /* Vàng nâu: nguồn 1 → 4 (đậm → nhạt). Chữ trắng trên 1, chữ đậm trên 2–4 (đều ≥ 4,5:1). */
   --src-1: #8a6224;
@@ -45,8 +48,9 @@
   --caution-bg: #fff1db;
   --negative: #a43f36;
   --negative-bg: #fceae8;
+  --on-negative: #ffffff;
 
-  --focus: #244b3a;
+  --focus: #1c231f;
 
   --font-sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
@@ -57,7 +61,7 @@
   --fs-lead: clamp(1.0625rem, 0.98rem + 0.45vw, 1.3125rem); /* 17 → 21: câu kết luận */
   --fs-h2: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);        /* 20 → 26 */
   --fs-h1: clamp(2rem, 1.6rem + 2vw, 3rem);                 /* 32 → 48: tên sản phẩm */
-  --fs-num: clamp(2.25rem, 1.75rem + 2.2vw, 3.5rem);        /* 36 → 56: con số chính */
+  --fs-num: clamp(2rem, 1.6rem + 1.6vw, 2.75rem);           /* 32 → 44: các tỷ lệ ở phần trả lời */
   --fs-num-s: clamp(1.375rem, 1.25rem + 0.6vw, 1.75rem);    /* 22 → 28: con số phụ */
 
   --lh-tight: 1.15;
@@ -73,11 +77,13 @@
   --gutter: clamp(1rem, 0.5rem + 2.2vw, 2rem);     /* lề trang, khoảng giữa hai cột */
   --section: clamp(2.25rem, 1.5rem + 3vw, 4rem);   /* khoảng giữa các phần */
   --wrap: 72.5rem;
+  --sheet-pad: clamp(1rem, 0.7rem + 1.4vw, 1.75rem);  /* lề trong của tờ */
 
-  /* Bo góc: mỗi mức một nghĩa */
-  --r-s: 8px;     /* thanh tỷ lệ, ô nhập, nút */
-  --r-l: 20px;    /* khối trả lời chính */
-  --r-pill: 999px;
+  /* Bo góc theo thứ bậc: khung ngoài tròn hơn phần tử bên trong */
+  --r-xs: 2px;     /* nhãn, đoạn thanh tỷ lệ, ô màu */
+  --r-s: 4px;      /* ghi chú nằm trong tờ, khối chờ, ô icon của màn lỗi */
+  --r-m: 8px;      /* ô nhập, nút, ô chọn; liên kết ở header */
+  --r-sheet: 12px; /* tờ nội dung, ghi chú cảnh báo đứng trên nền trang */
 
   --ease: cubic-bezier(0.2, 0, 0, 1);
 }

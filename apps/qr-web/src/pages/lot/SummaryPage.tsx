@@ -12,7 +12,7 @@ import { verifiedRowCount } from '../../format/summary';
 
 /**
  * Màn tóm tắt, ba mức nhấn:
- *  1. khối trả lời (câu kết luận và các tỷ lệ), phần duy nhất được tô nền;
+ *  1. tờ trả lời (câu kết luận và các tỷ lệ);
  *  2. nguyên liệu (thanh tỷ lệ) và các khâu sau thu hoạch (nhãn từng ghi chép);
  *  3. giải thích nhãn, thu gọn sẵn.
  */

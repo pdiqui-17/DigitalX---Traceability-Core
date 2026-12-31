@@ -2,6 +2,7 @@
   "code": "QR-LAC-200",
   "lot": {
     "product_name": "Lạc rang",
+    "product_image": "/anh-mau/lac-rang.webp",
     "quantity": 1200,
     "unit": "unit",
     "packaging_spec": "Túi zip 200g",
@@ -45,7 +46,23 @@
       "label_code": "verified",
       "label_text": "Đã xác minh",
       "verifier_role": "technician",
-      "verified_at": "2026-05-02T09:00:00"
+      "verified_at": "2026-05-02T09:00:00",
+      "evidence": {
+        "requirements": [
+          {
+            "kind": "photo",
+            "required": 1,
+            "provided": 1
+          }
+        ],
+        "files": [
+          {
+            "kind": "photo",
+            "at": "2026-04-25T17:00:00",
+            "url": "/anh-mau/bon-phan.webp"
+          }
+        ]
+      }
     },
     {
       "at": "2026-07-04T08:00:00",
@@ -56,7 +73,23 @@
       "label_code": "self_declared",
       "label_text": "Tự khai, chưa xác minh",
       "verifier_role": null,
-      "verified_at": null
+      "verified_at": null,
+      "evidence": {
+        "requirements": [
+          {
+            "kind": "photo",
+            "required": 1,
+            "provided": 1
+          }
+        ],
+        "files": [
+          {
+            "kind": "photo",
+            "at": "2026-07-04T17:00:00",
+            "url": "/anh-mau/phun-thuoc.webp"
+          }
+        ]
+      }
     },
     {
       "at": "2026-07-14T08:00:00",
@@ -67,7 +100,23 @@
       "label_code": "self_declared",
       "label_text": "Tự khai, chưa xác minh",
       "verifier_role": null,
-      "verified_at": null
+      "verified_at": null,
+      "evidence": {
+        "requirements": [
+          {
+            "kind": "weighing_slip",
+            "required": 1,
+            "provided": 1
+          }
+        ],
+        "files": [
+          {
+            "kind": "weighing_slip",
+            "at": "2026-07-14T12:00:00",
+            "url": "/anh-mau/can-bao.webp"
+          }
+        ]
+      }
     },
     {
       "at": "2026-07-14T08:00:00",
@@ -89,7 +138,8 @@
       "label_code": "self_declared",
       "label_text": "Tự khai, chưa xác minh",
       "verifier_role": null,
-      "verified_at": null
+      "verified_at": null,
+      "evidence": null
     },
     {
       "at": "2026-07-16T08:00:00",
@@ -111,7 +161,8 @@
       "label_code": "self_declared",
       "label_text": "Tự khai, chưa xác minh",
       "verifier_role": null,
-      "verified_at": null
+      "verified_at": null,
+      "evidence": null
     },
     {
       "at": "2026-07-17T10:00:00",
@@ -122,7 +173,8 @@
       "label_code": "self_declared",
       "label_text": "Tự khai, chưa xác minh",
       "verifier_role": null,
-      "verified_at": null
+      "verified_at": null,
+      "evidence": null
     },
     {
       "at": "2026-07-17T10:00:00",

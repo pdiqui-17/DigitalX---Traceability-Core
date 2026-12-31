@@ -4,7 +4,7 @@ import { ProductLabelArt } from '../components/home/ProductLabelArt';
 import { SampleLots } from '../components/home/SampleLots';
 import { Link, useTitle } from '../nav';
 
-/** Trang chủ: tra cứu bằng mã chữ khi không quét được mã QR. Khối tô nền duy nhất là ô tra cứu. */
+/** Trang chủ: tra cứu bằng mã chữ khi không quét được mã QR. Ô tra cứu và danh sách lô mẫu là hai tờ trắng. */
 export function HomePage({ typed }: { typed: string | null }) {
   useTitle(null);
   return (

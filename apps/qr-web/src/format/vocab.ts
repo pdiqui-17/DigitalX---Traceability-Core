@@ -1,6 +1,7 @@
 import type {
   ChainEvidenceState,
   CycleState,
+  EvidenceKind,
   LabelCode,
   LotEventType,
   TraceState,
@@ -73,7 +74,7 @@ interface StateText {
 }
 
 export const TRACE: Record<TraceState, StateText> = {
-  fully_traced: { text: 'Truy được toàn bộ nguồn', tone: 'positive', icon: 'check' },
+  fully_traced: { text: 'Truy được toàn bộ nguồn', tone: 'plain', icon: 'pin' },
   partially_untraceable: { text: 'Một phần không rõ nguồn', tone: 'caution', icon: 'alert' },
   untraceable: { text: 'Không truy được nguồn', tone: 'negative', icon: 'cross' },
   share_inconsistent: { text: 'Số liệu nguồn chưa khớp', tone: 'caution', icon: 'alert' },
@@ -83,12 +84,13 @@ export const TRACE: Record<TraceState, StateText> = {
 
 /**
  * Tình trạng bằng chứng của chuỗi sau thu hoạch, viết thành câu (không phải nhãn, không đặt trong huy hiệu).
- * Đủ ảnh, phiếu chưa phải là đã kiểm tra: dùng icon tờ phiếu, dấu tích chỉ dành cho nhãn đã xác minh.
+ * Đủ ảnh, phiếu chưa phải là đã kiểm tra: màu mực và icon tờ phiếu; xanh lá và dấu tích chỉ dành cho nhãn đã xác minh.
+ * complete: lõi chỉ xét thiếu ở các khâu có yêu cầu bằng chứng (v_lot_status), nên câu không nói "mọi khâu đã nộp đủ".
  */
 export const CHAIN: Record<ChainEvidenceState, StateText> = {
   complete: {
-    text: 'Các khâu sau thu hoạch đã nộp đủ ảnh, phiếu. Việc kiểm tra ghi riêng ở từng khâu bên dưới.',
-    tone: 'positive',
+    text: 'Các khâu có yêu cầu ảnh, phiếu đã nộp đủ. Việc kiểm tra ghi riêng ở từng khâu bên dưới.',
+    tone: 'plain',
     icon: 'doc',
   },
   incomplete: { text: 'Có khâu sau thu hoạch còn thiếu ảnh hoặc phiếu', tone: 'caution', icon: 'alert' },
@@ -98,9 +100,19 @@ export const CHAIN: Record<ChainEvidenceState, StateText> = {
 };
 
 export const CYCLE: Record<CycleState, StateText> = {
-  complete: { text: 'Đủ bằng chứng canh tác', tone: 'positive', icon: 'doc' },
+  complete: { text: 'Đủ bằng chứng canh tác', tone: 'plain', icon: 'doc' },
   incomplete: { text: 'Chưa đủ bằng chứng canh tác', tone: 'caution', icon: 'alert' },
   undetermined: { text: 'Chưa xác định được lịch canh tác', tone: 'neutral', icon: 'dash' },
+};
+
+/** Loại file bằng chứng (evidence_kind), viết thường để đặt giữa câu. */
+export const EVIDENCE_KIND: Record<EvidenceKind, string> = {
+  photo: 'ảnh chụp',
+  document: 'giấy tờ',
+  sensor: 'số đo cảm biến',
+  lab_report: 'phiếu kiểm nghiệm',
+  signature: 'chữ ký xác nhận',
+  weighing_slip: 'phiếu cân',
 };
 
 /** Màu và icon của 4 nhãn, ánh xạ theo label_code (đặt một chỗ). */

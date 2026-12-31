@@ -5,7 +5,10 @@ import { SourceBar } from '../../components/lot/SourceBar';
 import { SourceList } from '../../components/lot/SourceList';
 import { UntraceableNotice } from '../../components/lot/UntraceableNotice';
 
-/** Màn nguồn: khối tô nền là thanh tỷ lệ (điểm nhấn của màn), bên dưới là từng nguồn. */
+/**
+ * Màn nguồn: một tờ gồm tiêu đề nguồn gốc, thanh tỷ lệ (điểm nhấn của màn) và từng nguồn ngay dưới,
+ * để màu trên thanh và ô màu của từng nguồn nằm cạnh nhau. Ghi chú quyền riêng tư đứng ngoài tờ, trên nền trang.
+ */
 export function SourcesPage({ data }: { data: LotBundle }) {
   const { lot, sources } = data;
   return (
@@ -15,8 +18,8 @@ export function SourcesPage({ data }: { data: LotBundle }) {
         <h2 id="sources-title" class="q-answer-title">{originTitle(lot, sources)}</h2>
         <p class="q-answer-sub">Xếp theo phần góp vào lô, nhiều nhất trước.</p>
         <SourceBar sources={sources} size="l" />
+        <SourceList sources={sources} />
       </section>
-      <SourceList sources={sources} />
       {sources.some((s) => s.source_status === 'harvest' && s.completeness_ratio !== null) && (
         <p class="q-note">
           Thanh dưới mỗi nơi trồng là phần việc canh tác bắt buộc của vụ đã có đủ ảnh, phiếu. Đủ ảnh, phiếu chưa có
