@@ -6,6 +6,8 @@
  * ĐATN: chuyển thành schema zod; backend dùng để lọc cột, giao diện lấy kiểu bằng z.infer.
  * Các cột chỉ có sau Việc 8 (integrity_state, on_schedule_ratio, verifier_scope) chưa có ở đây.
  * Riêng source_no (Việc 8J) đã có từ 30/12/2026: số thứ tự nguồn, không phải mã định danh.
+ * Thêm 31/12/2026 (ghi ở plan v0.5.2 Việc 6): cột evidence của dòng nhật ký và product_image của lô.
+ * Dữ liệu mẫu trỏ cả hai tới ảnh mẫu; lõi chưa có ảnh sản phẩm.
  */
 
 /** Số thứ tự của một nguồn truy được (1, 2, 3…), theo thứ tự của A2; trang hiện là "Nơi trồng n". */
@@ -63,6 +65,8 @@ export type LotEventType = 'commingling' | 'transformation' | 'packaging' | 'pur
 /** A1 · GET /v1/lots/{mã} */
 export interface LotSummary {
   product_name: string;
+  /** Đường dẫn ảnh sản phẩm để hiện ở đầu trang lô; null khi không có ảnh. */
+  product_image: string | null;
   quantity: number;
   unit: Unit;
   packaging_spec: string | null;
@@ -96,6 +100,32 @@ interface RowBase {
   verified_at: IsoDateTime | null;
 }
 
+/** evidence_kind: loại file bằng chứng mà lõi yêu cầu hoặc nhận. */
+export type EvidenceKind = 'photo' | 'document' | 'sensor' | 'lab_report' | 'signature' | 'weighing_slip';
+
+/** Một yêu cầu bằng chứng của việc (evidence_requirement) và số file khác nhau đã nộp cho lần ghi hiện tại. */
+export interface EvidenceRequirement {
+  kind: EvidenceKind;
+  required: number;
+  provided: number;
+}
+
+/**
+ * Một file đã nộp: loại, ngày nộp và đường dẫn xem file (null khi file không được công khai).
+ * Không trả đường dẫn trong kho, mã băm hay người nộp.
+ */
+export interface EvidenceFile {
+  kind: EvidenceKind;
+  at: IsoDateTime;
+  url: string | null;
+}
+
+/** Bằng chứng của một dòng có yêu cầu bằng chứng. Dòng không có yêu cầu thì evidence là null. */
+export interface EvidenceInfo {
+  requirements: EvidenceRequirement[];
+  files: EvidenceFile[];
+}
+
 /** Mốc gieo của một đợt canh tác nguồn. Không có nhãn. */
 export interface CycleAnchorRow extends RowBase {
   kind: 'cycle_anchor';
@@ -108,6 +138,7 @@ export interface ActivityRow extends RowBase {
   kind: 'activity';
   detail: string;
   source_no: SourceNo;
+  evidence: EvidenceInfo | null;
 }
 
 /** Sự kiện trên chuỗi lô: không thuộc riêng nguồn nào. */
@@ -115,6 +146,7 @@ export interface LotEventRow extends RowBase {
   kind: 'lot_event';
   detail: LotEventType;
   source_no: null;
+  evidence: EvidenceInfo | null;
 }
 
 /** Bản ghi lô. Ở ĐACN không có nhãn (label_code luôn NULL). */

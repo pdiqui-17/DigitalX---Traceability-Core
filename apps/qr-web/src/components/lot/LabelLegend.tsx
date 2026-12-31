@@ -13,7 +13,7 @@ export function LabelLegend({ timeline, withUnlabeled = false }: { timeline: Tim
   const codes = LABEL_ORDER.filter((c) => names.has(c));
   if (codes.length === 0) return null;
   return (
-    <Disclosure summary="Các nhãn nghĩa là gì" class="q-legend">
+    <Disclosure summary="Các nhãn nghĩa là gì">
       <dl class="q-meanings">
         {codes.map((c) => (
           <div key={c} class="q-meaning">

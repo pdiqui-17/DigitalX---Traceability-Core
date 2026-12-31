@@ -112,7 +112,7 @@ Lệnh khác:
 ```bash
 npm run typecheck                         # kiểm tra kiểu TypeScript
 npm run mocks                             # sinh lại dữ liệu mẫu (chạy mỗi khi seed hoặc view đổi)
-npm run screenshots -w @trace/qr-web      # chụp các màn ở 390, 768, 1280 px vào apps/qr-web/screenshots/
+npm run screenshots -w @trace/qr-web      # chụp 39 màn từ 320 đến 1440 px vào apps/qr-web/screenshots/
 python tools/make_codes.py --lan         # sinh mã QR trỏ tới IP của máy này, cổng 8000, vào tools/out/qr/
 ```
 

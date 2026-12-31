@@ -1,0 +1,67 @@
+{
+  "_ghi_chu": "Ảnh mẫu cho dữ liệu mẫu (make_mocks.py), ở apps/qr-web/public/anh-mau/. Lấy từ Wikimedia Commons, đã thu nhỏ còn tối đa 1000 px và bỏ siêu dữ liệu; tác giả và giấy phép của từng ảnh ở mục credits. Khi có hệ thống thật, ảnh sản phẩm lấy từ danh mục sản phẩm và ảnh bằng chứng lấy từ kho file, bảng này bỏ đi.",
+  "products": {
+    "Dầu mè rang": "dau-me-rang.webp",
+    "Lạc rang": "lac-rang.webp",
+    "Hạt mè rang": "hat-me-rang.webp"
+  },
+  "evidence": {
+    "at_me_bt1:photo": "bon-phan.webp",
+    "at_lac_bl:photo": "bon-phan.webp",
+    "at_me_phun:photo": "phun-thuoc.webp",
+    "at_lac_phun:photo": "phun-thuoc.webp",
+    "at_me_th:weighing_slip": "can-bao.webp",
+    "at_lac_th:weighing_slip": "can-bao.webp",
+    "commingling:weighing_slip": "can-bao.webp"
+  },
+  "credits": {
+    "dau-me-rang.webp": {
+      "used_for": "Ảnh sản phẩm dầu mè",
+      "title": "Sesame oil photo",
+      "author": "Dr. Satish Upalkar",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Sesame_oil_photo.jpg"
+    },
+    "lac-rang.webp": {
+      "used_for": "Ảnh sản phẩm lạc rang",
+      "title": "Peanuts (24285094049)",
+      "author": "NIAID",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Peanuts_(24285094049).jpg"
+    },
+    "hat-me-rang.webp": {
+      "used_for": "Ảnh sản phẩm hạt mè (bộ kiểm thử)",
+      "title": "Sesame seeds 1",
+      "author": "ally j",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Sesame_seeds_1.jpg"
+    },
+    "bon-phan.webp": {
+      "used_for": "Ảnh bằng chứng của việc bón phân",
+      "title": "An Indian farmer spreading fertilizer over a crop",
+      "author": "kiran kumar from Bangalore, India",
+      "license": "CC BY-SA 2.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:An_Indian_farmer_spreading_fertilizer_over_a_crop.jpg"
+    },
+    "phun-thuoc.webp": {
+      "used_for": "Ảnh bằng chứng của việc phun thuốc",
+      "title": "A farmer spraying",
+      "author": "Dnshitobu",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:A_farmer_spraying.jpg"
+    },
+    "can-bao.webp": {
+      "used_for": "Ảnh thay cho phiếu cân",
+      "title": "Sack scales at Eling Tide Mill",
+      "author": "Richard Avery",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Sack_scales_at_Eling_Tide_Mill.jpg"
+    }
+  }
+}

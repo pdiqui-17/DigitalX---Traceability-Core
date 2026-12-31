@@ -33,7 +33,7 @@ function sameLot(a: Route, b: Route): boolean {
 }
 
 /** Đưa focus tới tiêu đề chính để trình đọc màn hình đọc trang mới; chưa có tiêu đề thì tới vùng nội dung. */
-export function focusPageStart() {
+function focusPageStart() {
   const target = document.querySelector<HTMLElement>('main h1') ?? document.getElementById('main');
   if (!target) return;
   if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
@@ -87,7 +87,7 @@ export function useNav(): Nav {
 }
 
 /** Bấm thường thì chuyển tại chỗ; giữ Ctrl/Cmd/Shift hoặc chuột giữa thì để trình duyệt tự xử lý. */
-export function onLinkClick(navigate: Nav['navigate'], href: string) {
+function onLinkClick(navigate: Nav['navigate'], href: string) {
   return (e: MouseEvent) => {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();

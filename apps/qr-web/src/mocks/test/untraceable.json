@@ -2,6 +2,7 @@
   "code": "QR-T1",
   "lot": {
     "product_name": "Hạt mè rang",
+    "product_image": "/anh-mau/hat-me-rang.webp",
     "quantity": 1000,
     "unit": "kg",
     "packaging_spec": null,
@@ -61,7 +62,23 @@
       "label_code": "verified",
       "label_text": "Đã xác minh",
       "verifier_role": "technician",
-      "verified_at": "2025-12-10T09:00:00"
+      "verified_at": "2025-12-10T09:00:00",
+      "evidence": {
+        "requirements": [
+          {
+            "kind": "photo",
+            "required": 1,
+            "provided": 1
+          }
+        ],
+        "files": [
+          {
+            "kind": "photo",
+            "at": "2025-12-05T18:00:00",
+            "url": "/anh-mau/bon-phan.webp"
+          }
+        ]
+      }
     },
     {
       "at": "2025-12-08",
@@ -86,7 +103,23 @@
       "label_code": "self_declared",
       "label_text": "Tự khai, chưa xác minh",
       "verifier_role": null,
-      "verified_at": null
+      "verified_at": null,
+      "evidence": {
+        "requirements": [
+          {
+            "kind": "photo",
+            "required": 1,
+            "provided": 1
+          }
+        ],
+        "files": [
+          {
+            "kind": "photo",
+            "at": "2026-02-05T17:00:00",
+            "url": "/anh-mau/phun-thuoc.webp"
+          }
+        ]
+      }
     },
     {
       "at": "2026-02-10T08:00:00",
@@ -97,7 +130,23 @@
       "label_code": "self_declared",
       "label_text": "Tự khai, chưa xác minh",
       "verifier_role": null,
-      "verified_at": null
+      "verified_at": null,
+      "evidence": {
+        "requirements": [
+          {
+            "kind": "weighing_slip",
+            "required": 1,
+            "provided": 1
+          }
+        ],
+        "files": [
+          {
+            "kind": "weighing_slip",
+            "at": "2026-02-10T12:00:00",
+            "url": "/anh-mau/can-bao.webp"
+          }
+        ]
+      }
     },
     {
       "at": "2026-02-10T08:00:00",
@@ -130,7 +179,17 @@
       "label_code": "incomplete",
       "label_text": "Thiếu bằng chứng",
       "verifier_role": null,
-      "verified_at": null
+      "verified_at": null,
+      "evidence": {
+        "requirements": [
+          {
+            "kind": "weighing_slip",
+            "required": 1,
+            "provided": 0
+          }
+        ],
+        "files": []
+      }
     },
     {
       "at": "2026-02-14T09:00:00",

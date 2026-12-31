@@ -7,6 +7,9 @@ và lọc qua danh sách cột cho phép. Không viết tay file mẫu: sửa se
 
 Đây là bản sao tạm của logic API (ĐATN): khi có backend, script chuyển sang gọi API.
 
+Ảnh: lõi chỉ giữ đường dẫn file trong kho (evidence.uri) và chưa có ảnh sản phẩm. Dữ liệu mẫu thay chúng bằng ảnh
+mẫu theo tools/mock_media.json (ảnh ở apps/qr-web/public/anh-mau/).
+
 Chạy:  python tools/make_mocks.py            (mặc định lùi mọi ngày 12 tháng)
        python tools/make_mocks.py --shift 0  (giữ ngày của seed)
 """
@@ -23,6 +26,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DB = ROOT / "db"
 OUT = ROOT / "apps" / "qr-web" / "src" / "mocks"
+MEDIA = json.loads((ROOT / "tools" / "mock_media.json").read_text(encoding="utf-8"))
+MEDIA_DIR = ROOT / "apps" / "qr-web" / "public" / "anh-mau"
+MEDIA_URL = "/anh-mau/"
 CODES = ["QR-80", "QR-250", "QR-LAC-200"]
 LOAD = ["schema.sql", "triggers_sqlite.sql", "views_sqlite.sql", "seed_me.sql", "seed_lac.sql"]
 DEMO_DAY = "2027-01-06"  # ngày hội đồng: dữ liệu mẫu không được có mốc sau ngày này
@@ -30,11 +36,17 @@ DEMO_DAY = "2027-01-06"  # ngày hội đồng: dữ liệu mẫu không đượ
 # Danh sách cột cho phép ở mốc 2: bảng của Việc 6, bỏ các cột chỉ có sau Việc 8
 # (integrity_state, on_schedule_ratio, verifier_scope). Riêng source_no (Việc 8J) làm sớm (30/12/2026)
 # để nhật ký nói được dòng nào của nơi trồng nào.
-ALLOW_LOT = ["product_name", "quantity", "unit", "packaging_spec", "traced_share", "untraceable_share",
-             "complete_share", "verified_share", "undetermined_share", "trace_state", "chain_evidence_state"]
+ALLOW_LOT = ["product_name", "product_image", "quantity", "unit", "packaging_spec", "traced_share",
+             "untraceable_share", "complete_share", "verified_share", "undetermined_share", "trace_state",
+             "chain_evidence_state"]
 ALLOW_SOURCE = ["source_no", "province", "commune", "share", "source_status", "cycle_state", "completeness_ratio"]
 ALLOW_ROW = ["at", "time_precision", "kind", "detail", "source_no", "label_code", "label_text", "verifier_role",
              "verified_at"]
+# Thêm 31/12/2026 (ghi ở plan_v0.5.2_qr.md Việc 6): bằng chứng của dòng hoạt động và dòng sự kiện lô có yêu cầu
+# bằng chứng: loại file, số yêu cầu, số đã nộp, ngày nộp và đường dẫn xem file. Không trả uri trong kho, sha256,
+# người nộp (uri của seed còn chứa mã nông hộ); đường dẫn xem file của dữ liệu mẫu là ảnh mẫu. Ảnh sản phẩm
+# (product_image) cũng thêm cùng ngày, lõi chưa có nên dữ liệu mẫu lấy ảnh mẫu theo tên sản phẩm.
+ALLOW_EVIDENCE_ROW = ALLOW_ROW + ["evidence"]
 ALLOW_PRIVATE = ["kind", "label_code", "count"]
 ALLOW_OBS = ["at", "kind", "detail", "source_no", "count"]
 
@@ -88,6 +100,43 @@ def shift(value, months: int):
     return f"{int(m.group(1)) - months // 12}{m.group(2)}"
 
 
+def media_url(name: str | None) -> str | None:
+    return MEDIA_URL + name if name else None
+
+
+def evidence(con: sqlite3.Connection, kind: str, ref_id: str, months: int) -> dict | None:
+    """Bằng chứng của một hoạt động (lần ghi hiện tại) hoặc một sự kiện lô, đếm giống v_activity_status và
+    v_lot_event_status: hai file cùng sha256 chỉ tính một. None khi loại việc không có yêu cầu bằng chứng."""
+    if kind == "activity":
+        req_sql = """SELECT er.evidence_kind, er.min_count FROM evidence_requirement er
+                     JOIN activity a ON a.activity_type_id = er.activity_type_id WHERE a.activity_id = ?"""
+        link = "l.activity_revision_id = (SELECT revision_id FROM v_activity_current WHERE activity_id = ?)"
+        type_sql = "SELECT activity_type_id FROM activity WHERE activity_id = ?"
+    elif kind == "lot_event":
+        req_sql = """SELECT er.evidence_kind, er.min_count FROM evidence_requirement er
+                     JOIN lot_event ev ON ev.event_type = er.lot_event_type WHERE ev.event_id = ?"""
+        link = "l.lot_event_id = ?"
+        type_sql = "SELECT event_type FROM lot_event WHERE event_id = ?"
+    else:
+        return None
+    reqs = con.execute(req_sql + " ORDER BY er.evidence_kind", (ref_id,)).fetchall()
+    if not reqs:
+        return None
+    files = con.execute(f"""
+        SELECT e.evidence_kind AS kind, MIN(e.recorded_at) AS at
+        FROM evidence_link l JOIN evidence e ON e.evidence_id = l.evidence_id
+        WHERE {link}
+        GROUP BY e.evidence_kind, COALESCE(LOWER(e.sha256), e.evidence_id)
+        ORDER BY at, kind""", (ref_id,)).fetchall()
+    have = Counter(f["kind"] for f in files)
+    work = con.execute(type_sql, (ref_id,)).fetchone()[0]   # loại việc: chỉ để chọn ảnh mẫu, không trả ra
+    return {
+        "requirements": [{"kind": k, "required": n, "provided": have[k]} for k, n in reqs],
+        "files": [{"kind": f["kind"], "at": shift(f["at"], months),
+                   "url": media_url(MEDIA["evidence"].get(f"{work}:{f['kind']}"))} for f in files],
+    }
+
+
 def build(con: sqlite3.Connection, code: str, months: int) -> dict:
     lot_id = con.execute("SELECT lot_id FROM lot WHERE public_code = ?", (code,)).fetchone()
     if lot_id is None:
@@ -96,6 +145,7 @@ def build(con: sqlite3.Connection, code: str, months: int) -> dict:
 
     status = dict(con.execute("SELECT * FROM v_lot_status WHERE lot_id = ?", (lot_id,)).fetchone())
     current = dict(con.execute("SELECT * FROM v_lot_current WHERE lot_id = ?", (lot_id,)).fetchone())
+    current["product_image"] = media_url(MEDIA["products"].get(current["product_name"]))
     lot = pick({**current, **status}, ALLOW_LOT)
 
     # Nguồn: sắp theo tỷ lệ góp giảm dần, hòa thì theo source_lot_id (chỉ để sắp, không trả ra).
@@ -123,7 +173,7 @@ def build(con: sqlite3.Connection, code: str, months: int) -> dict:
     # Nhật ký
     rows, private, obs = [], Counter(), Counter()
     for r in con.execute("""
-        SELECT t.at, t.time_precision, t.kind, t.detail, t.kind_rank, t.cycle_id,
+        SELECT t.at, t.time_precision, t.kind, t.detail, t.kind_rank, t.cycle_id, t.ref_id,
                d.label_code, d.label_text, d.verifier_role, d.verified_at, d.public_level,
                at2.name AS activity_name
         FROM v_lot_timeline t
@@ -147,7 +197,11 @@ def build(con: sqlite3.Connection, code: str, months: int) -> dict:
             r["detail"] = None                          # detail đang là cycle_id (khóa nội bộ)
         if kind == "activity":
             r["detail"] = r["activity_name"]            # mã loại hoạt động là nội bộ; trả tên
-        rows.append((r["at"], r["kind_rank"], pick(r, ALLOW_ROW)))
+        if kind in ("activity", "lot_event"):
+            r["evidence"] = evidence(con, kind, r["ref_id"], months)
+            rows.append((r["at"], r["kind_rank"], pick(r, ALLOW_EVIDENCE_ROW)))
+        else:
+            rows.append((r["at"], r["kind_rank"], pick(r, ALLOW_ROW)))
     for (day, sensor, no), n in obs.items():
         rows.append((day, 3, pick({"at": day, "kind": "observation", "detail": sensor, "source_no": no, "count": n},
                                   ALLOW_OBS)))
@@ -187,6 +241,19 @@ def check(data: dict, con: sqlite3.Connection) -> None:
         for k in ("at", "verified_at"):
             v = row.get(k)
             assert v is None or v[:10] <= DEMO_DAY, f"{data['code']}: {k}={v} sau ngày demo {DEMO_DAY}"
+        for f in (row.get("evidence") or {}).get("files", []):
+            assert f["at"][:10] <= DEMO_DAY, f"{data['code']}: file bằng chứng ngày {f['at']} sau ngày demo"
+
+
+def check_media() -> None:
+    """Mọi ảnh được dùng phải có file và có ghi nguồn (giấy phép của ảnh yêu cầu); mọi file trong thư mục ảnh
+    phải được dùng và ghi nguồn."""
+    used = set(MEDIA["products"].values()) | set(MEDIA["evidence"].values())
+    on_disk = {p.name for p in MEDIA_DIR.iterdir() if p.is_file()}
+    credits = MEDIA["credits"]
+    assert used <= on_disk, f"thiếu file ảnh: {sorted(used - on_disk)}"
+    assert on_disk <= set(credits), f"ảnh chưa ghi nguồn: {sorted(on_disk - set(credits))}"
+    assert set(credits) <= used, f"ghi nguồn cho ảnh không dùng: {sorted(set(credits) - used)}"
 
 
 def write(path: Path, data: dict) -> None:
@@ -200,6 +267,7 @@ def main() -> None:
     ap.add_argument("--shift", type=int, default=12, help="số tháng lùi ngày (bội của 12; 0 = giữ nguyên)")
     args = ap.parse_args()
 
+    check_media()
     con = load()
     for code in CODES:
         data = build(con, code, args.shift)

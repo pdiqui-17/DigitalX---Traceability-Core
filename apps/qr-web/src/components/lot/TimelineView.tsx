@@ -3,12 +3,16 @@ import { Section } from '@trace/ui';
 import { useState } from 'preact/hooks';
 import { day, machine, time } from '../../format/date';
 import { buildTimeline, labelsInData, numberedSources, type Phase } from '../../format/timeline';
-import { LABEL_ORDER, LABEL_STYLE, ROLE } from '../../format/vocab';
-import { LabelBadge } from './LabelBadge';
+import { LABEL_ORDER } from '../../format/vocab';
+import { LogEntry } from './LogEntry';
 
 const PHASE_TITLE: Record<Phase, string> = { farm: 'Canh tác', post: 'Sau thu hoạch' };
 
-/** Nhật ký: thanh lọc một hàng gọn (công tắc ẩn ghi nhận phụ + ô chọn nhãn lấy động từ dữ liệu). */
+/**
+ * Nhật ký: thanh lọc một hàng gọn (công tắc ẩn ghi nhận phụ + ô chọn nhãn lấy động từ dữ liệu),
+ * rồi mỗi ngày một dòng sổ; các việc trong ngày xếp như ở màn tóm tắt (LogEntry), ngăn nhau bằng đường kẻ mảnh.
+ * Việc có yêu cầu bằng chứng thì có nút xem bằng chứng.
+ */
 export function TimelineView({ timeline, sources }: { timeline: TimelineRow[]; sources: LotSource[] }) {
   const model = buildTimeline(timeline, numberedSources(sources));
   const names = labelsInData(timeline);
@@ -54,7 +58,7 @@ export function TimelineView({ timeline, sources }: { timeline: TimelineRow[]; s
             </label>
           )}
           {availableLabels.length > 1 && (
-            <div class="q-tl-select-wrap">
+            <div>
               <label class="t-visually-hidden" for="tl-label-filter">Lọc theo nhãn</label>
               <select
                 id="tl-label-filter"
@@ -79,32 +83,32 @@ export function TimelineView({ timeline, sources }: { timeline: TimelineRow[]; s
       ) : (
         visiblePhases.map((p) => (
           <Section key={p.phase} id={`phase-${p.phase}`} title={PHASE_TITLE[p.phase]} level={3} class="q-phase">
-            <ol class="q-rail">
+            <ol class="q-log">
               {p.days.map((d) => (
-                <li key={d.day} class="q-rail-day">
-                  <time class="q-rail-date" dateTime={d.day}>{day(d.day)}</time>
-                  <ul class="q-rail-items">
+                <li key={d.day} class="q-log-row">
+                  <p class="q-date t-num">
+                    <time dateTime={d.day}>{day(d.day)}</time>
+                  </p>
+                  <ul class="q-log-items">
                     {d.entries.map((e) => {
                       const t = time(e.at, e.precision);
-                      const tone = e.label_code ? LABEL_STYLE[e.label_code].tone : 'plain';
                       return (
-                        <li key={e.key} class={`q-rail-item t-tone-${tone}${e.quiet ? ' q-rail-quiet' : ''}${e.label_code ? '' : ' q-rail-unlabeled'}`}>
-                          <span class="q-rail-dot" aria-hidden="true" />
-                          <p class="q-rail-title">
-                            {e.title}
-                            {e.extra && <span class="q-rail-sub">, {e.extra}</span>}
-                            {t && <> <time class="q-rail-sub q-nowrap" dateTime={machine(e.at)}>lúc {t}</time></>}
-                          </p>
-                          {(e.label_code || e.verifier_role) && (
-                            <div class="q-rail-meta">
-                              <LabelBadge code={e.label_code} text={e.label_text} />
-                              {e.verifier_role && e.verified_at && (
-                                <span class="q-rail-verifier">
-                                  {ROLE[e.verifier_role]} kiểm tra ngày {day(e.verified_at)}
-                                </span>
-                              )}
-                            </div>
-                          )}
+                        <li key={e.key}>
+                          <LogEntry
+                            title={
+                              <>
+                                {e.title}
+                                {e.extra && <span class="q-entry-sub">, {e.extra}</span>}
+                                {t && <> <time class="q-entry-sub q-nowrap" dateTime={machine(e.at)}>lúc {t}</time></>}
+                              </>
+                            }
+                            quiet={e.quiet}
+                            labelCode={e.label_code}
+                            labelText={e.label_text}
+                            verifierRole={e.verifier_role}
+                            verifiedAt={e.verified_at}
+                            evidence={e.evidence}
+                          />
                         </li>
                       );
                     })}

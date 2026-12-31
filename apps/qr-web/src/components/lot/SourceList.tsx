@@ -27,7 +27,7 @@ export function SourceList({ sources, compact = false }: { sources: LotSource[];
         return (
           <li key={i} class="q-source">
             <span class={`q-swatch ${p.cls}`} aria-hidden="true" />
-            <div class="q-source-main">
+            <div>
               <p class="q-source-name">{sourceName(p)}</p>
               {where && <p class="q-source-place">{where}</p>}
             </div>
@@ -38,7 +38,7 @@ export function SourceList({ sources, compact = false }: { sources: LotSource[];
               ) : (
                 <>
                   {!compact && s.completeness_ratio !== null && (
-                    <Meter value={s.completeness_ratio} tone={s.completeness_ratio >= 1 ? 'positive' : 'plain'} />
+                    <Meter value={s.completeness_ratio} tone="plain" />
                   )}
                   {evidence && (
                     <p class="q-source-note">
