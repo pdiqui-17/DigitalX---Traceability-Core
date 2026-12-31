@@ -7,7 +7,7 @@
  * Các cột chỉ có sau Việc 8 (integrity_state, on_schedule_ratio, verifier_scope) chưa có ở đây.
  * Riêng source_no (Việc 8J) đã có từ 30/12/2026: số thứ tự nguồn, không phải mã định danh.
  * Thêm 31/12/2026 (ghi ở plan v0.5.2 Việc 6): cột evidence của dòng nhật ký và product_image của lô.
- * Dữ liệu mẫu trỏ cả hai tới ảnh minh họa; lõi chưa có ảnh sản phẩm.
+ * Dữ liệu mẫu trỏ cả hai tới ảnh mẫu; lõi chưa có ảnh sản phẩm.
  */
 
 /** Số thứ tự của một nguồn truy được (1, 2, 3…), theo thứ tự của A2; trang hiện là "Nơi trồng n". */

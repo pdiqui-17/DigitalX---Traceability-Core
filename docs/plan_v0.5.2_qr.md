@@ -745,7 +745,7 @@ package.json       gốc workspaces: "apps/*", "packages/*"
 
   **Thêm 31/12** (cho nút "Xem bằng chứng" và ảnh sản phẩm, đã có trong `packages/contracts` và `tools/make_mocks.py`):
   - `evidence`: với mỗi loại bằng chứng được yêu cầu thì có số cần và số đã nộp; với mỗi file đã nộp thì có loại file, ngày nộp và `url` để xem (NULL khi file không công khai). Đếm theo mã băm khác nhau của bản ghi hiện hành, như `v_activity_status`. Không trả đường dẫn trong kho, mã băm hay người nộp. Dòng không có yêu cầu thì `evidence` là NULL.
-  - `product_image`: ảnh sản phẩm của lô, NULL khi không có. Lõi chưa có cột này; dữ liệu mẫu trỏ tới ảnh minh họa (nguồn và giấy phép ở `tools/mock_media.json`, hiện ở trang Giới thiệu). Khi làm API ở ĐATN phải quyết định ảnh lấy từ đâu (thêm cột ở `product` hay `lot`) và cách đưa file ra ngoài (`url` của bằng chứng cũng vậy).
+  - `product_image`: ảnh sản phẩm của lô, NULL khi không có. Lõi chưa có cột này; dữ liệu mẫu trỏ tới ảnh mẫu theo `tools/mock_media.json`. Khi làm API ở ĐATN phải quyết định ảnh lấy từ đâu (thêm cột ở `product` hay `lot`) và cách đưa file ra ngoài (`url` của bằng chứng cũng vậy).
 
 - **Số thứ tự nguồn phải ổn định:** sắp theo `share` giảm dần, hòa thì theo `source_lot_id` (chỉ dùng để sắp, không trả ra). Nếu không, "Nguồn 1" có thể đổi hộ giữa hai lần quét.
 - Hoạt động `private`: chỉ trả số lượng theo nhãn, không trả từng dòng.

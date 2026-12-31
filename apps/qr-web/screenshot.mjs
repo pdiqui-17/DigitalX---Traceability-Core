@@ -48,6 +48,8 @@ const DEFAULT = [
   ['sources-1280', '/q/QR-80/nguon?mock=1', 1280],
   ['timeline-1280', '/q/QR-80/nhat-ky?mock=k4', 1280],
   ['evidence-summary-1280', '/q/QR-80?mock=1', 1280, 'expand'],
+  ['photo-390', '/q/QR-80/nhat-ky?mock=1', 390, 'photo'],
+  ['photo-1280', '/q/QR-80/nhat-ky?mock=1', 1280, 'photo'],
   ['untraceable-summary-1280', '/q/QR-T1?mock=untraceable', 1280],
   ['error-notfound-1280', '/q/QR-999?mock=1', 1280],
   ['home-1280', '/', 1280],
@@ -141,7 +143,7 @@ async function main() {
         await sleep(150); // ?mock=slow chờ 1,5 s: chụp lúc còn đang tải
       } else {
         await s.send('Runtime.evaluate', { expression: 'document.fonts.ready.then(() => 1)', awaitPromise: true });
-        if (mode === 'expand') {
+        if (mode === 'expand' || mode === 'photo') {
           // Mở mọi nút "Xem bằng chứng" để chụp phần mở ra. Dữ liệu lô tải sau khi trang dựng xong,
           // nên đợi nút xuất hiện (tối đa 3 s) rồi mới bấm.
           await s.send('Runtime.evaluate', {
@@ -157,6 +159,10 @@ async function main() {
             awaitPromise: true,
           });
         }
+        if (mode === 'photo') {
+          // Bấm ảnh nhỏ đầu tiên để mở hộp thoại ảnh lớn
+          await s.send('Runtime.evaluate', { expression: "document.querySelector('.q-ev-thumb')?.click()" });
+        }
         await sleep(300);
       }
       const { result } = await s.send('Runtime.evaluate', {
@@ -164,7 +170,8 @@ async function main() {
         returnByValue: true,
       });
       const [sw, sh, iw] = JSON.parse(result.value);
-      const fullHeight = mode === 'loading' ? height : Math.max(height, sh);
+      // Ảnh đang tải và hộp thoại ảnh chỉ chụp đúng khung màn hình (hộp thoại nằm giữa khung, không theo trang)
+      const fullHeight = mode === 'loading' || mode === 'photo' ? height : Math.max(height, sh);
       await s.send('Emulation.setDeviceMetricsOverride', { width: w, height: fullHeight, deviceScaleFactor: mobile ? 2 : 1, mobile });
       await sleep(100);
       if (mode !== 'loading') {
@@ -182,7 +189,7 @@ async function main() {
           awaitPromise: true,
         });
       }
-      const shot = await s.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
+      const shot = await s.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: mode !== 'photo' });
       await writeFile(`${OUT}${n}.png`, Buffer.from(shot.data, 'base64'));
       const notes = [];
       if (sw > iw) notes.push(`tràn ngang ${sw - iw}px`);

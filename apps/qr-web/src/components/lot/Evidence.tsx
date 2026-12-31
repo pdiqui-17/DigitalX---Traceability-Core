@@ -1,22 +1,32 @@
 import { Icon } from '@trace/ui';
 import { useId, useState } from 'preact/hooks';
-import { usingSampleData } from '../../api/client';
 import { day, machine } from '../../format/date';
-import { fileCount, fileIcon, fileKindText, requirementMet, requirementText, type EvidenceGroup } from '../../format/evidence';
+import { fileIcon, fileKindText, requirementMet, requirementText, type EvidenceGroup } from '../../format/evidence';
 import { integer } from '../../format/number';
-import { Link } from '../../nav';
+import { PhotoDialog, type Photo, type PhotoContext } from './PhotoDialog';
 
 /**
  * Nút "Xem bằng chứng" và phần mở ra bên dưới, chỉ có ở dòng mà lõi có yêu cầu bằng chứng.
  * Tình trạng từng yêu cầu viết thành câu kèm icon, không đặt trong huy hiệu (D5: không giống nhãn).
- * Mỗi file là một dòng: ảnh nhỏ (bấm để mở ảnh lớn) khi có đường dẫn xem file, không thì icon; rồi loại file
- * và ngày nộp. Không vẽ ô ảnh giữ chỗ khi không có ảnh (dễ bị đọc thành ảnh lỗi). Dữ liệu mẫu dùng ảnh minh họa,
- * nên ghi rõ một lần ở đầu phần mở ra và chỉ chỗ ghi nguồn ảnh.
+ * Mỗi file là một dòng: ảnh nhỏ khi có đường dẫn xem file, không thì icon; rồi loại file và ngày nộp. Bấm ảnh nhỏ
+ * mở hộp thoại ảnh lớn kèm ghi chép của việc (context), chuyển được giữa các ảnh của cùng việc. Không vẽ ô ảnh giữ chỗ khi không có ảnh (dễ bị đọc thành ảnh lỗi).
  */
-export function Evidence({ groups }: { groups: EvidenceGroup[] }) {
+export function Evidence({ groups, context }: { groups: EvidenceGroup[]; context: PhotoContext }) {
   const [open, setOpen] = useState(false);
+  const [shown, setShown] = useState<number | null>(null);
   const id = useId();
   if (groups.length === 0) return null;
+  // Mọi ảnh của việc này theo thứ tự hiện trên trang, để hộp thoại chuyển qua lại được;
+  // slot[nhóm][file]: ảnh của file và số thứ tự trong danh sách ảnh (null khi file không có ảnh để xem)
+  const photos: Photo[] = [];
+  const slot = groups.map((g) =>
+    g.info.files.map((f) => {
+      if (!f.url) return null;
+      const photo = { src: f.url, kind: fileKindText(f), at: f.at, sourceNo: groups.length > 1 ? g.source_no : null };
+      photos.push(photo);
+      return { photo, index: photos.length - 1 };
+    }),
+  );
   return (
     <div class="q-ev">
       <button
@@ -30,12 +40,6 @@ export function Evidence({ groups }: { groups: EvidenceGroup[] }) {
         <span>{open ? 'Ẩn bằng chứng' : 'Xem bằng chứng'}</span>
       </button>
       <div id={id} class="q-ev-panel" hidden={!open}>
-        {fileCount(groups) > 0 && usingSampleData() && (
-          <p class="q-ev-note">
-            Dữ liệu mẫu: ảnh minh họa, không phải file thật của lô. Nguồn ảnh ở trang{' '}
-            <Link to="/gioi-thieu">Giới thiệu</Link>.
-          </p>
-        )}
         {groups.map((g, i) => (
           <div key={i} class="q-ev-group">
             {groups.length > 1 && g.source_no !== null && (
@@ -51,24 +55,35 @@ export function Evidence({ groups }: { groups: EvidenceGroup[] }) {
                   </li>
                 );
               })}
-              {g.info.files.map((f, j) => (
-                <li key={j} class={f.url ? 'q-ev-file q-ev-file-photo' : 'q-ev-file'}>
-                  {f.url ? (
-                    <a class="q-ev-thumb" href={f.url} target="_blank" rel="noopener" aria-label={`Mở ảnh lớn: ${fileKindText(f)}`}>
-                      <img src={f.url} alt="" loading="lazy" decoding="async" />
-                    </a>
-                  ) : (
-                    <Icon name={fileIcon(f)} size={16} />
-                  )}
-                  <span>
-                    {fileKindText(f)}, nộp ngày <time dateTime={machine(f.at)}>{day(f.at)}</time>
-                  </span>
-                </li>
-              ))}
+              {g.info.files.map((f, j) => {
+                const s = slot[i]?.[j];
+                return (
+                  <li key={j} class={s ? 'q-ev-file q-ev-file-photo' : 'q-ev-file'}>
+                    {s ? (
+                      <button
+                        type="button"
+                        class="q-ev-thumb"
+                        aria-label={`Xem ảnh lớn: ${fileKindText(f)}, nộp ngày ${day(f.at)}`}
+                        onClick={() => setShown(s.index)}
+                      >
+                        <img src={s.photo.src} alt="" loading="lazy" decoding="async" />
+                      </button>
+                    ) : (
+                      <Icon name={fileIcon(f)} size={16} />
+                    )}
+                    <span>
+                      {fileKindText(f)}, nộp ngày <time dateTime={machine(f.at)}>{day(f.at)}</time>
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         ))}
       </div>
+      {shown !== null && (
+        <PhotoDialog photos={photos} start={shown} context={context} onClose={() => setShown(null)} />
+      )}
     </div>
   );
 }

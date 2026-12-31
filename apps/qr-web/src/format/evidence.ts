@@ -34,7 +34,3 @@ export function fileKindText(f: EvidenceFile): string {
 export function fileIcon(f: EvidenceFile): IconName {
   return f.kind === 'photo' ? 'image' : 'doc';
 }
-
-export function fileCount(groups: EvidenceGroup[]): number {
-  return groups.reduce((n, g) => n + g.info.files.length, 0);
-}

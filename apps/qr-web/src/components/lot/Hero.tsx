@@ -1,6 +1,5 @@
 import type { LotSource, LotSummary, TimelineRow } from '@trace/contracts';
 import { Icon } from '@trace/ui';
-import { usingSampleData } from '../../api/client';
 import { day, dayKey } from '../../format/date';
 import { integer, percent } from '../../format/number';
 import { daysBetween, journeySpan, originFact } from '../../format/summary';
@@ -41,7 +40,7 @@ function spanText(sown: string | null, packed: string | null) {
 
 /**
  * Danh tính lô: mã, tên sản phẩm, quy cách và hai thông tin gốc (nơi trồng, mốc thời gian); ảnh sản phẩm bên phải
- * khi dữ liệu có ảnh (dữ liệu mẫu: ảnh minh họa, có ghi chú dưới ảnh).
+ * khi dữ liệu có ảnh.
  * Đứng trực tiếp trên nền trang, không đặt trong tờ: phần được nhấn là tờ trả lời ngay bên dưới.
  */
 export function Hero({ lot, sources, timeline, code }: {
@@ -68,10 +67,7 @@ export function Hero({ lot, sources, timeline, code }: {
         )}
       </div>
       {lot.product_image && (
-        <figure class="q-lot-photo">
-          <img src={lot.product_image} alt="" />
-          {usingSampleData() && <figcaption>Ảnh minh họa</figcaption>}
-        </figure>
+        <img class="q-lot-photo" src={lot.product_image} alt="" />
       )}
     </header>
   );

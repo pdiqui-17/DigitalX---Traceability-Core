@@ -8,8 +8,7 @@ và lọc qua danh sách cột cho phép. Không viết tay file mẫu: sửa se
 Đây là bản sao tạm của logic API (ĐATN): khi có backend, script chuyển sang gọi API.
 
 Ảnh: lõi chỉ giữ đường dẫn file trong kho (evidence.uri) và chưa có ảnh sản phẩm. Dữ liệu mẫu thay chúng bằng ảnh
-minh họa theo tools/mock_media.json (ảnh ở apps/qr-web/public/anh-mau/) và sinh apps/qr-web/src/mock-media.json
-để trang Giới thiệu ghi nguồn ảnh.
+mẫu theo tools/mock_media.json (ảnh ở apps/qr-web/public/anh-mau/).
 
 Chạy:  python tools/make_mocks.py            (mặc định lùi mọi ngày 12 tháng)
        python tools/make_mocks.py --shift 0  (giữ ngày của seed)
@@ -30,7 +29,6 @@ OUT = ROOT / "apps" / "qr-web" / "src" / "mocks"
 MEDIA = json.loads((ROOT / "tools" / "mock_media.json").read_text(encoding="utf-8"))
 MEDIA_DIR = ROOT / "apps" / "qr-web" / "public" / "anh-mau"
 MEDIA_URL = "/anh-mau/"
-CREDITS_OUT = ROOT / "apps" / "qr-web" / "src" / "mock-media.json"
 CODES = ["QR-80", "QR-250", "QR-LAC-200"]
 LOAD = ["schema.sql", "triggers_sqlite.sql", "views_sqlite.sql", "seed_me.sql", "seed_lac.sql"]
 DEMO_DAY = "2027-01-06"  # ngày hội đồng: dữ liệu mẫu không được có mốc sau ngày này
@@ -46,8 +44,8 @@ ALLOW_ROW = ["at", "time_precision", "kind", "detail", "source_no", "label_code"
              "verified_at"]
 # Thêm 31/12/2026 (ghi ở plan_v0.5.2_qr.md Việc 6): bằng chứng của dòng hoạt động và dòng sự kiện lô có yêu cầu
 # bằng chứng: loại file, số yêu cầu, số đã nộp, ngày nộp và đường dẫn xem file. Không trả uri trong kho, sha256,
-# người nộp (uri của seed còn chứa mã nông hộ); đường dẫn xem file của dữ liệu mẫu là ảnh minh họa. Ảnh sản phẩm
-# (product_image) cũng thêm cùng ngày, lõi chưa có nên dữ liệu mẫu lấy ảnh minh họa theo tên sản phẩm.
+# người nộp (uri của seed còn chứa mã nông hộ); đường dẫn xem file của dữ liệu mẫu là ảnh mẫu. Ảnh sản phẩm
+# (product_image) cũng thêm cùng ngày, lõi chưa có nên dữ liệu mẫu lấy ảnh mẫu theo tên sản phẩm.
 ALLOW_EVIDENCE_ROW = ALLOW_ROW + ["evidence"]
 ALLOW_PRIVATE = ["kind", "label_code", "count"]
 ALLOW_OBS = ["at", "kind", "detail", "source_no", "count"]
@@ -131,7 +129,7 @@ def evidence(con: sqlite3.Connection, kind: str, ref_id: str, months: int) -> di
         GROUP BY e.evidence_kind, COALESCE(LOWER(e.sha256), e.evidence_id)
         ORDER BY at, kind""", (ref_id,)).fetchall()
     have = Counter(f["kind"] for f in files)
-    work = con.execute(type_sql, (ref_id,)).fetchone()[0]   # loại việc: chỉ để chọn ảnh minh họa, không trả ra
+    work = con.execute(type_sql, (ref_id,)).fetchone()[0]   # loại việc: chỉ để chọn ảnh mẫu, không trả ra
     return {
         "requirements": [{"kind": k, "required": n, "provided": have[k]} for k, n in reqs],
         "files": [{"kind": f["kind"], "at": shift(f["at"], months),
@@ -247,16 +245,15 @@ def check(data: dict, con: sqlite3.Connection) -> None:
             assert f["at"][:10] <= DEMO_DAY, f"{data['code']}: file bằng chứng ngày {f['at']} sau ngày demo"
 
 
-def check_media() -> list[dict]:
-    """Mọi ảnh được dùng phải có file và có ghi nguồn; mọi file trong thư mục ảnh phải được ghi nguồn.
-    Trả danh sách ghi nguồn cho trang Giới thiệu (không có loại việc hay mã nội bộ)."""
+def check_media() -> None:
+    """Mọi ảnh được dùng phải có file và có ghi nguồn (giấy phép của ảnh yêu cầu); mọi file trong thư mục ảnh
+    phải được dùng và ghi nguồn."""
     used = set(MEDIA["products"].values()) | set(MEDIA["evidence"].values())
     on_disk = {p.name for p in MEDIA_DIR.iterdir() if p.is_file()}
     credits = MEDIA["credits"]
     assert used <= on_disk, f"thiếu file ảnh: {sorted(used - on_disk)}"
     assert on_disk <= set(credits), f"ảnh chưa ghi nguồn: {sorted(on_disk - set(credits))}"
     assert set(credits) <= used, f"ghi nguồn cho ảnh không dùng: {sorted(set(credits) - used)}"
-    return [{"url": MEDIA_URL + name, **c} for name, c in credits.items()]
 
 
 def write(path: Path, data: dict) -> None:
@@ -270,7 +267,7 @@ def main() -> None:
     ap.add_argument("--shift", type=int, default=12, help="số tháng lùi ngày (bội của 12; 0 = giữ nguyên)")
     args = ap.parse_args()
 
-    write(CREDITS_OUT, {"images": check_media()})
+    check_media()
     con = load()
     for code in CODES:
         data = build(con, code, args.shift)

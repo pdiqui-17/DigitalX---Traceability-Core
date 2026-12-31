@@ -34,7 +34,7 @@ export function LogEntry({ title, quiet = false, labelCode, labelText, verifierR
           {ROLE[verifierRole]} kiểm tra ngày {day(verifiedAt)}
         </p>
       )}
-      <Evidence groups={evidence} />
+      <Evidence groups={evidence} context={{ title, labelCode, labelText, verifierRole, verifiedAt }} />
     </div>
   );
 }

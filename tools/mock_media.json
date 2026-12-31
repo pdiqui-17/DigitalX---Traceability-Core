@@ -1,5 +1,5 @@
 {
-  "_ghi_chu": "Ảnh minh họa cho dữ liệu mẫu (make_mocks.py). Ảnh nằm ở apps/qr-web/public/anh-mau/, lấy từ Wikimedia Commons, đã thu nhỏ còn tối đa 1000 px và bỏ siêu dữ liệu. Không phải ảnh thật của lô nào; trang ghi rõ điều này. Khi có hệ thống thật, ảnh sản phẩm lấy từ danh mục sản phẩm và ảnh bằng chứng lấy từ kho file, bảng này bỏ đi.",
+  "_ghi_chu": "Ảnh mẫu cho dữ liệu mẫu (make_mocks.py), ở apps/qr-web/public/anh-mau/. Lấy từ Wikimedia Commons, đã thu nhỏ còn tối đa 1000 px và bỏ siêu dữ liệu; tác giả và giấy phép của từng ảnh ở mục credits. Khi có hệ thống thật, ảnh sản phẩm lấy từ danh mục sản phẩm và ảnh bằng chứng lấy từ kho file, bảng này bỏ đi.",
   "products": {
     "Dầu mè rang": "dau-me-rang.webp",
     "Lạc rang": "lac-rang.webp",

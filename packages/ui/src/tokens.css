@@ -22,6 +22,8 @@
   --sunk: #e9ece6;         /* rãnh thanh mức độ, khối chờ */
   --line: #e3e6e0;         /* đường kẻ mảnh giữa các dòng */
   --line-strong: #7f8882;  /* viền ô nhập, vạch trái của ghi chú và phần bằng chứng (≥ 3:1 trên nền) */
+  --scrim: rgb(28 35 31 / 0.72);  /* nền mờ sau hộp thoại ảnh (màu mực) */
+  --shadow-dialog: 0 2px 6px rgb(28 35 31 / 0.08), 0 24px 64px rgb(28 35 31 / 0.3);  /* hộp thoại nổi trên nền mờ */
 
   /* Mực: ba mức chữ, đều ≥ 4,5:1 trên --bg và --page */
   --ink: #1c231f;

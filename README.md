@@ -112,15 +112,13 @@ Lệnh khác:
 ```bash
 npm run typecheck                         # kiểm tra kiểu TypeScript
 npm run mocks                             # sinh lại dữ liệu mẫu (chạy mỗi khi seed hoặc view đổi)
-npm run screenshots -w @trace/qr-web      # chụp 37 màn từ 320 đến 1440 px vào apps/qr-web/screenshots/
+npm run screenshots -w @trace/qr-web      # chụp 39 màn từ 320 đến 1440 px vào apps/qr-web/screenshots/
 python tools/make_codes.py --lan         # sinh mã QR trỏ tới IP của máy này, cổng 8000, vào tools/out/qr/
 ```
 
 `make_codes.py` cần gói `qrcode` (`python -m pip install qrcode`). Mở `tools/out/qr/in.html` để in, giữ tỉ lệ 100%. Điện thoại quét mã mở trang trên máy đang chạy `npm run preview`. Khi triển khai thật, thay `--lan` bằng `--base https://<tên miền>`; mã đã in thì không sửa được, nên mã cho sản phẩm thật chỉ in khi tên miền đã cố định.
 
 `screenshots` cần đang chạy `npm run preview` và có Microsoft Edge (đổi trình duyệt bằng biến `QR_BROWSER`). Ảnh chụp không đưa vào git.
-
-Ảnh sản phẩm và ảnh bằng chứng trong dữ liệu mẫu là ảnh minh họa lấy từ Wikimedia Commons, đã thu nhỏ (`apps/qr-web/public/anh-mau/`). Tác giả và giấy phép (CC BY, CC BY-SA, CC0) của từng ảnh ghi ở `tools/mock_media.json` và ở trang Giới thiệu khi chạy dữ liệu mẫu.
 
 Kiểm tra L10 trong `smoke_test.py` quét cả `apps/`, `packages/`, `tools/`: bốn chữ nhãn không được viết cứng trong code giao diện, chỉ được lấy từ dữ liệu.
 
