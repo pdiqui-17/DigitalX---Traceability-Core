@@ -22,8 +22,9 @@ export function SourcesPage({ data }: { data: LotBundle }) {
       </section>
       {sources.some((s) => s.source_status === 'harvest' && s.completeness_ratio !== null) && (
         <p class="q-note">
-          Thanh dưới mỗi nơi trồng là phần việc canh tác bắt buộc của vụ đã có đủ ảnh, phiếu. Đủ ảnh, phiếu chưa có
-          nghĩa là đã được người khác kiểm tra; việc nào đã được kiểm tra có ghi trong nhật ký.
+          Thanh dưới mỗi nơi trồng là phần việc canh tác bắt buộc của vụ đã có đủ ảnh, phiếu. Việc nào là bắt buộc và
+          đến hạn khi nào lấy theo quy trình của loại cây đó. Đủ ảnh, phiếu chưa có nghĩa là đã được người khác kiểm
+          tra; việc nào đã được kiểm tra có ghi trong nhật ký.
         </p>
       )}
       <Notice tone="plain" icon="info" title="Tên nông hộ không được hiển thị">

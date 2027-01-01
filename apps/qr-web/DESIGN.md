@@ -126,6 +126,7 @@ Khung rộng tối đa 72,5rem, lề `--gutter` (16 → 32 px), khoảng giữa 
 | Tờ | Nền trắng, viền `--line-sheet`, bóng `--shadow-sheet`, bo 12 px, lề trong `--sheet-pad` |
 | Nhãn (`Badge`) | Chữ nhật bo 2 px, icon 15 px + chữ đậm 700. Bốn nhãn khác nhau cả ở kiểu viền: tự khai viền nét đứt không tô; đã xác minh viền liền tô xanh nhạt, có dấu tích (dấu tích chỉ ở đây); thiếu bằng chứng viền liền hổ phách tô nhạt; bị từ chối tô đỏ đặc chữ trắng. Chỉ dùng cho bốn nhãn |
 | Tình trạng nguồn, chuỗi | Một dòng chữ thường kèm icon màu tông; không đặt trong nhãn (UI_GUIDELINES D5). "Đủ ảnh, phiếu" màu mực với icon tờ phiếu (`doc`) |
+| Việc còn thiếu của nguồn | Ngay dưới câu tỷ lệ của từng nơi trồng, ở cả màn Tóm tắt và màn Nguồn: mỗi việc một dòng chữ chú thích, icon cảnh báo 16 px màu hổ phách (bị từ chối thì icon chéo màu đỏ), tên việc đậm rồi lý do ("chưa được ghi nhận"). Việc chưa được ghi không có dòng trong nhật ký, nên cuối tờ Canh tác có một câu cùng kiểu nêu tên việc và nơi trồng |
 | Thanh tỷ lệ nguồn | Các đoạn bo 2 px, cách nhau 3 px, ghi % khi đoạn ≥ 12% |
 | Thanh mức độ (màn Nguồn) | Cao 6 px, màu mực trên rãnh `--sunk`, không tô xanh; con số luôn có ở chữ bên cạnh |
 | Danh sách | Dòng ngăn bằng đường kẻ, ô màu 12 px bo 2 px gắn với thanh tỷ lệ, tỷ lệ thẳng cột bên phải |

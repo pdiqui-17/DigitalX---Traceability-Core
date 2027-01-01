@@ -22,7 +22,8 @@
       "share": 0.6,
       "source_status": "untraceable",
       "cycle_state": null,
-      "completeness_ratio": null
+      "completeness_ratio": null,
+      "gaps": []
     },
     {
       "source_no": 1,
@@ -31,7 +32,8 @@
       "share": 0.4,
       "source_status": "harvest",
       "cycle_state": "complete",
-      "completeness_ratio": 1.0
+      "completeness_ratio": 1.0,
+      "gaps": []
     }
   ],
   "timeline": [

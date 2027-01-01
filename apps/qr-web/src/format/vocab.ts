@@ -2,6 +2,7 @@ import type {
   ChainEvidenceState,
   CycleState,
   EvidenceKind,
+  GapState,
   LabelCode,
   LotEventType,
   TraceState,
@@ -103,6 +104,14 @@ export const CYCLE: Record<CycleState, StateText> = {
   complete: { text: 'Đủ bằng chứng canh tác', tone: 'plain', icon: 'doc' },
   incomplete: { text: 'Chưa đủ bằng chứng canh tác', tone: 'caution', icon: 'alert' },
   undetermined: { text: 'Chưa xác định được lịch canh tác', tone: 'neutral', icon: 'dash' },
+};
+
+/** Lý do một việc làm vụ trồng chưa đủ bằng chứng, đặt sau tên việc. Là câu thường, không phải nhãn (D5). */
+export const GAP: Record<GapState, StateText> = {
+  not_recorded: { text: 'chưa được ghi nhận', tone: 'caution', icon: 'alert' },
+  missing_evidence: { text: 'đã ghi, chưa đủ ảnh hoặc phiếu', tone: 'caution', icon: 'alert' },
+  missing_inputs: { text: 'đã ghi, chưa khai vật tư đã dùng', tone: 'caution', icon: 'alert' },
+  rejected: { text: 'đã ghi, người kiểm tra không chấp nhận', tone: 'negative', icon: 'cross' },
 };
 
 /** Loại file bằng chứng (evidence_kind), viết thường để đặt giữa câu. */

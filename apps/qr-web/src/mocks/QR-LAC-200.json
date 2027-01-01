@@ -22,7 +22,8 @@
       "share": 1.0,
       "source_status": "harvest",
       "cycle_state": "complete",
-      "completeness_ratio": 1.0
+      "completeness_ratio": 1.0,
+      "gaps": []
     }
   ],
   "timeline": [

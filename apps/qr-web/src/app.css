@@ -284,6 +284,12 @@
 .q-source-detail { grid-column: 2 / -1; display: grid; gap: var(--sp-2); }
 .q-source-detail .t-meter { max-width: 20rem; margin-top: var(--sp-1); }
 .q-source-note { display: flex; align-items: center; gap: var(--sp-2); color: var(--ink-2); font-size: var(--fs-cap); }
+/* Việc làm vụ trồng chưa đủ bằng chứng: câu thường kèm icon màu tông, không phải nhãn (D5) */
+.q-gaps { display: grid; gap: var(--sp-1); }
+.q-gap { display: flex; align-items: flex-start; gap: var(--sp-2); font-size: var(--fs-cap); }
+.q-gap .t-icon { flex: none; margin-top: 0.1875rem; color: var(--tone-fg); }
+.q-gap b { font-weight: 700; }
+.q-gap-foot { margin-top: var(--sp-4); }
 
 /* ---------- Màn tóm tắt ---------- */
 .q-summary > * + * { margin-top: var(--section); }

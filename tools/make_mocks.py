@@ -39,7 +39,9 @@ DEMO_DAY = "2027-01-06"  # ngày hội đồng: dữ liệu mẫu không đượ
 ALLOW_LOT = ["product_name", "product_image", "quantity", "unit", "packaging_spec", "traced_share",
              "untraceable_share", "complete_share", "verified_share", "undetermined_share", "trace_state",
              "chain_evidence_state"]
-ALLOW_SOURCE = ["source_no", "province", "commune", "share", "source_status", "cycle_state", "completeness_ratio"]
+# gaps thêm 01/01/2027 (ghi ở plan_v0.5.2_qr.md Việc 6): tên những việc làm vụ trồng chưa đủ bằng chứng và lý do.
+ALLOW_SOURCE = ["source_no", "province", "commune", "share", "source_status", "cycle_state", "completeness_ratio",
+                "gaps"]
 ALLOW_ROW = ["at", "time_precision", "kind", "detail", "source_no", "label_code", "label_text", "verifier_role",
              "verified_at"]
 # Thêm 31/12/2026 (ghi ở plan_v0.5.2_qr.md Việc 6): bằng chứng của dòng hoạt động và dòng sự kiện lô có yêu cầu
@@ -137,6 +139,35 @@ def evidence(con: sqlite3.Connection, kind: str, ref_id: str, months: int) -> di
     }
 
 
+def gaps(con: sqlite3.Connection, cycle_id: str | None) -> list[dict]:
+    """Những việc làm một chu kỳ chưa đủ bằng chứng, mỗi việc kèm lý do. Chỉ đọc kết luận lõi đã tính, cùng điều kiện
+    với v_cycle_completeness: việc bắt buộc đã đến hạn mà chưa ghi hoặc đã ghi nhưng chưa đủ (v_cycle_expected), và
+    việc khác đã ghi mà chưa đủ hoặc bị từ chối (n_other_problem). Việc private chỉ trả lý do, không trả tên."""
+    if cycle_id is None:
+        return []
+    rows = con.execute("""
+        SELECT t.name, t.public_level, e.schedule_state, e.evidence_completeness, e.verification_state,
+               e.window_start AS at
+        FROM v_cycle_expected e JOIN activity_type t ON t.activity_type_id = e.activity_type_id
+        WHERE e.cycle_id = :c AND (e.schedule_state = 'not_recorded'
+          OR (e.schedule_state IN ('off_schedule', 'on_schedule')
+              AND (e.evidence_completeness <> 'complete' OR e.verification_state = 'rejected')))
+        UNION ALL
+        SELECT t.name, t.public_level, NULL, s.evidence_completeness, s.verification_state, s.performed_at
+        FROM v_activity_status s JOIN activity_type t ON t.activity_type_id = s.activity_type_id
+        WHERE s.cycle_id = :c AND (s.evidence_completeness <> 'complete' OR s.verification_state = 'rejected')
+          AND NOT EXISTS (SELECT 1 FROM v_cycle_expected x WHERE x.cycle_id = s.cycle_id AND x.activity_id = s.activity_id)
+        ORDER BY at, 1""", {"c": cycle_id}).fetchall()
+    due, done, other = con.execute("""SELECT n_due, n_evidence_complete, n_other_problem FROM v_cycle_completeness
+                                      WHERE cycle_id = ?""", (cycle_id,)).fetchone()
+    assert len(rows) == due - done + other, f"{cycle_id}: số việc thiếu không khớp v_cycle_completeness"
+    def state(r) -> str:
+        if r["schedule_state"] == "not_recorded":
+            return "not_recorded"
+        return "rejected" if r["verification_state"] == "rejected" else r["evidence_completeness"]
+    return [{"activity": None if r["public_level"] == "private" else r["name"], "state": state(r)} for r in rows]
+
+
 def build(con: sqlite3.Connection, code: str, months: int) -> dict:
     lot_id = con.execute("SELECT lot_id FROM lot WHERE public_code = ?", (code,)).fetchone()
     if lot_id is None:
@@ -168,6 +199,7 @@ def build(con: sqlite3.Connection, code: str, months: int) -> dict:
         if r["source_status"] == "harvest":
             r["source_no"] = sum(1 for x in sources if x["source_no"] is not None) + 1
             cycle_no.setdefault(r["cycle_id"], r["source_no"])
+        r["gaps"] = gaps(con, r["cycle_id"])
         sources.append(pick(r, ALLOW_SOURCE))
 
     # Nhật ký

@@ -84,7 +84,7 @@ export function AboutPage() {
             <h3 class="q-prose-head">Trang cho biết</h3>
             <ul>
               <li>Nguyên liệu của lô đến từ những nơi trồng nào, mỗi nơi góp bao nhiêu phần.</li>
-              <li>Việc nào đã có đủ ảnh, phiếu theo yêu cầu, việc nào còn thiếu.</li>
+              <li>Việc nào đã có đủ ảnh, phiếu theo yêu cầu, việc nào còn thiếu hoặc chưa được ghi.</li>
               <li>Việc nào đã có người khác kiểm tra, và kết quả kiểm tra.</li>
               <li>Phần nguyên liệu không rõ nguồn, nếu có. Phần này được nói thẳng, không bị giấu.</li>
             </ul>
