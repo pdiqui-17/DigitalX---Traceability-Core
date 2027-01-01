@@ -740,12 +740,15 @@ package.json       gốc workspaces: "apps/*", "packages/*"
   | Đường dẫn | Cột được trả |
   |---|---|
   | `/v1/lots/{mã}` | `product_name`, `product_image`, `quantity`, `unit`, `packaging_spec`, `traced_share`, `untraceable_share`, `complete_share`, `verified_share`, `undetermined_share`, `trace_state`, `chain_evidence_state`, `integrity_state` |
-  | `/sources` | `source_no` (API đánh số), `province`, `commune`, `share`, `source_status`, `cycle_state`, `completeness_ratio`, `on_schedule_ratio` |
+  | `/sources` | `source_no` (API đánh số), `province`, `commune`, `share`, `source_status`, `cycle_state`, `completeness_ratio`, `on_schedule_ratio`, `gaps` |
   | `/timeline` | `at`, `time_precision`, `kind`, `detail` (NULL với `cycle_anchor`), `source_no` (NULL với dòng sự kiện lô), `label_code`, `label_text`, `verifier_role`, `verifier_scope`, `verified_at`, `evidence` (dòng hoạt động và sự kiện lô có yêu cầu bằng chứng); với `private`: `label_code`, `count`; với `observation` (gộp theo ngày): `at`, `kind`, `detail`, `count` |
 
   **Thêm 31/12** (cho nút "Xem bằng chứng" và ảnh sản phẩm, đã có trong `packages/contracts` và `tools/make_mocks.py`):
   - `evidence`: với mỗi loại bằng chứng được yêu cầu thì có số cần và số đã nộp; với mỗi file đã nộp thì có loại file, ngày nộp và `url` để xem (NULL khi file không công khai). Đếm theo mã băm khác nhau của bản ghi hiện hành, như `v_activity_status`. Không trả đường dẫn trong kho, mã băm hay người nộp. Dòng không có yêu cầu thì `evidence` là NULL.
   - `product_image`: ảnh sản phẩm của lô, NULL khi không có. Lõi chưa có cột này; dữ liệu mẫu trỏ tới ảnh mẫu theo `tools/mock_media.json`. Khi làm API ở ĐATN phải quyết định ảnh lấy từ đâu (thêm cột ở `product` hay `lot`) và cách đưa file ra ngoài (`url` của bằng chứng cũng vậy).
+
+  **Thêm 01/01/2027** (để trang nói rõ mỗi nơi trồng thiếu việc gì, đã có trong `packages/contracts` và `tools/make_mocks.py`):
+  - `gaps`: những việc làm vụ trồng chưa đủ bằng chứng, mỗi việc gồm tên loại việc và lý do (`not_recorded`, `missing_evidence`, `missing_inputs`, `rejected`). Lấy từ `v_cycle_expected` và `v_activity_status` với cùng điều kiện như `v_cycle_completeness`; số việc phải bằng `n_due - n_evidence_complete + n_other_problem` (script kiểm). Việc `private` chỉ trả lý do, không trả tên. Lõi không đổi.
 
 - **Số thứ tự nguồn phải ổn định:** sắp theo `share` giảm dần, hòa thì theo `source_lot_id` (chỉ dùng để sắp, không trả ra). Nếu không, "Nguồn 1" có thể đổi hộ giữa hai lần quét.
 - Hoạt động `private`: chỉ trả số lượng theo nhãn, không trả từng dòng.

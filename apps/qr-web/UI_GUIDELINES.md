@@ -12,7 +12,7 @@
 | D2 | Nhãn gắn với đúng đối tượng của nó: một dòng nhật ký, một sự kiện lô. Không suy ra nhãn cho cả lô, cả công đoạn hay cho nơi trồng. Sự kiện gộp lô đã xác minh không có nghĩa là các nơi trồng đã xác minh. | `plan_fe_qr.md` mục 3 ("Lõi không có nhãn ở mức công đoạn") |
 | D3 | Chỉ hiện cái lõi trả ra. Không bịa: khối lượng từng nguồn, ngày đóng chai, mô tả từng việc, số đếm "3/3", điểm tin cậy. | `plan_fe_qr.md` mục 2, 3 |
 | D4 | Không có điểm tổng. Ba tỷ lệ (biết nguồn, đủ bằng chứng, xác minh trọn vụ) đo ba điều khác nhau, đều theo khối lượng nguyên liệu, và được trình bày ngang hàng, mỗi tỷ lệ có câu giải thích. Có `undetermined_share` > 0 thì hiện thêm tỷ lệ "chưa kết luận". | `packages/contracts` (`LotSummary`); `plan_fe_qr.md` mục 4 |
-| D5 | Tình trạng bằng chứng của nguồn (`cycle_state`, `completeness_ratio`) và của chuỗi (`chain_evidence_state`) **không** được trình bày giống một nhãn: không đặt trong huy hiệu, viết thành chữ thường. | Đánh giá bản D, 28/12 |
+| D5 | Tình trạng bằng chứng của nguồn (`cycle_state`, `completeness_ratio`, `gaps`) và của chuỗi (`chain_evidence_state`) **không** được trình bày giống một nhãn: không đặt trong huy hiệu, viết thành chữ thường. | Đánh giá bản D, 28/12 |
 | D6 | Phần nguyên liệu không rõ nguồn phải được nói rõ, đặt trước các con số, không giấu. Số liệu nguồn có lỗi (`share_inconsistent`, `unknown_share`, `cycle_detected`) cũng vậy. | `plan_fe_qr.md` mục 3 (màn "Thiếu nguồn") |
 | D7 | Không hiện tên nông hộ, chỉ xã và tỉnh. Không hiện mã nội bộ (khóa `_id`, mã loại hoạt động). | SD-12, SD-13; `plan_fe_qr.md` mục 5 |
 | D8 | Không gắn với một sản phẩm: không viết cứng tên sản phẩm, loại bao bì, loại cây. Tên sản phẩm, quy cách chỉ đến từ dữ liệu. | Quyết định nhóm, 17/12 (`plan_fe_qr.md` mục 6) |

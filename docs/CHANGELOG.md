@@ -17,6 +17,13 @@ Kiểm tra: <số đạt>/<tổng> trên SQLite và PostgreSQL
 
 ---
 
+## [v0.5.2] — 2027-01-01 — trang QR nêu tên việc còn thiếu của từng nơi trồng
+Kiểm tra: smoke_test **116/116** trên SQLite (lõi không đổi nên không chạy lại PostgreSQL và log ở `db/logs/` giữ nguyên); `npm run typecheck` và `npm run build` qua; chụp 39 màn mặc định cùng màn Nguồn ở 320 px và ở ca bị từ chối, không màn nào tràn ngang hay có lỗi console. Bảng, view, trigger và seed không đổi.
+### Sửa lỗi
+- Lõi biết nơi trồng 3 chưa ghi bón thúc, nơi trồng 2 đã ghi nhưng chưa gắn lại ảnh, nhưng trang chỉ hiện "50%" cho cả hai, nên người xem không biết thiếu việc gì. → A2 thêm cột `gaps` (tên việc và lý do); `make_mocks.py` đọc `v_cycle_expected` và `v_activity_status`, kiểm số việc khớp `v_cycle_completeness`, việc `private` không trả tên. Màn Tóm tắt và màn Nguồn hiện từng việc dưới tỷ lệ của nơi trồng; cuối phần Canh tác của nhật ký nêu việc bắt buộc chưa được ghi nhận.
+### Thay đổi thiết kế
+- Ghi chú ở màn Nguồn nói thêm việc bắt buộc và hạn lấy theo quy trình của loại cây; trang Giới thiệu thêm "hoặc chưa được ghi".
+
 ## [v0.5.2] — 2026-12-31 — giao diện "Tờ ghi chép"; nút xem bằng chứng; ảnh cho dữ liệu mẫu
 Kiểm tra: smoke_test **116/116** trên SQLite và PostgreSQL 18 (lõi không đổi nên log ở `db/logs/` giữ nguyên); `npm run typecheck` và `npm run build` qua; `npm run mocks` chạy hai lần cho cùng kết quả; chụp 39 màn từ 320 đến 1440 px bằng `apps/qr-web/screenshot.mjs`, không màn nào tràn ngang hay có lỗi console. Bảng, view, trigger và seed không đổi.
 ### Thay đổi thiết kế
