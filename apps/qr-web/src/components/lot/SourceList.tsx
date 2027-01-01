@@ -3,7 +3,7 @@ import { Icon, Meter } from '@trace/ui';
 import { place } from '../../format/location';
 import { percent } from '../../format/number';
 import { sharedPlace } from '../../format/summary';
-import { CYCLE } from '../../format/vocab';
+import { CYCLE, GAP } from '../../format/vocab';
 import { indexed, sourceName } from './SourceBar';
 
 /** Câu về bằng chứng canh tác của một nguồn: tỷ lệ việc canh tác bắt buộc của vụ đã đủ ảnh, phiếu. */
@@ -14,6 +14,7 @@ function evidenceText(s: LotSource): string | null {
 
 /**
  * Danh sách nguồn, mỗi nguồn một hàng ngăn bằng đường kẻ (không thẻ).
+ * Nguồn chưa đủ bằng chứng thì nêu tên từng việc và lý do (gaps), để hai nguồn cùng tỷ lệ không bị đọc là thiếu giống nhau.
  * compact: bản rút gọn ở màn tóm tắt, bỏ thanh mức độ và địa chỉ trùng nhau.
  */
 export function SourceList({ sources, compact = false }: { sources: LotSource[]; compact?: boolean }) {
@@ -45,6 +46,16 @@ export function SourceList({ sources, compact = false }: { sources: LotSource[];
                       {s.cycle_state === 'undetermined' && <Icon name="dash" size={16} />}
                       {evidence}
                     </p>
+                  )}
+                  {s.gaps.length > 0 && (
+                    <ul class="q-gaps">
+                      {s.gaps.map((g, j) => (
+                        <li key={j} class={`q-gap t-tone-${GAP[g.state].tone}`}>
+                          <Icon name={GAP[g.state].icon} size={16} />
+                          <span><b>{g.activity ?? 'Một việc ghi chép nội bộ'}</b>: {GAP[g.state].text}</span>
+                        </li>
+                      ))}
+                    </ul>
                   )}
                 </>
               )}

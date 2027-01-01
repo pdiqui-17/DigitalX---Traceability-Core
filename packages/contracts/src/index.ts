@@ -8,6 +8,7 @@
  * Riêng source_no (Việc 8J) đã có từ 30/12/2026: số thứ tự nguồn, không phải mã định danh.
  * Thêm 31/12/2026 (ghi ở plan v0.5.2 Việc 6): cột evidence của dòng nhật ký và product_image của lô.
  * Dữ liệu mẫu trỏ cả hai tới ảnh mẫu; lõi chưa có ảnh sản phẩm.
+ * Thêm 01/01/2027 (cùng chỗ ghi): cột gaps của nguồn, tên những việc làm vụ trồng chưa đủ bằng chứng.
  */
 
 /** Số thứ tự của một nguồn truy được (1, 2, 3…), theo thứ tự của A2; trang hiện là "Nơi trồng n". */
@@ -79,6 +80,18 @@ export interface LotSummary {
   chain_evidence_state: ChainEvidenceState;
 }
 
+/**
+ * Vì sao một việc canh tác làm vụ trồng chưa đủ bằng chứng (v_cycle_expected, v_activity_status):
+ * đã đến hạn mà chưa có ghi chép; đã ghi mà chưa đủ ảnh, phiếu; đã ghi mà chưa khai vật tư; không được chấp nhận.
+ */
+export type GapState = 'not_recorded' | 'missing_evidence' | 'missing_inputs' | 'rejected';
+
+/** Một việc làm vụ trồng chưa đủ bằng chứng. activity là tên loại việc, null khi việc đó không công khai. */
+export interface SourceGap {
+  activity: string | null;
+  state: GapState;
+}
+
 /** A2 · GET /v1/lots/{mã}/sources, đã sắp theo share giảm dần. */
 export interface LotSource {
   /** NULL với nguồn không truy được (không có nơi trồng để đánh số) */
@@ -89,6 +102,8 @@ export interface LotSource {
   source_status: SourceStatus;
   cycle_state: CycleState | null;
   completeness_ratio: Share | null;
+  /** Rỗng khi vụ trồng đủ bằng chứng, khi chưa kết luận được, và với nguồn không truy được. */
+  gaps: SourceGap[];
 }
 
 interface RowBase {

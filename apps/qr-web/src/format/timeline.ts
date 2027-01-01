@@ -173,6 +173,28 @@ export function numberedSources(sources: LotSource[]): number {
   return sources.filter((s) => s.source_no !== null).length;
 }
 
+/**
+ * Những việc bắt buộc đã đến hạn mà không có ghi chép nào, nên không có dòng trong nhật ký:
+ * "Bón thúc lần 1 ở nơi trồng 3". Cùng tên việc ở nhiều nơi trồng thì gộp; việc không công khai (không có tên) gọi
+ * chung là "việc ghi chép nội bộ".
+ */
+export function unrecorded(sources: LotSource[]): string[] {
+  const byName = new Map<string, Set<SourceNo>>();
+  for (const s of sources) {
+    if (s.source_no === null) continue;
+    for (const g of s.gaps) {
+      if (g.state !== 'not_recorded') continue;
+      const name = g.activity ?? 'việc ghi chép nội bộ';
+      byName.set(name, (byName.get(name) ?? new Set<SourceNo>()).add(s.source_no));
+    }
+  }
+  const count = numberedSources(sources);
+  return [...byName].map(([name, nos]) => {
+    const where = whereText([...nos].sort((a, b) => a - b), count);
+    return where ? `${name} ${where}` : name;
+  });
+}
+
 /** Tên của từng nhãn có trong dữ liệu (label_code → label_text), theo thứ tự xuất hiện. */
 export function labelsInData(rows: TimelineRow[]): Map<LabelCode, string> {
   const m = new Map<LabelCode, string>();

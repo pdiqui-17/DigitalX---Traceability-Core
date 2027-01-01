@@ -1,8 +1,8 @@
 import type { LabelCode, LotSource, TimelineRow } from '@trace/contracts';
-import { Section } from '@trace/ui';
+import { Icon, Section } from '@trace/ui';
 import { useState } from 'preact/hooks';
 import { day, machine, time } from '../../format/date';
-import { buildTimeline, labelsInData, numberedSources, type Phase } from '../../format/timeline';
+import { buildTimeline, labelsInData, numberedSources, unrecorded, type Phase } from '../../format/timeline';
 import { LABEL_ORDER } from '../../format/vocab';
 import { LogEntry } from './LogEntry';
 
@@ -11,11 +11,13 @@ const PHASE_TITLE: Record<Phase, string> = { farm: 'Canh tác', post: 'Sau thu h
 /**
  * Nhật ký: thanh lọc một hàng gọn (công tắc ẩn ghi nhận phụ + ô chọn nhãn lấy động từ dữ liệu),
  * rồi mỗi ngày một dòng sổ; các việc trong ngày xếp như ở màn tóm tắt (LogEntry), ngăn nhau bằng đường kẻ mảnh.
- * Việc có yêu cầu bằng chứng thì có nút xem bằng chứng.
+ * Việc có yêu cầu bằng chứng thì có nút xem bằng chứng. Việc bắt buộc chưa được ghi không có dòng nào để hiện, nên nêu
+ * tên ở cuối tờ Canh tác.
  */
 export function TimelineView({ timeline, sources }: { timeline: TimelineRow[]; sources: LotSource[] }) {
   const model = buildTimeline(timeline, numberedSources(sources));
   const names = labelsInData(timeline);
+  const missing = unrecorded(sources);
   const [mainOnly, setMainOnly] = useState(false);
   const [labelFilter, setLabelFilter] = useState<LabelCode | 'all'>('all');
 
@@ -116,6 +118,12 @@ export function TimelineView({ timeline, sources }: { timeline: TimelineRow[]; s
                 </li>
               ))}
             </ol>
+            {p.phase === 'farm' && missing.length > 0 && labelFilter === 'all' && (
+              <p class="q-gap q-gap-foot t-tone-caution">
+                <Icon name="alert" size={16} />
+                <span>Việc bắt buộc chưa được ghi nhận: <b>{missing.join('; ')}</b>.</span>
+              </p>
+            )}
             {p.phase === 'farm' && model.privateTotal > 0 && labelFilter === 'all' && (
               <p class="q-note">
                 Còn <span class="t-num">{model.privateTotal}</span> việc ghi chép nội bộ, không công khai chi tiết
